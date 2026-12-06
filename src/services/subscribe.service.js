@@ -6,7 +6,7 @@ import { supabase, hasSupabase } from './supabaseClient';
 // Por eso generamos el id nosotros mismos: así podemos llamar a la función
 // de bienvenida sin necesitar leer la fila de vuelta.
 export async function subscribeNewsletter({ name, email, interest, source }) {
-  if (!hasSupabase) return { demo: true };
+  if (!hasSupabase) throw new Error('Servicio temporalmente no disponible');
   const id = crypto?.randomUUID ? crypto.randomUUID() : undefined;
   const payload = {
     ...(id ? { id } : {}),

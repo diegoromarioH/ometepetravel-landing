@@ -24,23 +24,24 @@ function mapAccommodation(row, roomsByAcc, policyByAcc, primaryHostByAcc) {
     name: row.name,
     zone: row.zone || row.municipality || '',
     type: row.accommodation_type || 'Alojamiento',
-    price: row.price_from ?? 0,
-    available: rooms.length,
+    price: row.price_from ?? null,
+    currency: row.currency || null,
     rating: row.rating ?? 0,
+    reviewSource: row.review_source,
     reviews: row.review_count ?? 0,
     img: row.main_image_url || '',
     images: row.main_image_url ? [row.main_image_url] : [],
     tags: (row.ideal_for && row.ideal_for.length ? row.ideal_for : row.amenities || []).slice(0, 4),
     amenities: row.amenities || [],
     views: row.views || [],
-    host: hostName ? `Anfitrión: ${hostName}` : 'Anfitrión local verificado',
+    host: hostName ? `Anfitrión: ${hostName}` : 'Por confirmar',
     desc: row.description || row.short_description || '',
     rooms: rooms.map((r) => ({
       name: r.name,
       type: r.room_type || 'Habitación',
       capacity: r.capacity ?? 2,
       beds: r.beds || '',
-      price: r.price ?? row.price_from ?? 0,
+      price: r.price ?? row.price_from ?? null,
       amenities: r.amenities || [],
       img: r.main_image_url || '',
     })),
@@ -49,8 +50,8 @@ function mapAccommodation(row, roomsByAcc, policyByAcc, primaryHostByAcc) {
       deposit: buildDepositText(policy),
       cancellation: policy?.cancellation_policy || row.cancellation_policy || 'Consultar condiciones en la propuesta.',
       refund: policy?.refund_policy || row.refund_policy || 'Sujeto a la política confirmada en la propuesta.',
-      checkin: policy?.check_in_time || row.check_in_time || '2:00 PM',
-      checkout: policy?.check_out_time || row.check_out_time || '11:00 AM',
+      checkin: policy?.check_in_time || row.check_in_time || 'Por confirmar',
+      checkout: policy?.check_out_time || row.check_out_time || 'Por confirmar',
       pets: policy?.pets_policy || row.pet_policy || 'Consultar antes de reservar',
       children: policy?.children_policy || row.children_policy || 'Consultar antes de reservar',
     },
@@ -68,7 +69,7 @@ export async function fetchLiveHotels() {
         .select('accommodation_id, is_primary, hosts(display_name)')
         .eq('is_primary', true),
     ]);
-    if (accErr || !accs || !accs.length) return null;
+    if (accErr || !accs) return null;
 
     const roomsByAcc = new Map();
     (rooms || []).forEach((r) => {
@@ -97,12 +98,14 @@ export async function fetchLiveMotorcycles() {
       .select('*')
       .eq('active', true)
       .order('sort_order', { ascending: true });
-    if (error || !data || !data.length) return null;
+    if (error || !data) return null;
     return data.map((row) => ({
       id: row.id,
       slug: row.slug,
       name: row.name,
-      price: row.price_from ?? 0,
+      price: row.price_from ?? null,
+      deliveryArea: row.delivery_area, depositTerms: row.deposit_terms,
+      currency: row.currency, requirements: row.requirements || [], capacity: row.capacity,
       type: row.motorcycle_type || 'Moto',
       img: row.main_image_url || '',
       desc: row.description || '',
@@ -119,7 +122,7 @@ export async function fetchLiveExperiences() {
       .select('*')
       .eq('active', true)
       .order('sort_order', { ascending: true });
-    if (error || !data || !data.length) return null;
+    if (error || !data) return null;
     return data.map((row) => ({
       slug: row.slug,
       iconName: row.icon_name || 'Compass', // App.jsx resuelve esto al componente real de ícono
@@ -127,6 +130,9 @@ export async function fetchLiveExperiences() {
       type: row.category || 'Experiencia',
       name: row.name,
       desc: row.description || row.short_description || '',
+      operator: row.operator_name, unit: row.price_unit, meetingPoint: row.meeting_point,
+      includes: row.includes || [], zone: row.zone || row.municipality,
+      price: row.price_public ? row.price_from : null, currency: row.currency,
       duration: row.duration_text || '',
       ideal: row.ideal_for && row.ideal_for.length ? row.ideal_for.join(', ') : row.short_description || '',
     }));
@@ -138,7 +144,7 @@ export async function fetchLiveExperiences() {
 function formatEventDate(iso) {
   if (!iso) return 'Próximamente';
   try {
-    return new Date(iso).toLocaleDateString('es-NI', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(iso).toLocaleDateString('es-NI', { day: 'numeric', month: 'long', year: 'numeric', timeZone:'America/Managua' });
   } catch {
     return 'Próximamente';
   }
@@ -151,8 +157,12 @@ export async function fetchLiveEvents() {
       .select('*')
       .eq('active', true)
       .order('starts_at', { ascending: true });
-    if (error || !data || !data.length) return null;
-    return data.map((row) => ({
+    if (error || !data) return null;
+    const today = new Date().toLocaleDateString('en-CA', {timeZone:'America/Managua'});
+    return data.filter(row => {
+      const end = row.ends_at || row.starts_at;
+      return !end || new Date(end).toLocaleDateString('en-CA',{timeZone:'America/Managua'}) >= today;
+    }).map((row) => ({
       slug: row.slug,
       date: row.starts_at ? formatEventDate(row.starts_at) : 'Próximamente',
       endsAt: row.ends_at ? formatEventDate(row.ends_at) : '',
@@ -174,8 +184,9 @@ export async function fetchLiveBlogPosts() {
       .select('*, blog_categories(name)')
       .eq('status', 'published')
       .order('published_at', { ascending: false });
-    if (error || !data || !data.length) return null;
+    if (error || !data) return null;
     return data.map((row) => ({
+      reviewed:row.updated_at || row.published_at,
       slug: row.slug,
       cat: row.blog_categories?.name || 'Blog',
       title: row.title,
@@ -191,7 +202,7 @@ export async function fetchLiveBlogPosts() {
 }
 
 function timeToHHMM(t) {
-  if (!t) return '00:00';
+  if (!t) return '';
   return String(t).slice(0, 5);
 }
 
@@ -201,7 +212,7 @@ export async function fetchLiveFerrySchedules() {
       supabase.from('boat_routes').select('*').eq('active', true),
       supabase.from('boat_schedules').select('*').eq('active', true).order('departure_time', { ascending: true }),
     ]);
-    if (routesErr || !routes || !routes.length || !schedules || !schedules.length) return null;
+    if (routesErr || !routes || !schedules) return null;
 
     const routeById = new Map(routes.map((r) => [r.id, r]));
     return schedules
@@ -213,7 +224,9 @@ export async function fetchLiveFerrySchedules() {
           time: timeToHHMM(s.departure_time),
           boat: s.vessel_name || '',
           contact: route.phone || s.notes || route.notes || '',
-          weatherStatus: route.weather_status || 'normal',
+          weatherStatus: route.weather_confirmed_at && route.weather_source ? route.weather_status : 'unknown',
+          days:s.days || [], source:route.weather_source,
+          updatedAt: route.weather_confirmed_at || null,
           weatherNote: route.weather_note || '',
         };
       })
@@ -229,12 +242,12 @@ export async function fetchLiveLandTransport() {
       supabase.from('land_transport_routes').select('*').eq('active', true).order('sort_order', { ascending: true }),
       supabase.from('land_transport_schedules').select('*').eq('active', true).order('departure_time', { ascending: true }),
     ]);
-    if (routesErr || !routes || !routes.length) return null;
+    if (routesErr || !routes || !schedules) return null;
 
     const schedulesByRoute = new Map();
     (schedules || []).forEach((s) => {
       if (!schedulesByRoute.has(s.route_id)) schedulesByRoute.set(s.route_id, []);
-      schedulesByRoute.get(s.route_id).push(timeToHHMM(s.departure_time));
+      schedulesByRoute.get(s.route_id).push({time:timeToHHMM(s.departure_time), days:s.days || []});
     });
 
     return routes.map((r) => {
@@ -242,8 +255,8 @@ export async function fetchLiveLandTransport() {
       return {
         type: r.transport_type || 'Transporte',
         route: r.name,
-        fare: 'Consultar tarifa',
-        times: times.length ? times : ['Consultar horario'],
+        fare: r.fare_text || 'Consultar tarifa', origin:r.origin, destination:r.destination, reviewed:r.reviewed_on,
+        times,
         note: r.notes || '',
       };
     });
@@ -261,7 +274,7 @@ export async function fetchLiveGallery() {
       .eq('media_type', 'image')
       .eq('section', 'gallery')
       .order('sort_order', { ascending: true });
-    if (error || !data || !data.length) return null;
+    if (error || !data) return null;
     return data.map((row) => ({
       img: row.public_url,
       credit: row.credit || '',
@@ -277,6 +290,11 @@ export async function fetchSiteSettings() {
     const { data, error } = await supabase.from('site_settings').select('*').eq('id', 'main').single();
     if (error || !data) return null;
     return {
+      social: Object.entries({Facebook:data.facebook_url,Instagram:data.instagram_url,TikTok:data.tiktok_url,YouTube:data.youtube_url}).filter(([,url])=>/^https?:\/\//i.test(url)),
+      brand: data.site_name, logo: data.logo_url, whiteLogo: data.logo_white_url,
+      support: data.support_email, alliances: data.alliances_email,
+      whatsapp: data.whatsapp, favicon: data.favicon_url, og: data.og_image,
+      seoTitle: data.seo_title, seoDescription: data.seo_description,
       heroImageUrl: data.hero_image_url || null,
       heroVideoUrl: data.hero_video_desktop_url || null,
     };
@@ -331,11 +349,11 @@ export async function fetchLiveDestinations() {
       .select('*')
       .eq('active', true)
       .order('sort_order', { ascending: true });
-    if (error || !data || !data.length) return null;
+    if (error || !data) return null;
     return data.map((row) => ({
       slug: row.slug,
       name: row.name,
-      type: row.type || '',
+      reviewed:row.updated_at, type: row.type || '',
       desc: row.short_description || row.description || '',
       body: row.description || '',
       img: row.main_image_url || null,
@@ -353,11 +371,11 @@ export async function fetchLiveTravelGuides() {
       .select('*')
       .eq('active', true)
       .order('sort_order', { ascending: true });
-    if (error || !data || !data.length) return null;
+    if (error || !data) return null;
     return data.map((row) => ({
       slug: row.slug,
       title: row.title,
-      type: row.type || '',
+      reviewed:row.updated_at, type: row.type || '',
       desc: row.description || '',
       body: row.body || '',
       img: row.main_image_url || null,

@@ -4,7 +4,7 @@ import { supabase, hasSupabase } from './supabaseClient';
 // así que igual que en requests.service.js, NO se encadena .select() tras
 // el insert o Postgres exige permiso de lectura y cancela todo el insert.
 export async function sendContactMessage({ type, name, email, phone, businessType, message }) {
-  if (!hasSupabase) return { demo: true };
+  if (!hasSupabase) throw new Error('Servicio temporalmente no disponible');
   const payload = {
     type,
     name,

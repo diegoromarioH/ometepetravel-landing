@@ -35,11 +35,9 @@ function getDeviceType() {
 }
 
 function safeParams(params = {}) {
-  try {
-    return JSON.parse(JSON.stringify(params));
-  } catch {
-    return { raw: String(params) };
-  }
+  const allowed = ['service_type','type','step','source','result','kind','section'];
+  return Object.fromEntries(allowed.filter(key => typeof params[key] === 'string')
+    .map(key => [key, params[key].slice(0, 64)]));
 }
 
 export function initExternalAnalytics() {
@@ -137,14 +135,14 @@ export async function recordInternalEvent(name, params = {}) {
 }
 
 export function trackEvent(name, params = {}) {
-  sendToExternalAnalytics(name, params);
+  sendToExternalAnalytics(name, safeParams(params));
   recordInternalEvent(name, params);
 }
 
 export function trackPageView(path = window.location.pathname) {
   const page_title = document.title;
-  if (window.gtag) window.gtag('event', 'page_view', { page_path: path, page_location: location.href, page_title });
-  if (window.fbq) window.fbq('track', 'PageView');
+  if (getAnalyticsConsent() === 'accepted' && window.gtag) window.gtag('event', 'page_view', { page_path: location.pathname, page_location: location.origin + location.pathname, page_title });
+  if (getAnalyticsConsent() === 'accepted' && window.fbq) window.fbq('track', 'PageView');
   recordInternalEvent('page_view', { path, page_title, canonical: `${PUBLIC_SITE_URL}${path}` });
 }
 

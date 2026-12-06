@@ -46,10 +46,9 @@ export async function createServiceRequest(formData) {
     },
   };
 
-  trackEvent(formData.service_type === 'Experiencia' ? 'quote_request' : 'reservation_request', payload);
-  recordFunnelStep('request_submitted', payload);
-
-  if (!hasSupabase) return { data: { id, code }, error: null, demo: true };
+  const metrics = { service_type: payload.request_type };
+  recordFunnelStep('request_attempt', metrics);
+  if (!hasSupabase) throw new Error('Servicio de solicitudes no disponible.');
 
   // OJO: sin .select() después del insert. Esta tabla solo permite SELECT a
   // usuarios logueados (staff), así que pedir la fila de vuelta con
@@ -59,9 +58,13 @@ export async function createServiceRequest(formData) {
   const { error } = await supabase.from('requests').insert(payload);
 
   if (error) {
+    recordFunnelStep('request_failed', metrics);
     console.error('[Ometepe Travel] requests insert failed:', error.message || error);
     throw error;
   }
+
+  trackEvent(payload.request_type === 'experience' ? 'quote_request' : 'reservation_request', metrics);
+  recordFunnelStep('request_submitted', metrics);
 
   // Dispara el correo de confirmación (cliente) + aviso interno (equipo) en
   // segundo plano. Si falla, no debe romper la experiencia del visitante —
