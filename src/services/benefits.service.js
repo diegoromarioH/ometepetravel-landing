@@ -21,7 +21,7 @@ export async function getActiveBenefits(targetType = 'accommodation') {
     if (error || !data) return [];
     return data;
   } catch (error) {
-    console.warn('[Reserva Ometepe] benefits load skipped:', error?.message || error);
+    console.warn('[Ometepe Travel] benefits load skipped:', error?.message || error);
     return [];
   }
 }

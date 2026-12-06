@@ -16,7 +16,7 @@ create table if not exists newsletter_subscribers (id uuid primary key default g
 create table if not exists contact_messages (id uuid primary key default gen_random_uuid(), type text, name text, email text, message text, created_at timestamptz default now());
 
 -- ===============================
--- Reserva Ometepe V22 Architecture Layer
+-- Ometepe Travel V22 Architecture Layer
 -- No cambia diseño ni UX de la landing; prepara Centro de Operaciones.
 -- ===============================
 
@@ -185,14 +185,14 @@ create policy if not exists "Public read accommodation experiences" on accommoda
 
 -- Configuración inicial editable después desde HPanel.
 insert into site_settings(key,value) values
-('site_name','"Reserva Ometepe"'::jsonb),
-('public_site_url','"https://reservaometepe.com"'::jsonb),
+('site_name','"Ometepe Travel"'::jsonb),
+('public_site_url','"https://ometepetravel.com"'::jsonb),
 ('ga4_id','"G-VQ1DWJ789S"'::jsonb),
 ('meta_pixel_id','"1340688658236763"'::jsonb),
 ('clarity_id','"xcbnbregcb"'::jsonb),
-('support_email','"soporte@reservaometepe.com"'::jsonb),
-('alliances_email','"alianzas@reservaometepe.com"'::jsonb),
-('default_seo_title','"Reserva Ometepe | Planifica tu viaje"'::jsonb),
+('support_email','"soporte@ometepetravel.com"'::jsonb),
+('alliances_email','"alianzas@ometepetravel.com"'::jsonb),
+('default_seo_title','"Ometepe Travel | Planifica tu viaje"'::jsonb),
 ('default_seo_description','"Planifica tu viaje a Isla de Ometepe con alojamientos, horarios de barcos, transporte, motos, experiencias, eventos y guías locales."'::jsonb),
 ('default_og_image','"/RO.png"'::jsonb)
 on conflict (key) do update set value=excluded.value, updated_at=now();
@@ -249,7 +249,7 @@ with check (auth.uid() is not null);
 
 insert into benefits(target_type,target_slug,badge_text,title,description,benefit_type,discount_percent,active,priority)
 values
-('accommodation','volcan-view-eco-lodge','Beneficio exclusivo','5% de descuento','Obtén 5% de descuento al solicitar este alojamiento desde Reserva Ometepe. Beneficio sujeto a disponibilidad y confirmación del alojamiento.','discount',5,true,10),
-('accommodation','casa-cocibolca','Beneficio exclusivo','Desayuno incluido','Reserva desde Reserva Ometepe y consulta disponibilidad con desayuno incluido según temporada y tipo de habitación.','included',null,true,9),
-('accommodation','playa-santo-domingo-inn','Beneficio exclusivo','Late check-out sujeto a disponibilidad','Al solicitar por Reserva Ometepe puedes consultar late check-out sujeto a disponibilidad del alojamiento.','benefit',null,true,8)
+('accommodation','volcan-view-eco-lodge','Beneficio exclusivo','5% de descuento','Obtén 5% de descuento al solicitar este alojamiento desde Ometepe Travel. Beneficio sujeto a disponibilidad y confirmación del alojamiento.','discount',5,true,10),
+('accommodation','casa-cocibolca','Beneficio exclusivo','Desayuno incluido','Reserva desde Ometepe Travel y consulta disponibilidad con desayuno incluido según temporada y tipo de habitación.','included',null,true,9),
+('accommodation','playa-santo-domingo-inn','Beneficio exclusivo','Late check-out sujeto a disponibilidad','Al solicitar por Ometepe Travel puedes consultar late check-out sujeto a disponibilidad del alojamiento.','benefit',null,true,8)
 on conflict do nothing;

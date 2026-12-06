@@ -1,15 +1,15 @@
 import { supabase, hasSupabase } from './supabaseClient';
 
 const DEFAULT_SETTINGS = {
-  site_name: 'Reserva Ometepe',
-  public_site_url: import.meta.env.VITE_PUBLIC_SITE_URL || 'https://reservaometepe.com',
+  site_name: 'Ometepe Travel',
+  public_site_url: import.meta.env.VITE_PUBLIC_SITE_URL || 'https://ometepetravel.com',
   ga4_id: import.meta.env.VITE_GA4_ID || '',
   meta_pixel_id: import.meta.env.VITE_META_PIXEL_ID || '',
   clarity_id: import.meta.env.VITE_CLARITY_ID || '',
-  support_email: 'soporte@reservaometepe.com',
-  alliances_email: 'alianzas@reservaometepe.com',
+  support_email: 'soporte@ometepetravel.com',
+  alliances_email: 'alianzas@ometepetravel.com',
   default_language: 'es',
-  default_seo_title: 'Reserva Ometepe | Planifica tu viaje',
+  default_seo_title: 'Ometepe Travel | Planifica tu viaje',
   default_seo_description: 'Planifica tu viaje a Isla de Ometepe con alojamientos, horarios de barcos, transporte, motos, experiencias, eventos y guías locales.',
   default_og_image: '/RO.png',
 };

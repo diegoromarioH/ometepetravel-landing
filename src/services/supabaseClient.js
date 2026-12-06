@@ -8,6 +8,6 @@ export const hasSupabase = Boolean(supabaseUrl && supabaseAnonKey);
 export const supabase = hasSupabase
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true },
-      global: { headers: { 'x-application-name': 'reserva-ometepe-landing' } },
+      global: { headers: { 'x-application-name': 'ometepe-travel-landing' } },
     })
   : null;

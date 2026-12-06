@@ -1,6 +1,6 @@
 import { supabase, hasSupabase } from './supabaseClient';
 
-const PUBLIC_SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://reservaometepe.com';
+const PUBLIC_SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://ometepetravel.com';
 const SESSION_KEY = 'ro_session_id';
 export const ANALYTICS_CONSENT_KEY = 'ro_analytics_consent';
 
@@ -132,7 +132,7 @@ export async function recordInternalEvent(name, params = {}) {
   try {
     await supabase.from('analytics_events').insert(payload);
   } catch (error) {
-    console.warn('[Reserva Ometepe] analytics_events insert skipped:', error?.message || error);
+    console.warn('[Ometepe Travel] analytics_events insert skipped:', error?.message || error);
   }
 }
 
@@ -166,6 +166,6 @@ export async function recordFunnelStep(step, params = {}) {
       }),
     });
   } catch (error) {
-    console.warn('[Reserva Ometepe] funnel insert skipped:', error?.message || error);
+    console.warn('[Ometepe Travel] funnel insert skipped:', error?.message || error);
   }
 }

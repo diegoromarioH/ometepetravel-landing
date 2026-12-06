@@ -59,7 +59,7 @@ export async function createServiceRequest(formData) {
   const { error } = await supabase.from('requests').insert(payload);
 
   if (error) {
-    console.error('[Reserva Ometepe] requests insert failed:', error.message || error);
+    console.error('[Ometepe Travel] requests insert failed:', error.message || error);
     throw error;
   }
 
@@ -68,7 +68,7 @@ export async function createServiceRequest(formData) {
   // su solicitud ya se guardó correctamente de todas formas.
   if (id) {
     supabase.functions.invoke('notify-request', { body: { request_id: id } }).catch((e) => {
-      console.warn('[Reserva Ometepe] notify-request falló (la solicitud sí se guardó):', e?.message || e);
+      console.warn('[Ometepe Travel] notify-request falló (la solicitud sí se guardó):', e?.message || e);
     });
   }
 

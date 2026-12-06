@@ -19,14 +19,14 @@ export async function subscribeNewsletter({ name, email, interest, source }) {
   };
   const { error } = await supabase.from('newsletters').insert(payload);
   if (error) {
-    console.error('[Reserva Ometepe] newsletters insert failed:', error.message || error);
+    console.error('[Ometepe Travel] newsletters insert failed:', error.message || error);
     throw error;
   }
   // Dispara el correo de bienvenida en segundo plano. Si falla, no rompe la
   // experiencia del visitante — su suscripción ya se guardó correctamente.
   if (id) {
     supabase.functions.invoke('welcome-subscriber', { body: { subscriber_id: id } }).catch((e) => {
-      console.warn('[Reserva Ometepe] welcome-subscriber falló (la suscripción sí se guardó):', e?.message || e);
+      console.warn('[Ometepe Travel] welcome-subscriber falló (la suscripción sí se guardó):', e?.message || e);
     });
   }
   return { demo: false };

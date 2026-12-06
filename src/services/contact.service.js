@@ -15,7 +15,7 @@ export async function sendContactMessage({ type, name, email, phone, businessTyp
   };
   const { error } = await supabase.from('contact_messages').insert(payload);
   if (error) {
-    console.error('[Reserva Ometepe] contact_messages insert failed:', error.message || error);
+    console.error('[Ometepe Travel] contact_messages insert failed:', error.message || error);
     throw error;
   }
   return { demo: false };

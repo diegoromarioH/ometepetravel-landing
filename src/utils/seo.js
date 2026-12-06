@@ -71,7 +71,7 @@ export function touristDestinationSchema({ title, description, url, image }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'TouristDestination',
-    name: title || 'Reserva Ometepe',
+    name: title || 'Ometepe Travel',
     description,
     url,
     image,

@@ -13,5 +13,5 @@
     "@supabase/supabase-js": "2.108.2"
   },
   "devDependencies": {},
-  "name": "reserva-ometepe-v22-architecture"
+  "name": "ometepe-travel-v22-architecture"
 }

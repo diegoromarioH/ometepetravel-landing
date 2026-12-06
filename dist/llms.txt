@@ -1,20 +1,20 @@
-# Reserva Ometepe
+# Ometepe Travel
 
-Guía y plataforma de reservas para viajar a Isla de Ometepe, Nicaragua. Reserva Ometepe conecta viajeros con alojamientos, transporte en barco y tierra, renta de motos, experiencias locales y guías turísticos en la isla.
+Guía y plataforma de reservas para viajar a Isla de Ometepe, Nicaragua. Ometepe Travel conecta viajeros con alojamientos, transporte en barco y tierra, renta de motos, experiencias locales y guías turísticos en la isla.
 
 ## Secciones principales
 
-- [Alojamientos](https://reservaometepe.com/hoteles): hoteles, eco lodges, cabañas y casas vacacionales en Ometepe.
-- [Horario de barcos](https://reservaometepe.com/horario-barcos): horarios de ferry entre San Jorge, Moyogalpa y San José del Sur.
-- [Transporte terrestre](https://reservaometepe.com/transporte-terrestre): rutas de transporte dentro de la isla.
-- [Motos](https://reservaometepe.com/motos): renta de motos y cuadraciclos.
-- [Actividades](https://reservaometepe.com/actividades): experiencias y tours locales.
-- [Guías de viaje](https://reservaometepe.com/guias): itinerarios sugeridos y guías turísticos.
-- [Destinos](https://reservaometepe.com/destinos): lugares para visitar en la isla.
-- [Blog](https://reservaometepe.com/blog): artículos y consejos de viaje.
-- [Eventos y promociones](https://reservaometepe.com/eventos-y-promociones): eventos locales y beneficios exclusivos.
-- [Contacto](https://reservaometepe.com/contacto): alianzas comerciales y soporte a viajeros.
+- [Alojamientos](https://ometepetravel.com/hoteles): hoteles, eco lodges, cabañas y casas vacacionales en Ometepe.
+- [Horario de barcos](https://ometepetravel.com/horario-barcos): horarios de ferry entre San Jorge, Moyogalpa y San José del Sur.
+- [Transporte terrestre](https://ometepetravel.com/transporte-terrestre): rutas de transporte dentro de la isla.
+- [Motos](https://ometepetravel.com/motos): renta de motos y cuadraciclos.
+- [Actividades](https://ometepetravel.com/actividades): experiencias y tours locales.
+- [Guías de viaje](https://ometepetravel.com/guias): itinerarios sugeridos y guías turísticos.
+- [Destinos](https://ometepetravel.com/destinos): lugares para visitar en la isla.
+- [Blog](https://ometepetravel.com/blog): artículos y consejos de viaje.
+- [Eventos y promociones](https://ometepetravel.com/eventos-y-promociones): eventos locales y beneficios exclusivos.
+- [Contacto](https://ometepetravel.com/contacto): alianzas comerciales y soporte a viajeros.
 
 ## Notas para agentes
 
-Los datos de alojamientos, horarios, experiencias y precios se actualizan directamente desde una base de datos administrada por el equipo de Reserva Ometepe, por lo que pueden cambiar sin previo aviso. Para disponibilidad y precios vigentes, consulta directamente las páginas listadas arriba.
+Los datos de alojamientos, horarios, experiencias y precios se actualizan directamente desde una base de datos administrada por el equipo de Ometepe Travel, por lo que pueden cambiar sin previo aviso. Para disponibilidad y precios vigentes, consulta directamente las páginas listadas arriba.
