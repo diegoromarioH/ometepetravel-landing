@@ -281,3 +281,26 @@ footer{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}footer a{overflow-
 .ro-hcard-grid .ro-hcard-body>p{line-height:1.55}
 @media(min-width:641px) and (max-width:1050px){.ro-hcard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ro-hcard-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px}.ro-hcard-grid .ro-hcard-media{aspect-ratio:16/10;max-height:260px}}
+
+/* Compact mobile accommodation catalog */
+@media(max-width:640px){
+.ro-hcard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+.ro-hcard-grid .ro-hcard{border-radius:16px}
+.ro-hcard-grid .ro-hcard-media{aspect-ratio:4/3;max-height:none}
+.ro-hcard-grid .ro-hcard-body{padding:11px;gap:4px}
+.ro-hcard-grid .ro-hcard-body h3{font-size:.95rem;line-height:1.35;display:block;overflow-wrap:anywhere}
+.ro-hcard-grid .ro-hcard-top{font-size:.78rem;flex-wrap:wrap}
+.ro-hcard-grid .ro-hcard-body>p,.ro-hcard-grid .ro-hcard-facts,.ro-hcard-grid .ro-hcard-body .tags{display:none}
+.ro-hcard-grid .ro-hcard-bottom{flex-direction:column;align-items:stretch;gap:8px;padding-top:8px}
+.ro-hcard-grid .ro-hcard-price{flex-wrap:wrap}
+.ro-hcard-grid .ro-hcard-price strong{font-size:1.05rem}
+.ro-hcard-grid .ro-hcard-price small{font-size:.75rem}
+.ro-hcard-grid .ro-hcard-actions{display:flex;flex-direction:column;gap:6px}
+.ro-hcard-grid .ro-hcard-actions .btn{flex:0 0 auto;width:100%;min-height:44px;font-size:.8rem;padding:8px 5px;overflow-wrap:anywhere}
+.ro-hcard-grid .ro-hcard-actions .btn.ghost{background:var(--brand-action);color:#fff;border-color:var(--brand-action)}
+.ro-hcard-grid .ro-hcard-actions .btn:not(.ghost){display:none}
+.ro-hcard-grid .ro-hcard-type,.ro-hcard-grid .ro-hcard-benefit{font-size:.65rem;max-width:46%;padding:4px 5px}
+.ro-hcard-grid .ro-hcard-rating{font-size:.72rem}
+.ro-hcard-grid .ro-trust{font-size:.72rem;line-height:1.4;overflow-wrap:anywhere}
+}
+@media(max-width:359px){.ro-hcard-grid{grid-template-columns:minmax(0,1fr)!important}.ro-hcard-grid .ro-hcard-media{aspect-ratio:16/10}}
