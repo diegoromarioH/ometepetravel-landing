@@ -662,4 +662,28 @@ footer{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}footer a{overflow-
 @media(prefers-reduced-motion:no-preference){.hero-inner{animation:ot-ocean-reveal .65s var(--ot-ease) both}@supports(animation-timeline:view()){.page .head,.ro-hcard{animation:ot-ocean-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}}
 @media(prefers-reduced-motion:reduce){.hero-inner,.page .head,.ro-hcard{animation:none!important;transition:none!important}}
 @media(max-width:640px){.nav{backdrop-filter:blur(10px)}.ro-hcard{box-shadow:0 4px 14px rgba(18,48,71,.06)}}
+
+/* Editorial destination experience */
+.ot-experiences{background:var(--ot-mist)}
+.ot-experiences .expgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.ot-experiences .ro-exp-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:white;border:1px solid #dceaf0;box-shadow:var(--shadow)}
+.ot-experiences .ro-exp-media{height:auto;aspect-ratio:16/10;overflow:hidden;position:relative}
+.ot-experiences .ro-exp-media img{width:100%;height:100%;object-fit:cover;transition:transform .55s var(--ot-ease)}
+.ot-experiences .ro-exp-body{padding:clamp(16px,2vw,24px);flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ot-experiences .ro-exp-body .cardactions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.ot-experiences .ro-exp-body b{font-size:clamp(1.1rem,1.8vw,1.5rem);line-height:1.25}
+@media(min-width:1100px){.ot-experiences .ro-exp-card:first-child:nth-last-child(n+3){grid-column:span 2}.ot-experiences .ro-exp-card:first-child:nth-last-child(n+3) .ro-exp-media{aspect-ratio: 2.2/1}}
+@media(min-width:641px) and (max-width:1099px){.ot-experiences .expgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ot-experiences .expgrid{grid-template-columns:minmax(0,1fr);gap:16px}.ot-experiences .ro-exp-media{aspect-ratio:16/9}}
+.gallery figure{border-radius:clamp(18px,3vw,36px);overflow:hidden;box-shadow:0 18px 50px rgba(18,48,71,.15)}
+.gallery figure img{object-fit:cover}
+.ot-footer{background:radial-gradient(ellipse at 90% 0%,#0879a5 0%,transparent 50%),linear-gradient(135deg,#123047,#08283c);color:#fff;border-top:0;gap:clamp(20px,4vw,56px)}
+.ot-footer a,.ot-footer p,.ot-footer button{color:#e0f4ff}
+.ot-footer a:hover,.ot-footer button:hover{color:#fff;text-decoration:underline}
+.ot-footer .footer-logo{object-fit:contain}
+.ot-footer>div{min-width:0;overflow-wrap:anywhere}
+@keyframes ot-route-in{from{opacity:.78;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes ot-photo-in{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){.ot-route-content{animation:ot-route-in .28s ease-out both}.gallery figure img{animation:ot-photo-in .35s ease-out both}}
+@media(hover:hover) and (pointer:fine){.ot-experiences .ro-exp-card:hover .ro-exp-media img{transform:scale(1.05)}}
 </style></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
