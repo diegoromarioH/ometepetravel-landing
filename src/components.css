@@ -268,3 +268,16 @@ footer{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}footer a{overflow-
 .section>.head,.section .ro-hcard,.section .expgrid article,.section .guidegrid article,.section .eventgrid article,.section .ro-tg-card,.section .motogrid article{animation:ot-enter linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
 }
 }
+
+/* Accommodation catalog: fixed column tracks, even with one listing. */
+.ro-hcard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.ro-hcard-grid>.ro-hcard{width:100%;min-width:0;max-width:100%}
+.ro-hcard-grid .ro-hcard-media{aspect-ratio:4/3;height:auto;max-height:280px}
+.ro-hcard-grid .ro-hcard-body{padding:18px;gap:4px}
+.ro-hcard-grid .ro-hcard-bottom{align-items:flex-start;gap:12px}
+.ro-hcard-grid .ro-hcard-actions{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+.ro-hcard-grid .ro-hcard-actions .btn{flex:1 1 120px;font-size:.85rem;text-decoration:none;padding:10px 12px}
+.ro-hcard-grid .ro-hcard-body h3{font-size:1.15rem}
+.ro-hcard-grid .ro-hcard-body>p{line-height:1.55}
+@media(min-width:641px) and (max-width:1050px){.ro-hcard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ro-hcard-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px}.ro-hcard-grid .ro-hcard-media{aspect-ratio:16/10;max-height:260px}}
