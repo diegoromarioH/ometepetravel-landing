@@ -247,3 +247,24 @@ footer{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}footer a{overflow-
 @media(max-width:980px){footer{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.schedule-hero,.dual-next{grid-template-columns:1fr}.ro-hcard-grid{grid-template-columns:1fr!important;gap:16px}.ro-hcard-media{aspect-ratio:16/10}.ro-hcard-body{padding:16px}.ro-hcard-body>p{display:-webkit-box}.ro-hcard-facts{display:flex}.ro-hcard-price strong{font-size:1.25rem}.ro-hcard-actions{flex-direction:row}.ro-hcard-actions .btn{font-size:.9rem;min-height:44px}.ro-hcard-type,.ro-hcard-benefit,.ro-hcard-rating{font-size:.75rem}.head h1{font-size:clamp(2.1rem,9vw,3.1rem)}.head h2{font-size:clamp(1.8rem,7vw,2.6rem)}.head p{font-size:1rem}.nav>.brand img{width:40px;height:40px}.nav>.brand b{font-size:.9rem}.nav>.brand small{display:none}.nav{padding:8px 12px;gap:8px}footer{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Motion system: compositor-friendly, progressive enhancement */
+@keyframes ot-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ot-menu-enter{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+.hero-inner>.eyebrow,.hero-inner>h1,.hero-inner>p,.hero-inner>.quick,.hero-inner>.hero-search{animation:ot-enter .65s cubic-bezier(.2,.75,.25,1) both}
+.hero-inner>h1{animation-delay:.08s}.hero-inner>p{animation-delay:.16s}.hero-inner>.quick{animation-delay:.24s}.hero-inner>.hero-search{animation-delay:.32s}
+.nav-submenu{animation:ot-menu-enter .2s ease-out both}
+.page>.head{animation:ot-enter .45s ease-out both}
+.btn,.quick button,.ro-hcard,.motogrid article,.expgrid article,.guidegrid article,.eventgrid article,.ro-tg-card,.ro-next-card{transition:transform .25s ease,box-shadow .25s ease,background-color .2s ease,border-color .2s ease}
+.btn:active,.quick button:active{transform:scale(.98)}
+.ro-hcard-media img,.hotelcard img,.motogrid img{transition:transform .5s cubic-bezier(.2,.75,.25,1)}
+@media(hover:hover) and (pointer:fine){
+.ro-hcard:hover,.motogrid article:hover,.expgrid article:hover,.guidegrid article:hover,.eventgrid article:hover,.ro-tg-card:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(8,51,68,.13)}
+.ro-hcard-media:hover img{transform:scale(1.045)}
+.btn:not(:disabled):hover{transform:translateY(-2px)}
+}
+@supports(animation-timeline:view()){
+.section>.head,.section .ro-hcard,.section .expgrid article,.section .guidegrid article,.section .eventgrid article,.section .ro-tg-card,.section .motogrid article{animation:ot-enter linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+}
+}
