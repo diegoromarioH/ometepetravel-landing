@@ -1,4 +1,4 @@
-import React,{useMemo,useState,useEffect}from'react';
+import React,{useMemo,useState,useEffect,useRef}from'react';
 import{createRoot}from'react-dom/client';
 import{Hotel,Bike,Ship,Bus,Search,CalendarDays,MapPin,Star,ArrowUpRight,ChevronDown,ChevronLeft,Menu,X,Globe2,Users,Heart,Camera,Mountain,Utensils,Mail,Send,Clock,SlidersHorizontal,Compass,Palmtree,Route,ShieldCheck,Bell,ShoppingBag,Check,CheckCircle2,Music,Landmark,Waves,Footprints,Sun,TreePine,Flame,Fish,Tent,AlertTriangle,Newspaper}from'lucide-react';
 import'./styles.css';
