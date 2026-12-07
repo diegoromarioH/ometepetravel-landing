@@ -200,3 +200,7 @@
 /* Full navigation without the account button; compact only on smaller screens. */
 @media(min-width:1321px){.nav>nav{display:flex!important;flex:1 1 auto;min-width:0;justify-content:center;gap:clamp(2px,.45vw,9px)}.nav>.ot-language{display:inline-flex}.mobile-island{display:none!important}.nav>nav>a,.nav .nav-group>button{font-size:clamp(.78rem,.92vw,.94rem);padding:8px 7px;line-height:1.25}.nav>.brand{flex:0 0 auto}.nav>.ot-language{flex:0 0 auto}}
 @media(max-width:1320px){.nav>.ot-language{display:inline-flex;margin-left:auto}.nav>nav{display:none!important}.mobile-island{display:block!important}}
+
+/* Desktop navigation stays in the header, including laptop widths. */
+@media(min-width:1024px){.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px}.nav>.brand{order:0}.nav>.ot-language{display:inline-flex;order:2;margin-left:0}.nav>nav{display:flex!important;order:1;flex:1 1 560px;min-width:0;justify-content:center;flex-wrap:wrap;gap:2px 6px}.nav>nav>a,.nav .nav-group>button{font-size:.82rem;padding:7px 5px;white-space:normal}.mobile-island{display:none!important}}
+@media(min-width:1024px) and (max-width:1199px){.nav>.ot-language{order:1;margin-left:auto}.nav>nav{order:2;flex:1 0 100%;justify-content:center}}
