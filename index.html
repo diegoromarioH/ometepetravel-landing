@@ -643,4 +643,23 @@ footer{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}footer a{overflow-
 
 .footer-logo{width:180px;height:90px;object-fit:contain;border-radius:0}
 .nav>.brand{display:flex;align-items:center;max-width:45%;text-decoration:none}.nav>.brand img{display:block;max-width:100%}.nav>.ot-language{flex-shrink:0}.ro-hcard-grid>*{min-width:0}
+
+/* Ocean editorial visual system */
+:root{--ot-ocean:linear-gradient(125deg,#065e85 0%,#0879a5 65%,#0984b0 100%);--ot-mist:radial-gradient(ellipse at 95% 0%,#d9f4ff 0%,transparent 55%),linear-gradient(160deg,#fff,#f2faff);--ot-ease:cubic-bezier(.2,.75,.25,1)}
+.nav{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-color:rgba(19,170,226,.17)}
+.page.white{background:var(--ot-mist)}
+.hero .shade{background:linear-gradient(90deg,rgba(8,35,53,.83),rgba(8,35,53,.45) 55%,rgba(8,35,53,.12)),linear-gradient(0deg,rgba(8,35,53,.42),transparent 45%)}
+.hero-inner h1{text-wrap:balance}
+.head h1,.head h2{text-wrap:balance}
+.btn:not(.ghost):not(:disabled){background:var(--ot-ocean);color:white;box-shadow:0 5px 16px rgba(8,121,165,.15)}
+.btn.ghost{border-color:#91b8ca;color:#065e85}
+.btn,.quick button,.ro-hcard,.ro-hcard-media img{transition:transform .3s var(--ot-ease),box-shadow .3s var(--ot-ease),background-color .25s,border-color .25s}
+.ro-hcard{border:1px solid #dceaf0;box-shadow:0 8px 24px rgba(18,48,71,.07);overflow:hidden}
+.ro-hcard-media{overflow:hidden}
+.search{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@media(hover:hover) and (pointer:fine){.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(8,121,165,.2)}.ro-hcard:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(18,48,71,.13)}.ro-hcard:hover .ro-hcard-media img{transform:scale(1.045)}}
+@keyframes ot-ocean-reveal{from{opacity:.65;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.hero-inner{animation:ot-ocean-reveal .65s var(--ot-ease) both}@supports(animation-timeline:view()){.page .head,.ro-hcard{animation:ot-ocean-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}}
+@media(prefers-reduced-motion:reduce){.hero-inner,.page .head,.ro-hcard{animation:none!important;transition:none!important}}
+@media(max-width:640px){.nav{backdrop-filter:blur(10px)}.ro-hcard{box-shadow:0 4px 14px rgba(18,48,71,.06)}}
 </style></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
