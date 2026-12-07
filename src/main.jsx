@@ -179,7 +179,6 @@ function Nav({session,lang,onLanguage}){
       ? <a href={destination} key={name}>{tr(name)}</a>
       : <div className="nav-group" key={name}><button aria-expanded={open===name} onClick={()=>setOpen(open===name?'':name)}>{tr(name)}<ChevronDown size={15}/></button>
         {open===name&&<div className="nav-submenu">{destination.map(([label,url])=><a href={url} key={url}>{tr(label)}</a>)}</div>}</div>)}</nav>
-    <a href={session?'/mis-viajes':'/iniciar-sesion'} className="guest-access" aria-label={tr(session?'Mis viajes':'Iniciar sesión')}><ShieldCheck size={16}/><span className="guest-access-label">{tr(session?'Mis viajes':'Iniciar sesión')}</span><span className="guest-access-short" aria-hidden="true">{tr(session?'Viajes':'Entrar')}</span></a>
   <LanguagePicker lang={lang} onLanguage={onLanguage}/></header>;
 }
 function MobileIsland({session,lang,onLanguage}){
