@@ -164,6 +164,7 @@ const navigation = [
   ['Experiencias',[['Guías','/guias'],['Destinos','/destinos'],['Actividades','/actividades'],['Blog','/blog']]],
   ['Eventos y promociones','/eventos-y-promociones'],['Contacto','/contacto']
 ];
+function navActive(url){const p=location.pathname.replace(/\/+$/,'')||'/';if(p===url)return true;const aliases={'/hoteles':['/hotel/','/favoritos'],'/motos':['/moto/'],'/guias':['/guia/'],'/destinos':['/destino/'],'/actividades':['/actividad/','/experiencia/','/experiencias'],'/eventos-y-promociones':['/evento/','/eventos'],'/blog':['/blog/']};return (aliases[url]||[]).some(x=>x.endsWith('/')?p.startsWith(x):p===x)}
 function Nav({session,lang,onLanguage}){
   const [open,setOpen]=useState('');
   const nav=React.useRef(null);
@@ -178,9 +179,9 @@ function Nav({session,lang,onLanguage}){
     <nav ref={nav} aria-label={tr("Principal")} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen('')}} onKeyDown={e=>{
       if(e.key==='Escape'){nav.current.querySelector('[aria-expanded="true"]')?.focus();setOpen('')}
     }}>{navigation.map(([name,destination])=>typeof destination==='string'
-      ? <a href={destination} key={name}>{tr(name)}</a>
-      : <div className="nav-group" key={name}><button aria-expanded={open===name} onClick={()=>setOpen(open===name?'':name)}>{tr(name)}<ChevronDown size={15}/></button>
-        {open===name&&<div className="nav-submenu">{destination.map(([label,url])=><a href={url} key={url}>{tr(label)}</a>)}</div>}</div>)}</nav>
+      ? <a href={destination} key={name} aria-current={navActive(destination)?"page":undefined}>{tr(name)}</a>
+      : <div className="nav-group" key={name}><button className={destination.some(([,url])=>navActive(url))?"ot-nav-active":undefined} aria-expanded={open===name} onClick={()=>setOpen(open===name?'':name)}>{tr(name)}<ChevronDown size={15}/></button>
+        {open===name&&<div className="nav-submenu">{destination.map(([label,url])=><a href={url} key={url} aria-current={navActive(url)?"page":undefined}>{tr(label)}</a>)}</div>}</div>)}</nav>
   <LanguagePicker lang={lang} onLanguage={onLanguage}/></header>;
 }
 function MobileIsland({session,lang,onLanguage}){
@@ -193,7 +194,7 @@ function MobileIsland({session,lang,onLanguage}){
     return ()=>{document.body.classList.remove('mobile-menu-open');document.removeEventListener('keydown',escape)};
   },[open]);
   const links=navigation.flatMap(([name,dest])=>typeof dest==='string'?[[name,dest]]:dest);
-  return <div className={'mobile-island'+(open?' open':'')}><button ref={trigger} type="button" className="island-trigger" aria-expanded={open} aria-controls="mobile-navigation" onClick={()=>setOpen(v=>!v)}><img src="/brand/icon-color.svg" width="28" height="28" style={{objectFit:"contain"}} alt=""/>{tr(open?'Cerrar':'Menú')}</button>{open&&<><div className="island-backdrop" onClick={()=>setOpen(false)}></div><nav id="mobile-navigation" className="island-panel" aria-label={tr("Navegación móvil")}>{[...links,session?['Mis viajes','/mis-viajes']:['Iniciar sesión','/iniciar-sesion']].map(([name,url])=><a href={url} key={url} aria-current={location.pathname===url?'page':undefined} onClick={()=>setOpen(false)}>{tr(name)}</a>)}<LanguagePicker lang={lang} onLanguage={onLanguage}/></nav></>}</div>;
+  return <div className={'mobile-island'+(open?' open':'')}><button ref={trigger} type="button" className="island-trigger" aria-expanded={open} aria-controls="mobile-navigation" onClick={()=>setOpen(v=>!v)}><img src="/brand/icon-color.svg" width="28" height="28" style={{objectFit:"contain"}} alt=""/>{tr(open?'Cerrar':'Menú')}</button>{open&&<><div className="island-backdrop" onClick={()=>setOpen(false)}></div><nav id="mobile-navigation" className="island-panel" aria-label={tr("Navegación móvil")}>{[...links,session?['Mis viajes','/mis-viajes']:['Iniciar sesión','/iniciar-sesion']].map(([name,url])=><a href={url} key={url} aria-current={navActive(url)?'page':undefined} onClick={()=>setOpen(false)}>{tr(name)}</a>)}<LanguagePicker lang={lang} onLanguage={onLanguage}/></nav></>}</div>;
 }
 function SubscribePrompt({section='general',title='Recibe novedades de Ometepe',text='Déjanos tu correo para recibir guías, eventos y avisos útiles para planificar tu viaje.'}){const[show,setShow]=useState(false);const[done,setDone]=useState(false);const[email,setEmail]=useState('');const[sending,setSending]=useState(false);const[err,setErr]=useState(false);const promptKey='ro-sub-prompt-seen-at';useEffect(()=>{const lastSeen=Number(localStorage.getItem(promptKey)||0);const thirtyDays=30*24*60*60*1000;if(lastSeen&&Date.now()-lastSeen<thirtyDays)return;const t=setTimeout(()=>{localStorage.setItem(promptKey,String(Date.now()));setShow(true)},15000);return()=>clearTimeout(t)},[]);if(!show||done)return null;const save=async(e)=>{e.preventDefault();setSending(true);setErr(false);try{await subscribeNewsletter({email,interest:section,source:section});localStorage.setItem(promptKey,String(Date.now()));trackEvent('newsletter_signup',{section});setDone(true)}catch{setErr(true)}finally{setSending(false)}};return <div className="sub-alert"><button className="sub-close" aria-label={tr("Cerrar suscripción")} onClick={()=>setShow(false)}>×</button><div><Bell/><b>{title}</b><p>{text}</p></div><form onSubmit={save}><input required aria-label={tr("Correo electrónico")} placeholder={tr("Tu correo")} type="email" value={email} onChange={e=>setEmail(e.target.value)}/><button disabled={sending}>{sending?'Enviando…':'Suscribirme'}</button></form>{err&&<small style={{color:'var(--red)',display:'block',marginTop:'8px'}}>{tr("No pudimos guardar tu correo. Intenta de nuevo.")}</small>}</div>}
 
