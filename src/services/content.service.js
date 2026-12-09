@@ -192,6 +192,8 @@ export async function fetchLiveBlogPosts() {
       title: row.title,
       desc: row.excerpt || '',
       body: row.content_html || '',
+      blocks: Array.isArray(row.content) ? row.content : [],
+      featured: Boolean(row.featured),
       img: row.cover_image_url || null,
       author: row.author_name || '',
       readingMinutes: row.reading_minutes || null,
