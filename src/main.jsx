@@ -1,6 +1,7 @@
 import React,{useMemo,useState,useEffect,useRef}from'react';
 import{createRoot}from'react-dom/client';
-import{Hotel,Bike,Ship,Bus,Search,CalendarDays,MapPin,Star,ArrowUpRight,ChevronDown,ChevronLeft,Menu,X,Globe2,Users,Heart,Camera,Mountain,Utensils,Mail,Send,Clock,SlidersHorizontal,Compass,Palmtree,Route,ShieldCheck,Bell,ShoppingBag,Check,CheckCircle2,Music,Landmark,Waves,Footprints,Sun,TreePine,Flame,Fish,Tent,AlertTriangle,Newspaper,MessageCircle}from'lucide-react';
+import{Bus,Search,CalendarDays,Star,ArrowUpRight,ChevronDown,ChevronLeft,Menu,X,Globe2,Users,Heart,Mail,Send,Clock,SlidersHorizontal,Palmtree,Route,ShieldCheck,Bell,ShoppingBag,Check,CheckCircle2,Music,Sun,TreePine,Flame,Fish,Tent,AlertTriangle,Newspaper,MessageCircle}from'lucide-react';
+import{Hotel,Bike,Ship,MapPin,Mountain,Utensils,Compass,Camera,Waves,Footprints,Landmark}from './origen-icons';
 import'./styles.css';
 import './components.css';
 import{initExternalAnalytics,trackEvent as trackBusinessEvent,trackPageView,recordFunnelStep,getAnalyticsConsent,setAnalyticsConsent}from'./services/analytics.service';
