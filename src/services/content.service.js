@@ -210,23 +210,27 @@ function timeToHHMM(t) {
 
 export async function fetchLiveFerrySchedules() {
   try {
-    const [{ data: routes, error: routesErr }, { data: schedules }] = await Promise.all([
+    const [{ data: routes, error: routesErr }, { data: schedules }, {data:vessels,error:vesselErr}, {data:operators}] = await Promise.all([
       supabase.from('boat_routes').select('*').eq('active', true),
       supabase.from('boat_schedules').select('*').eq('active', true).order('departure_time', { ascending: true }),
+      supabase.from('boat_vessels').select('id,name,operator_id').eq('active',true),
+      supabase.from('boat_operators').select('id,phone').eq('active',true),
     ]);
-    if (routesErr || !routes || !schedules) return null;
-
+    if (routesErr || vesselErr || !routes || !schedules) return null;
+    const vesselMap=new Map((vessels||[]).map(v=>[v.id,v]));
+    const operatorMap=new Map((operators||[]).map(o=>[o.id,o]));
     const routeById = new Map(routes.map((r) => [r.id, r]));
     return schedules
       .map((s) => {
         const route = routeById.get(s.route_id);
-        if (!route) return null;
+        const vessel=vesselMap.get(s.vessel_id);
+        if (!route || (s.vessel_id && !vessel)) return null;
         return {
           route: route.name,
           time: timeToHHMM(s.departure_time),
-          boat: s.vessel_name || '',
-          contact: route.phone || s.notes || route.notes || '',
-          weatherStatus: route.weather_confirmed_at && route.weather_source ? route.weather_status : 'unknown',
+          boat: vessel?.name || s.vessel_name || '',
+          contact: operatorMap.get(vessel?.operator_id)?.phone || route.phone || s.notes || route.notes || '',
+          weatherStatus: route.weather_confirmed_at && route.weather_source && Date.now()-Date.parse(route.weather_confirmed_at)<24*60*60*1000 ? route.weather_status : 'unknown',
           days:s.days || [], source:route.weather_source,
           updatedAt: route.weather_confirmed_at || null,
           weatherNote: route.weather_note || '',
