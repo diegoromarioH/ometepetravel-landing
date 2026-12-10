@@ -443,3 +443,5 @@ body,button,input,select,textarea{font-family:var(--origen-body)}h1,h2,h3,.ro-ne
 
 /* Footer: clean brand surface */
 .ot-footer::before,.ot-footer::after{content:none!important;background:none!important;animation:none!important}
+
+@media(max-width:1023px){.nav{padding:5px 12px!important;min-height:52px!important;gap:8px!important}.nav>.brand img{width:68px!important;height:36px!important}.nav .language-picker button,.nav .lang-trigger{min-height:36px!important;padding:5px 10px!important}.mobile-island .island-trigger{min-height:46px;padding:8px 16px;gap:9px}.mobile-island .island-trigger svg{flex:none;color:#D5E89B}.mobile-island.open .island-panel{overscroll-behavior:contain;max-height:calc(100dvh - 150px)}}
