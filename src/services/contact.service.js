@@ -5,7 +5,9 @@ import { supabase, hasSupabase } from './supabaseClient';
 // el insert o Postgres exige permiso de lectura y cancela todo el insert.
 export async function sendContactMessage({ type, name, email, phone, businessType, message }) {
   if (!hasSupabase) throw new Error('Servicio temporalmente no disponible');
+  const id = crypto.randomUUID();
   const payload = {
+    id,
     type,
     name,
     email,
@@ -17,6 +19,12 @@ export async function sendContactMessage({ type, name, email, phone, businessTyp
   if (error) {
     console.error('[Ometepe Travel] contact_messages insert failed:', error.message || error);
     throw error;
+  }
+  if (type === 'alianza') {
+    try {
+      const { error: notifyError } = await supabase.functions.invoke('notify-alliance', { body: { alliance_id: id } });
+      if (notifyError) console.warn('[Ometepe Travel] Alliance notification failed', notifyError.message);
+    } catch (err) { console.warn('[Ometepe Travel] Alliance notification failed', err); }
   }
   return { demo: false };
 }
