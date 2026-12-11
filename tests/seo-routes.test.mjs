@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SITE,STATIC_ROUTES,LANGS,pageInfo,pageFaq,localizedPath,splitLanguage} from '../src/content/seoContent.js';
+import {onRequestGet as routeHandler} from '../functions/[[path]].js';
+import {onRequestGet as sitemapHandler} from '../functions/sitemap.xml.js';
+
+const hotel={id:'11111111-1111-4111-8111-111111111111',slug:'congos-lodge',name:'Congos Lodge',
+ description:'Alojamiento en Ometepe con disponibilidad sujeta a confirmación.',
+ main_image_url:'https://example.com/lodge.jpg',active:true,archived_at:null,updated_at:'2026-12-01T00:00:00Z'};
+const blog={id:'22222222-2222-4222-8222-222222222222',slug:'llegar-ometepe',title:'Cómo llegar a Ometepe',
+ excerpt:'Planificación del viaje por barco.',cover_image_url:'https://example.com/blog.jpg',
+ content_html:'<h2>Antes de viajar</h2><p>Confirma el horario con el operador.</p><p>Consulta las condiciones del lago.</p>',
+ content:[],author_name:'Ometepe Travel',published_at:'2026-11-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z',status:'published'};
+const translation={entity_type:'accommodations',entity_id:hotel.id,lang:'en',title:'Congos Lodge on Ometepe',
+ description:'Stay on Ometepe Island with availability subject to confirmation by the property.',
+ body:'Property facilities and booking details are confirmed by the host.',active:true};
+const template='<!doctype html><html lang="es"><head><title>Original</title><meta name="description" content="original"><link rel="canonical" href="https://ometepetravel.com/"></head><body><div id="root"></div></body></html>';
+const env={VITE_SUPABASE_URL:'https://sample.supabase.co',VITE_SUPABASE_ANON_KEY:'sample-publishable',
+ ASSETS:{fetch:async()=>new Response(template,{status:200,headers:{'Content-Type':'text/html'}})}};
+const originalFetch=globalThis.fetch;
+function fakeFetch(url) {
+ const u=new URL(url);
+ const table=u.pathname.split('/').pop();
+ if(table==='content_translations'){
+  const selected=u.searchParams.get('select')||'';
+  return Promise.resolve(Response.json(selected.includes('entity_type')?[translation]:u.searchParams.get('entity_id')==='eq.'+hotel.id?[translation]:[]));
+ }
+ if(table==='accommodations'){
+  const rows=u.searchParams.get('slug')?[hotel]:[hotel];
+  return Promise.resolve(Response.json(rows));
+ }
+ if(table==='blog_posts')return Promise.resolve(Response.json([blog]));
+ return Promise.resolve(Response.json([]));
+}
+const invoke=async path=>routeHandler({request:new Request(SITE+path),env,next:async()=>new Response('FALLTHROUGH')});
+test('locales, static HTML, FAQ, page schemas and published translated catalog',async t=>{
+ globalThis.fetch=fakeFetch;
+ try{
+  await t.test('static ES/EN/DE routes provide metadata and reciprocal alternate URLs',async()=>{
+   for(const lang of LANGS){
+    const path=localizedPath(lang,'hoteles');
+    const res=await invoke(path);
+    assert.equal(res.status,200);
+    const html=await res.text();
+    assert.match(html,new RegExp('<html lang="'+lang+'"'));
+    assert.ok(html.includes('hreflang="x-default"'));
+    assert.ok(html.includes('hreflang="en"'));
+    assert.ok(html.includes('hreflang="de"'));
+    assert.ok(html.includes(pageInfo('hoteles',lang).heading));
+    assert.ok(html.includes(pageFaq('hoteles',lang)[0].question));
+    assert.ok(html.includes('"@type":"FAQPage"'));
+    assert.ok(html.includes('rel="canonical" href="'+SITE+path+'"'));
+   }
+  });
+  await t.test('translated detail has self canonical and full Spanish English alternates',async()=>{
+   const res=await invoke('/en/hotel/congos-lodge');
+   assert.equal(res.status,200);
+   const html=await res.text();
+   assert.ok(html.includes(translation.title));
+   assert.ok(html.includes('rel="canonical" href="'+SITE+'/en/hotel/congos-lodge"'));
+   assert.ok(html.includes('hreflang="es"'));
+   assert.ok(html.includes('hreflang="en"'));
+   assert.ok(!html.includes('hreflang="de"'));
+  });
+  await t.test('missing German translation does not create a duplicate indexed page',async()=>{
+   const res=await invoke('/de/hotel/congos-lodge');
+   assert.equal(res.status,302);
+   assert.equal(res.headers.get('location'),SITE+'/hotel/congos-lodge');
+  });
+  await t.test('long-form blog content is present in first HTML response',async()=>{
+   const res=await invoke('/blog/llegar-ometepe');
+   assert.equal(res.status,200);
+   const html=await res.text();
+   assert.ok(html.includes('Antes de viajar'));
+   assert.ok(html.includes('Confirma el horario con el operador.'));
+   assert.ok(html.includes('Consulta las condiciones del lago.'));
+   assert.ok(html.includes('"@type":"BlogPosting"'));
+  });
+  await t.test('sitemap lists all localized static pages but only published translations',async()=>{
+   const res=await sitemapHandler({env});
+   assert.equal(res.status,200);
+   const text=await res.text();
+   assert.equal((text.match(/<loc>/g)||[]).length,STATIC_ROUTES.length*LANGS.length+2+1);
+   assert.ok(text.includes(SITE+'/en/hotel/congos-lodge'));
+   assert.ok(!text.includes(SITE+'/de/hotel/congos-lodge'));
+   assert.ok(text.includes('xmlns:xhtml='));
+   assert.ok(text.includes('hreflang="x-default"'));
+  });
+  await t.test('canonical language paths have no duplicate slashes',()=>{
+   assert.deepEqual(splitLanguage('/en/hoteles'),{lang:'en',route:'hoteles'});
+   assert.equal(localizedPath('es','/hoteles/'),'/hoteles');
+   assert.equal(localizedPath('de','/hotel/congos-lodge/'),'/de/hotel/congos-lodge');
+  });
+ }finally{globalThis.fetch=originalFetch;}
+});
