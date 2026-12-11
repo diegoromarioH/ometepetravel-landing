@@ -168,13 +168,13 @@ export async function onRequestGet({request,env,next}){
    return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=300'}});
   }
   let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible',lang);}
-  if(!slug||slug.includes('/')||slug.length>400)return issue(404,'Contenido no disponible');
+  if(!slug||slug.includes('/')||slug.length>400)return issue(404,'Contenido no disponible',lang);
   const columns=['id','slug',detail.name,detail.desc,detail.image,...detail.extra];
   const query={select:[...new Set(columns)].join(','),slug:'eq.'+slug,limit:'1'};
   query[detail.table==='blog_posts'?'status':'active']=detail.table==='blog_posts'?'eq.published':'eq.true';
   const rows=await catalogGet(env,detail.table,query),row=rows[0];
   if(!row || (detail.table==='accommodations'&&row.archived_at) ||
-    (detail.table==='events'&&!sameDayOrFuture(row.ends_at||row.starts_at)))return issue(404,'Contenido no disponible');
+    (detail.table==='events'&&!sameDayOrFuture(row.ends_at||row.starts_at)))return issue(404,'Contenido no disponible',lang);
   const translations=await catalogGet(env,'content_translations',{select:'lang,title,description,body',entity_type:'eq.'+detail.table,entity_id:'eq.'+row.id,active:'eq.true'});
   const current=lang==='es'?null:translations.find(x=>x.lang===lang);
   if(lang!=='es'&&!current)return Response.redirect(SITE+localizedPath('es',route),302);
