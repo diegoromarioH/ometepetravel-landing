@@ -52,6 +52,19 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
     assert.ok(html.includes('rel="canonical" href="'+SITE+path+'"'));
    }
   });
+  await t.test('category HTML includes live catalog items and translated source links',async()=>{
+   const en=await invoke('/en/hoteles');
+   assert.equal(en.status,200);
+   const enHtml=await en.text();
+   assert.ok(enHtml.includes('Published listings'));
+   assert.ok(enHtml.includes('Congos Lodge on Ometepe'));
+   assert.ok(enHtml.includes('href="https://ometepetravel.com/en/hotel/congos-lodge"'));
+   assert.ok(enHtml.includes('"@type":"ItemList"'));
+   const es=await invoke('/hoteles');
+   const esHtml=await es.text();
+   assert.ok(esHtml.includes('href="https://ometepetravel.com/hotel/congos-lodge"'));
+   assert.ok(esHtml.includes('Congos Lodge'));
+  });
   await t.test('translated detail has self canonical and full Spanish English alternates',async()=>{
    const res=await invoke('/en/hotel/congos-lodge');
    assert.equal(res.status,200);
