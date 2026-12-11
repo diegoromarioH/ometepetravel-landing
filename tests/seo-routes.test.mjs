@@ -206,7 +206,7 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
    const res=await sitemapHandler({env});
    assert.equal(res.status,200);
    const text=await res.text();
-   assert.equal((text.match(/<loc>/g)||[]).length,STATIC_ROUTES.length*LANGS.length+2+1);
+   assert.equal((text.match(/<loc>/g)||[]).length,STATIC_ROUTES.length*LANGS.length+2+1+1);
    assert.ok(text.includes(SITE+'/en/hotel/congos-lodge'));
    assert.ok(!text.includes(SITE+'/de/hotel/congos-lodge'));
    assert.ok(text.includes('xmlns:xhtml='));
