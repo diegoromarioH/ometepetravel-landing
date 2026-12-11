@@ -188,7 +188,7 @@ export async function onRequestGet({request,env,next}){
   let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible',lang);}
   if(!slug||slug.includes('/')||slug.length>400)return issue(404,'Contenido no disponible',lang);
   const columns=['id','slug',detail.name,detail.desc,detail.image,...detail.extra];
-  const query={select:[...new Set(columns)].join(','),slug:'eq.'+slug,limit:'1'};
+  const query={select:[...new Set(columns)].join(','),slug:'ilike.'+slug,limit:'1'};
   query[detail.table==='blog_posts'?'status':'active']=detail.table==='blog_posts'?'eq.published':'eq.true';
   const rows=await catalogGet(env,detail.table,query),row=rows[0];
   if(!row || (detail.table==='accommodations'&&row.archived_at) ||
