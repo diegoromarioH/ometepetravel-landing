@@ -205,6 +205,8 @@ export async function fetchLiveBlogPosts() {
       img: row.cover_image_url || '/optimized/ometepe-hero-960.webp',
       author: row.author_name || '',
       readingMinutes: row.reading_minutes || null,
+      seoTitle: row.metadata?.seo_title || null,
+      seoDescription: row.metadata?.seo_description || null,
     }));
   } catch {
     return null;
