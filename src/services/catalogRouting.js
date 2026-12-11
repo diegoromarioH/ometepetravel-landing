@@ -18,10 +18,10 @@ const single = {
   'transporte-terrestre':['transport']
 };
 export function catalogKeysForRoute(route,search=''){
-  const section=String(route||'inicio').replace(/^\\/+|\\/+$/g,'').split('/')[0]||'inicio';
+  const section=String(route||'inicio').replace(/^\/+|\/+$/g,'').split('/')[0]||'inicio';
   if(section==='inicio'||section==='iniciar-sesion'||section==='mis-viajes')return [...HOME_CATALOG_KEYS];
   if(section==='reservar'){
-    const query=new URLSearchParams(String(search||'').replace(/^\\?/,''));
+    const query=new URLSearchParams(String(search||'').replace(/^\?/,''));
     if(query.has('hotel'))return ['hotels'];
     if(query.has('moto'))return ['motos'];
     if(query.has('experience')||query.has('actividad'))return ['experiences'];
@@ -30,7 +30,7 @@ export function catalogKeysForRoute(route,search=''){
   return [...(single[section]||[])];
 }
 export function isPublicDetailRoute(route){
-  return /^(hotel|moto|experiencia|actividad|destino|guia|evento|blog)\\/[^/]+$/.test(String(route||''));
+  return /^(hotel|moto|experiencia|actividad|destino|guia|evento|blog)\/[^/]+$/.test(String(route||''));
 }
 export function shouldFetchCatalogTranslations(route,lang){
   return lang!=='es'||isPublicDetailRoute(route);
