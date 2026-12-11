@@ -4,6 +4,7 @@ import {SITE,STATIC_ROUTES,LANGS,pageInfo,pageFaq,localizedPath,splitLanguage} f
 import {onRequestGet as routeHandler} from '../functions/[[path]].js';
 import {onRequestGet as sitemapHandler} from '../functions/sitemap.xml.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
+import {seoMetadata,seoTarget} from '../src/content/seoOverrides.js';
 
 const hotel={id:'11111111-1111-4111-8111-111111111111',slug:'congos-lodge',name:'Congos Lodge',
  description:'Alojamiento en Ometepe con disponibilidad sujeta a confirmación.',
@@ -19,9 +20,15 @@ const template='<!doctype html><html lang="es"><head><title>Original</title><met
 const env={VITE_SUPABASE_URL:'https://sample.supabase.co',VITE_SUPABASE_ANON_KEY:'sample-publishable',
  ASSETS:{fetch:async()=>new Response(template,{status:200,headers:{'Content-Type':'text/html'}})}};
 const originalFetch=globalThis.fetch;
+let seoOverrides=[];
 function fakeFetch(url) {
  const u=new URL(url);
  const table=u.pathname.split('/').pop();
+ if(table==='seo_entries'){
+  const field=(k)=>u.searchParams.get(k)?.replace(/^eq\./,'');
+  return Promise.resolve(Response.json(seoOverrides.filter(x=>x.active&&(!field('target_type')||x.target_type===field('target_type'))&&(!field('target_slug')||x.target_slug===field('target_slug'))&&(!field('language')||x.language===field('language')))));
+ }
+
  if(table==='content_translations'){
   const selected=u.searchParams.get('select')||'';
   return Promise.resolve(Response.json(selected.includes('entity_type')?[translation]:(u.searchParams.get('entity_id')==='eq.'+hotel.id || (u.searchParams.get('entity_type')==='eq.accommodations'&&u.searchParams.get('lang')==='eq.en'))?[translation]:[]));
@@ -66,6 +73,30 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
    assert.ok(esHtml.includes('href="https://ometepetravel.com/hotel/congos-lodge"'));
    assert.ok(esHtml.includes('Congos Lodge'));
   });
+  await t.test('published SEO overrides change HTML and noindex removes one sitemap language version',async()=>{
+   seoOverrides=[{
+    target_type:'page',target_slug:'/hoteles',language:'es',active:true,
+    title:'Hoteles en Ometepe | Meta administrada',
+    description:'Descripción de hoteles editada desde el panel de operaciones con información del catálogo.',
+    og_title:'Publicar en Ometepe Travel',og_description:'Imagen y descripción para compartir.',
+    og_image:'https://example.com/og.jpg',robots:'noindex,follow'
+   }];
+   try {
+    const response=await invoke('/hoteles');
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.ok(html.includes('<title>Hoteles en Ometepe | Meta administrada</title>'));
+    assert.ok(html.includes('content="noindex,follow"'));
+    assert.ok(html.includes('content="Publicar en Ometepe Travel"'));
+    assert.ok(html.includes('https://example.com/og.jpg'));
+    assert.ok(!html.includes('hreflang="es" href="'+SITE+'/hoteles"'));
+    const sitemap=await sitemapHandler({env});
+    const xml=await sitemap.text();
+    assert.ok(!xml.includes('<loc>'+SITE+'/hoteles</loc>'));
+    assert.ok(xml.includes('<loc>'+SITE+'/en/hoteles</loc>'));
+    assert.ok(xml.includes('<loc>'+SITE+'/de/hoteles</loc>'));
+   }finally{seoOverrides=[];}
+  });
   await t.test('translated detail has self canonical and full Spanish English alternates',async()=>{
    const res=await invoke('/en/hotel/congos-lodge');
    assert.equal(res.status,200);
@@ -109,6 +140,17 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
  }finally{globalThis.fetch=originalFetch;}
 });
 
+test('SEO target identification and canonical fallback',()=>{
+ assert.deepEqual(seoTarget('hotel/congos-lodge','en'),{target_type:'hotel',target_slug:'congos-lodge',language:'en'});
+ assert.deepEqual(seoTarget('','es'),{target_type:'page',target_slug:'/',language:'es'});
+ assert.equal(seoTarget('api/something','es'),null);
+ const meta=seoMetadata({title:'Original',description:'Original description',image:SITE+'/RO.png'},{
+  active:true,title:'Cambiado',description:'Nueva descripción',robots:'noindex,follow',og_image:'javascript:alert(1)'
+ });
+ assert.equal(meta.title,'Cambiado');
+ assert.equal(meta.image,SITE+'/RO.png');
+ assert.equal(meta.robots,'noindex,follow');
+});
 test('editorial Markdown headings and lists render as escaped semantic HTML',()=>{
  const html=renderEditorialHTML('## ¿Cómo llegar?\n\n- Primer paso\n- <script>alert(1)</script>\n\n### Más información\n\nVerifica los horarios.');
  assert.ok(html.includes('<h2>¿Cómo llegar?</h2>'));
