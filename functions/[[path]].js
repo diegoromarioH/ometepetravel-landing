@@ -20,8 +20,8 @@ function fullArticle(row,detail,translation){
  if(detail.table==='travel_guides')return String(row.body||'');
  if(detail.table==='blog_posts'){
   if(row.content_html)return decode(String(row.content_html)
-   .replace(/<h2\\b[^>]*>/gi,'\n\n## ')
-   .replace(/<h3\\b[^>]*>/gi,'\n\n### ')
+   .replace(/<h2\b[^>]*>/gi,'\n\n## ')
+   .replace(/<h3\b[^>]*>/gi,'\n\n### ')
    .replace(/<(?:br|hr)\b[^>]*\/?>/gi,'\n')
    .replace(/<\/(?:h[1-6]|p|li|div|blockquote|section)>/gi,'\n\n')
    .replace(/<li\b[^>]*>/gi,'• ')
