@@ -19,3 +19,5 @@ jobs:
         run: npm audit --audit-level=high
       - run: node --test tests/seo-routes.test.mjs
       - run: npm run build
+      - name: Enforce JS and HTML performance budget
+        run: node scripts/check-build-budget.mjs
