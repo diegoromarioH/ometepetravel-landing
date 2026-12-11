@@ -1,15 +1,20 @@
 import {SITE,LANGS,STATIC_ROUTES,pageInfo,pageFaq,localizedPath,splitLanguage} from '../content/seoContent.js';
+import {supabase} from '../services/supabaseClient.js';
+import {seoTarget,seoMetadata} from '../content/seoOverrides.js';
 const DEFAULT_OG = SITE+'/RO.png';
 
-export function applySeo({title,description,image=DEFAULT_OG,canonical,schema,lang,alternates,robots='index,follow'}={}) {
+export function applySeo(options={}) {
+ const {title,description,image=DEFAULT_OG,canonical,schema,alternates,robots='index,follow',seoEntry=null,skipLookup=false}=options;
  const parsed=splitLanguage(location.pathname);
- lang=LANGS.includes(lang)?lang:parsed.lang;
+ const lang=LANGS.includes(options.lang)?options.lang:parsed.lang;
  const staticInfo=STATIC_ROUTES.includes(parsed.route)?pageInfo(parsed.route,lang):null;
- const finalTitle=staticInfo?.title||title||'Ometepe Travel';
- const finalDescription=staticInfo?.description||description||'';
+ const defaults={title:staticInfo?.title||title||'Ometepe Travel',
+  description:staticInfo?.description||description||'',image,robots};
+ const metaData=seoMetadata(defaults,seoEntry);
+ const finalTitle=metaData.title,finalDescription=metaData.description;
  const url=canonical||SITE+location.pathname;
  let imageUrl=DEFAULT_OG;
- try{const img=new URL(image||DEFAULT_OG,SITE);if(img.protocol==='https:')imageUrl=img.href;}catch{}
+ try{const img=new URL(metaData.image||DEFAULT_OG,SITE);if(img.protocol==='https:')imageUrl=img.href;}catch{}
  document.documentElement.lang=lang;
  document.title=finalTitle;
  const ensure=(selector,create)=>{
@@ -21,17 +26,17 @@ export function applySeo({title,description,image=DEFAULT_OG,canonical,schema,la
   ensure('meta['+attribute+'="'+key+'"]',()=>{const m=document.createElement('meta');m.setAttribute(attribute,key);return m;}).setAttribute('content',content);
  };
  meta('name','description',finalDescription);
- meta('name','robots',robots);
+ meta('name','robots',metaData.robots||robots);
  ensure('link[rel="canonical"]',()=>{const l=document.createElement('link');l.rel='canonical';return l;}).setAttribute('href',url);
- meta('property','og:title',finalTitle);
- meta('property','og:description',finalDescription);
+ meta('property','og:title',metaData.ogTitle||finalTitle);
+ meta('property','og:description',metaData.ogDescription||finalDescription);
  meta('property','og:type','website');
  meta('property','og:url',url);
  meta('property','og:image',imageUrl);
  meta('property','og:locale',({es:'es_NI',en:'en_US',de:'de_DE'})[lang]);
  meta('name','twitter:card','summary_large_image');
- meta('name','twitter:title',finalTitle);
- meta('name','twitter:description',finalDescription);
+ meta('name','twitter:title',metaData.ogTitle||finalTitle);
+ meta('name','twitter:description',metaData.ogDescription||finalDescription);
  meta('name','twitter:image',imageUrl);
  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(n=>n.remove());
  const languageUrls=alternates|| (staticInfo?LANGS.map(code=>({lang:code,url:SITE+localizedPath(code,parsed.route)})) : [{lang,url}]);
@@ -57,6 +62,19 @@ export function applySeo({title,description,image=DEFAULT_OG,canonical,schema,la
  const script=document.createElement('script');script.type='application/ld+json';script.dataset.roSchema='true';
  script.textContent=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
  document.head.appendChild(script);
+ if(!skipLookup && supabase){
+  const target=seoTarget(parsed.route,lang),originalPath=location.pathname;
+  if(target){
+   supabase.from('seo_entries').select('title,description,og_title,og_description,og_image,robots,active')
+    .eq('target_type',target.target_type).eq('target_slug',target.target_slug)
+    .eq('language',target.language).eq('active',true).maybeSingle()
+    .then(({data,error})=>{
+     if(!error&&data?.active&&location.pathname===originalPath){
+      applySeo({...options,lang,seoEntry:data,skipLookup:true});
+     }
+    }).catch(()=>{});
+  }
+ }
 }
 
 export function touristDestinationSchema({title,description,url,image}){
