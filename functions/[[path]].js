@@ -1,5 +1,6 @@
 import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, pageFaq, faqTitle, localizedPath, splitLanguage } from '../src/content/seoContent.js';
 import {catalogListHtml} from '../src/server/catalogListing.js';
+import {renderEditorialHTML} from '../src/content/editorial.js';
 
 const DETAILS = {
  hotel:{table:'accommodations',name:'name',desc:'description',image:'main_image_url',type:'LodgingBusiness',extra:['short_description','archived_at','updated_at']},
@@ -19,6 +20,8 @@ function fullArticle(row,detail,translation){
  if(detail.table==='travel_guides')return String(row.body||'');
  if(detail.table==='blog_posts'){
   if(row.content_html)return decode(String(row.content_html)
+   .replace(/<h2\\b[^>]*>/gi,'\n\n## ')
+   .replace(/<h3\\b[^>]*>/gi,'\n\n### ')
    .replace(/<(?:br|hr)\b[^>]*\/?>/gi,'\n')
    .replace(/<\/(?:h[1-6]|p|li|div|blockquote|section)>/gi,'\n\n')
    .replace(/<li\b[^>]*>/gi,'• ')
@@ -28,9 +31,8 @@ function fullArticle(row,detail,translation){
  if(detail.table==='destinations')return String(row.description||'');
  return '';
 }
-function articleHtml(body) {
- return String(body||'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
-}
+const articleHtml = renderEditorialHTML;
+
 function issue(status,message) {
  return new Response('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>'+esc(message)+'</title></head><body><main><h1>'+esc(message)+'</h1><a href="/">Ometepe Travel</a></main></body></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',...(status===503?{'Retry-After':'300'}:{})}});
 }
