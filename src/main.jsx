@@ -41,7 +41,7 @@ function translateCatalogRow(key,row,lang){
  if(match.body?.trim()){
   if(key==='posts'){
    const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-   result.body=match.body.split(/\\n\\s*\\n/).map(text=>'<p>'+safe(text.trim()).replace(/\\n/g,'<br>')+'</p>').join('');
+   result.body=match.body.split(/\n\s*\n/).map(text=>'<p>'+safe(text.trim()).replace(/\n/g,'<br>')+'</p>').join('');
    result.blocks=[];
   } else result.body=match.body;
  }
@@ -202,7 +202,7 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
    const a=e.target instanceof Element?e.target.closest('a[href^="/"]'):null;
    if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download'))return;
    const href=a.getAttribute('href');
-   if(!href||href.startsWith('//')||/^\\/(?:api|assets|brand)\\//.test(href)||/\\.(?:png|jpg|jpeg|svg|ico|pdf)$/.test(href))return;
+   if(!href||href.startsWith('//')||/^\/(?:api|assets|brand)\//.test(href)||/\.(?:png|jpg|jpeg|svg|ico|pdf)$/.test(href))return;
    e.preventDefault();e.stopPropagation();nav(href);
   };
   document.addEventListener('click',listener,true);
@@ -213,7 +213,7 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
   const rewrite=()=>{
    root.querySelectorAll('a[href^="/"]').forEach(a=>{
     const href=a.getAttribute('href');
-    if(!href||href.startsWith('//')||/^\\/(?:api|assets|brand)\\//.test(href)||/\\.(?:png|jpg|jpeg|svg|ico|pdf)$/.test(href))return;
+    if(!href||href.startsWith('//')||/^\/(?:api|assets|brand)\//.test(href)||/\.(?:png|jpg|jpeg|svg|ico|pdf)$/.test(href))return;
     const u=new URL(href,location.origin);
     const route=splitLanguage(u.pathname).route;
     const localized=localizedPath(lang,route)+u.search+u.hash;
