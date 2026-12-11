@@ -1,5 +1,5 @@
-const SITE='https://ometepetravel.com';
-const groups=[
+import {SITE,LANGS,STATIC_ROUTES,pageInfo,localizedPath} from '../src/content/seoContent.js';
+const GROUPS=[
  ['Alojamientos','accommodations','hotel','name','description','active'],
  ['Motos','motorcycles','moto','name','description','active'],
  ['Experiencias','experiences','experiencia','name','description','active'],
@@ -10,32 +10,61 @@ const groups=[
 ];
 const clean=s=>String(s??'').replace(/<[^>]*>/g,' ').replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().replace(/[\[\]\\]/g,'');
 const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Managua',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
+async function rows(env,table,select,filters={}){
+ const all=[],base=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_ANON_KEY;
+ if(!base||!key)throw Error('No catalog credentials');
+ for(let offset=0;offset<20000;offset+=500){
+  const url=new URL('/rest/v1/'+table,base);
+  for(const [k,v] of Object.entries({select,...filters,limit:'500',offset:String(offset)}))url.searchParams.set(k,v);
+  const response=await fetch(url,{headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})}});
+  if(!response.ok)throw Error('Catalog unavailable');
+  const batch=await response.json();all.push(...batch);if(batch.length<500)break;
+ }
+ return all;
+}
 export async function onRequestGet({env,request}){
- const base=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_ANON_KEY;
- if(!base||!key)return new Response('Catálogo temporalmente no disponible',{status:503,headers:{'Retry-After':'300'}});
  try{
- const sections=await Promise.all(groups.map(async ([label,table,route,name,desc,state])=>{
- const lines=[];
- for(let offset=0;;offset+=500){
- const api=new URL('/rest/v1/'+table,base);
- api.searchParams.set('select',['slug',name,desc,...(table==='events'?['starts_at','ends_at']:[])].join(','));
- api.searchParams.set(state==='published'?'status':'active',state==='published'?'eq.published':'eq.true');
- api.searchParams.set('order','slug.asc');api.searchParams.set('limit','500');api.searchParams.set('offset',String(offset));
- const res=await fetch(api,{headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})}});
- if(!res.ok)throw Error('Catalog unavailable');
- const rows=await res.json();
- for(const row of rows){
- if(typeof row.slug!=='string'||!row.slug||row.slug.includes('/')||!clean(row[name]))continue;
- if(table==='events'&&(row.ends_at||row.starts_at)&&day(row.ends_at||row.starts_at)<day(Date.now()))continue;
- lines.push('- ['+clean(row[name])+']('+SITE+'/'+route+'/'+encodeURIComponent(row.slug)+'): '+clean(row[desc]).slice(0,240));
+  const translations=await rows(env,'content_translations','entity_type,entity_id,lang,title,description',{active:'eq.true'});
+  const available=new Map();
+  for(const row of translations){
+   const key=row.entity_type+':'+row.entity_id;
+   if(!available.has(key))available.set(key,[]);
+   available.get(key).push(row);
+  }
+  const sections=await Promise.all(GROUPS.map(async([label,table,route,name,desc,state])=>{
+   const fields=['id','slug',name,desc,...(table==='events'?['starts_at','ends_at']:[]),...(table==='accommodations'?['archived_at']:[])];
+   const filters=state==='published'?{status:'eq.published'}:{active:'eq.true'};
+   if(table==='accommodations')filters.archived_at='is.null';
+   const records=await rows(env,table,fields.join(','),filters);
+   const lines=[];
+   for(const item of records){
+    if(typeof item.slug!=='string'||!item.slug||item.slug.includes('/'))continue;
+    if(table==='events'&&(item.ends_at||item.starts_at)&&day(item.ends_at||item.starts_at)<day(Date.now()))continue;
+    const title=clean(item[name]);
+    if(!title)continue;
+    const url=SITE+'/'+route+'/'+encodeURIComponent(item.slug);
+    lines.push('- ['+title+']('+url+'): '+clean(item[desc]).slice(0,240));
+    const translated=available.get(table+':'+item.id)||[];
+    for(const tr of translated){
+     if(!['en','de'].includes(tr.lang))continue;
+     lines.push('  - '+tr.lang.toUpperCase()+': ['+clean(tr.title)+']('+SITE+localizedPath(tr.lang,route+'/'+encodeURIComponent(item.slug))+') — '+clean(tr.description).slice(0,200));
+    }
+   }
+   return lines.length?'## '+label+'\n\n'+lines.join('\n'):'';
+  }));
+  const heading=['# Ometepe Travel — catálogo público','',
+   '> Información de Ometepe, Nicaragua. Las tarifas, disponibilidad, horarios y condiciones deben verificarse con los respectivos operadores.',
+   '',
+   '## Idiomas y páginas generales',''];
+  for(const route of STATIC_ROUTES){
+   const label=pageInfo(route,'es')?.heading||'Ometepe Travel';
+   heading.push('- '+clean(label)+': '+LANGS.map(l=>'['+l.toUpperCase()+']('+SITE+localizedPath(l,route)+')').join(' | '));
+  }
+  const assets=await env.ASSETS.fetch(new Request(new URL('/llms.txt',request.url)));
+  const base=assets.ok?(await assets.text()).trim():'';
+  const output=[heading.join('\n'),base?'## Referencia de navegación\n\n'+base:'',...sections.filter(Boolean)].join('\n\n')+'\n';
+  return new Response(output,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public,max-age=300'}});
+ }catch{
+  return new Response('Catalog temporarily unavailable',{status:503,headers:{'Cache-Control':'no-store','Retry-After':'300'}});
  }
- if(rows.length<500)break;
- }
- return lines.length?'## '+label+'\n\n'+lines.join('\n'):'';
- }));
- const fallback=await env.ASSETS.fetch(new Request(new URL('/llms.txt',request.url)));
- if(!fallback.ok)throw Error('Base directory unavailable');
- const body=(await fallback.text()).trim()+'\n\n'+sections.filter(Boolean).join('\n\n')+'\n';
- return new Response(body,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}});
- }catch{return new Response('Catálogo temporalmente no disponible',{status:503,headers:{'Retry-After':'300','Cache-Control':'no-store'}});}
 }
