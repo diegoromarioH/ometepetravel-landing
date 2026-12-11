@@ -1,4 +1,5 @@
 import {SITE,LANGS,STATIC_ROUTES,DETAIL_ROUTES,localizedPath} from '../src/content/seoContent.js';
+import {seoTarget} from '../src/content/seoOverrides.js';
 const CATALOG=Object.entries(DETAIL_ROUTES).map(([route,table])=>({route,table}));
 const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Managua',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
@@ -8,7 +9,7 @@ async function getRows(env,table,select,filters={}) {
  const all=[];
  for(let offset=0;offset<20000;offset+=500){
   const url=new URL('/rest/v1/'+table,base);
-  for(const [k,v] of Object.entries({select,...filters,order:table==='content_translations'?'entity_id.asc':'slug.asc',limit:'500',offset:String(offset)}))url.searchParams.set(k,v);
+  for(const [k,v] of Object.entries({select,...filters,order:table==='content_translations'?'entity_id.asc':table==='seo_entries'?'target_slug.asc':'slug.asc',limit:'500',offset:String(offset)}))url.searchParams.set(k,v);
   const res=await fetch(url,{headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})}});
   if(!res.ok)throw Error('Catalog unavailable');
   const rows=await res.json();
@@ -31,9 +32,16 @@ export async function onRequestGet({env}){
    if(!translationMap.has(key))translationMap.set(key,new Set());
    if(LANGS.includes(row.lang))translationMap.get(key).add(row.lang);
   }
+  const noindex=await getRows(env,'seo_entries','target_type,target_slug,language,robots',{active:'eq.true'});
+  const blocked=new Set(noindex.filter(row=>/noindex/i.test(row.robots||''))
+   .map(row=>row.target_type+':'+row.target_slug+':'+row.language));
   const urls=[];
   function add(route,languages){
-   const variants=alternates(route,languages);
+   const variants=alternates(route,languages.filter(lang=>{
+    const target=seoTarget(route,lang);
+    return target&&!blocked.has(target.target_type+':'+target.target_slug+':'+target.language);
+   }));
+   if(!variants.length)return;
    for(const a of variants)urls.push('<url><loc>'+xml(a.url)+'</loc>'+linkTags(variants)+'</url>');
   }
   for(const route of STATIC_ROUTES)add(route,LANGS);
