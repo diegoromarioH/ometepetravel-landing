@@ -11,7 +11,7 @@ export function getAnalyticsConsent() {
 export function setAnalyticsConsent(value) {
   try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* storage unavailable */ }
   window.dispatchEvent(new CustomEvent('ro:analytics-consent', { detail: value }));
-  if (value === 'accepted') initExternalAnalytics();
+  initExternalAnalytics();
 }
 
 function getSessionId() {
@@ -41,70 +41,21 @@ function safeParams(params = {}) {
 }
 
 export function initExternalAnalytics() {
-  if (getAnalyticsConsent() !== 'accepted') return;
-  const ga = import.meta.env.VITE_GA4_ID;
-  const pixel = import.meta.env.VITE_META_PIXEL_ID;
-  const clarity = import.meta.env.VITE_CLARITY_ID;
-
-  if (ga && !window.__ro_ga) {
-    window.__ro_ga = true;
-    const s = document.createElement('script');
-    s.async = true;
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${ga}`;
-    document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag() { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', ga, { send_page_view: false });
-  }
-
-  if (pixel && !window.fbq) {
-    /* eslint-disable */
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    /* eslint-enable */
-    window.fbq('init', pixel);
-  }
-
-  if (clarity && !window.__ro_clarity) {
-    window.__ro_clarity = true;
-    /* eslint-disable */
-    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script',clarity);
-    /* eslint-enable */
-  }
+  const value = getAnalyticsConsent();
+  const analytics = value === 'accepted' || value === 'all';
+  const marketing = value === 'all';
+  window.gtag?.('consent', 'update', {
+    analytics_storage: analytics ? 'granted' : 'denied',
+    ad_storage: marketing ? 'granted' : 'denied',
+    ad_user_data: marketing ? 'granted' : 'denied',
+    ad_personalization: marketing ? 'granted' : 'denied',
+  });
 }
 
 export function sendToExternalAnalytics(name, params = {}) {
-  if (getAnalyticsConsent() !== 'accepted') return;
-  if (window.gtag) window.gtag('event', name, params);
-
-  if (window.fbq) {
-    const metaMap = {
-      view_accommodation: 'ViewContent',
-      ViewAccommodation: 'ViewContent',
-      view_room: 'ViewContent',
-      view_motorcycle: 'ViewContent',
-      view_experience: 'ViewContent',
-      ViewExperience: 'ViewContent',
-      view_boat_schedule: 'ViewContent',
-      ViewBoatSchedule: 'ViewContent',
-      newsletter_signup: 'Lead',
-      NewsletterSignup: 'Lead',
-      AvailabilityRequest: 'Lead',
-      AvailabilityRequestStart: 'Lead',
-      ExperienceQuoteRequest: 'Lead',
-      quote_request: 'Lead',
-      reservation_request: 'Lead',
-      language_change: 'CustomizeProduct',
-    };
-    const metaEvent = metaMap[name] || name;
-    if (['ViewContent', 'Lead', 'Contact', 'CompleteRegistration', 'CustomizeProduct'].includes(metaEvent)) {
-      window.fbq('track', metaEvent, params);
-    } else {
-      window.fbq('trackCustom', metaEvent, params);
-    }
-  }
-
-  if (window.clarity) window.clarity('event', name);
+  const value = getAnalyticsConsent();
+  if (value !== 'accepted' && value !== 'all') return;
+  window.gtag?.('event', name, params);
 }
 
 // La tabla real "analytics_events" usa: page, device, service, reference_id
@@ -141,8 +92,7 @@ export function trackEvent(name, params = {}) {
 
 export function trackPageView(path = window.location.pathname) {
   const page_title = document.title;
-  if (getAnalyticsConsent() === 'accepted' && window.gtag) window.gtag('event', 'page_view', { page_path: location.pathname, page_location: location.origin + location.pathname, page_title });
-  if (getAnalyticsConsent() === 'accepted' && window.fbq) window.fbq('track', 'PageView');
+  // GA4 enhanced measurement handles page views via GTM.
   recordInternalEvent('page_view', { path, page_title, canonical: `${PUBLIC_SITE_URL}${path}` });
 }
 
