@@ -21,6 +21,7 @@ const env={VITE_SUPABASE_URL:'https://sample.supabase.co',VITE_SUPABASE_ANON_KEY
  ASSETS:{fetch:async()=>new Response(template,{status:200,headers:{'Content-Type':'text/html'}})}};
 const originalFetch=globalThis.fetch;
 let seoOverrides=[];
+let publishedBlog=true;
 function fakeFetch(url) {
  const u=new URL(url);
  const table=u.pathname.split('/').pop();
@@ -29,6 +30,12 @@ function fakeFetch(url) {
   return Promise.resolve(Response.json(seoOverrides.filter(x=>x.active&&(!field('target_type')||x.target_type===field('target_type'))&&(!field('target_slug')||x.target_slug===field('target_slug'))&&(!field('language')||x.language===field('language')))));
  }
 
+ if(table==='pages'){
+  const slug=(u.searchParams.get('slug')||'').replace(/^eq\./,'');
+  const allowed=['inicio','alojamientos','experiencias','horarios',...(publishedBlog?['blog']:[])];
+  return Promise.resolve(Response.json(allowed.filter(x=>!slug||x===slug).map(x=>({slug:x,status:'published'}))));
+ }
+ if(table==='destinations')return Promise.resolve(Response.json([{id:'33333333-3333-4333-8333-333333333333',slug:'centro-puma',name:'Centro PUMA',description:'Un lugar para explorar en Ometepe.',main_image_url:null,active:true,short_description:null,updated_at:'2026-12-01T00:00:00Z'}]));
  if(table==='content_translations'){
   const selected=u.searchParams.get('select')||'';
   return Promise.resolve(Response.json(selected.includes('entity_type')?[translation]:(u.searchParams.get('entity_id')==='eq.'+hotel.id || (u.searchParams.get('entity_type')==='eq.accommodations'&&u.searchParams.get('lang')==='eq.en'))?[translation]:[]));
@@ -91,6 +98,31 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
     assert.equal(res.status,200);
     assert.equal(await res.text(),'FALLTHROUGH');
    }
+  });
+  await t.test('draft page returns 404 and is excluded from the published sitemap',async()=>{
+   publishedBlog=false;
+   try{
+    const hidden=await invoke('/blog');
+    assert.equal(hidden.status,404);
+    const hiddenPost=await invoke('/blog/llegar-ometepe');
+    assert.equal(hiddenPost.status,404);
+    const xml=await (await sitemapHandler({env})).text();
+    assert.ok(!xml.includes('<loc>'+SITE+'/blog</loc>'));
+    assert.ok(!xml.includes('<loc>'+SITE+'/blog/llegar-ometepe</loc>'));
+   }finally{publishedBlog=true}
+  });
+  await t.test('plural destinations and uppercase slugs canonicalize before catalog loading',async()=>{
+   for(const [path,target] of [
+    ['/destinos/centro-PUMA','/destino/centro-puma'],
+    ['/destino/CENTRO-PUMA','/destino/centro-puma'],
+    ['/en/destinos/centro-puma','/en/destino/centro-puma']]){
+    const r=await invoke(path);
+    assert.equal(r.status,301,path);
+    assert.equal(r.headers.get('location'),SITE+target);
+   }
+   const canonical=await invoke('/destino/centro-puma');
+   assert.equal(canonical.status,200);
+   assert.ok((await canonical.text()).includes('Centro PUMA'));
   });
   await t.test('static ES/EN/DE routes provide metadata and reciprocal alternate URLs',async()=>{
    for(const lang of LANGS){
