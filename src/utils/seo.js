@@ -1,7 +1,10 @@
-const DEFAULT_OG = '/RO.png';
+const SITE = 'https://ometepetravel.com';
+const DEFAULT_OG = SITE + '/RO.png';
 
 export function applySeo({ title, description, image = DEFAULT_OG, canonical, schema } = {}) {
   if (title) document.title = title;
+  canonical = SITE + location.pathname;
+  image = new URL(image || DEFAULT_OG, SITE).href;
 
   const ensure = (selector, create) => {
     let el = document.querySelector(selector);
@@ -62,7 +65,7 @@ export function applySeo({ title, description, image = DEFAULT_OG, canonical, sc
     const script = document.createElement('script');
     script.type = 'application/ld+json';
     script.dataset.roSchema = 'true';
-    script.textContent = JSON.stringify(schema);
+    script.textContent = JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':SITE+'/#organization',name:'Ometepe Travel',url:SITE},{'@type':'WebSite','@id':SITE+'/#website',name:'Ometepe Travel',url:SITE,publisher:{'@id':SITE+'/#organization'}},{...schema,'@context':undefined,url:canonical,image,inLanguage:document.documentElement.lang||'es'}]});
     document.head.appendChild(script);
   }
 }
@@ -70,7 +73,7 @@ export function applySeo({ title, description, image = DEFAULT_OG, canonical, sc
 export function touristDestinationSchema({ title, description, url, image }) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'TouristDestination',
+    '@type': new URL(url || SITE).pathname === '/' ? 'TouristDestination' : 'WebPage',
     name: title || 'Ometepe Travel',
     description,
     url,
