@@ -332,3 +332,11 @@ footer a:hover{color:var(--brand-action)}
 .ot-language{display:inline-flex;align-items:center;gap:5px;color:var(--brand-dark);flex-shrink:0;background:var(--brand-soft);border:1px solid #A8C69F;border-radius:999px;padding:5px 8px;min-height:40px}.ot-language select{font:inherit;font-size:.75rem;font-weight:800;color:inherit;background:transparent;border:0;max-width:100px;cursor:pointer}.ot-language svg{flex:none;color:var(--brand-action)}.island-panel .ot-language{grid-column:1/-1;justify-content:center;border-radius:12px}.island-panel .ot-language select{max-width:none;min-height:40px}
 
 .ot-loading-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}.ot-loading-card{border:1px solid var(--line);border-radius:22px;padding:12px;background:#fff}.ot-loading-card div,.ot-loading-card span{display:block;background:linear-gradient(100deg,#F8F7F2 25%,#F8F7F2 50%,#F8F7F2 75%);background-size:200% 100%;animation:ot-loading 1.5s ease infinite;border-radius:12px}.ot-loading-card div{aspect-ratio:4/3}.ot-loading-card span{height:16px;margin:14px 4px;width:80%}.ot-loading-card span:last-child{width:50%}@keyframes ot-loading{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.ot-loading-card div,.ot-loading-card span{animation:none}}
+
+/* Fechas de viaje: formato legible DD/MM/AAAA con acceso al calendario nativo. */
+.ot-datefield{position:relative;display:flex;align-items:center;min-width:0;max-width:100%}
+.hero-search-field .ot-datefield>input[type="text"]{width:100%;min-width:0;padding-right:43px;box-sizing:border-box;letter-spacing:.025em;color:#fff}
+.ot-datefield-calendar{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:35px;height:35px;padding:6px;border:0;background:transparent!important;color:#fff;box-shadow:none!important}
+.ot-datefield-calendar:hover{transform:translateY(-50%)!important;background:rgba(255,255,255,.12)!important}
+.hero-search-field .ot-native-calendar{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0}
+.ot-date-error{grid-column:1/-1;width:100%;color:#fff;background:#8d312e;padding:8px 12px;border-radius:9px;font-weight:700}
