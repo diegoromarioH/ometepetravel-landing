@@ -16,6 +16,7 @@ import{fetchLiveHotels,fetchLiveMotorcycles,fetchLiveExperiences,fetchLiveEvents
 import{hasSupabase}from'./services/supabaseClient';
 import{getGuestSession,onGuestAuthChange,sendGuestMagicLink,signOutGuest,fetchMyTrips}from'./services/guest.service';
 import{startCoreWebVitals}from'./services/webVitals.service';
+import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';
 
 // --- Estado de datos "live" (para mostrar skeletons mientras Supabase responde) ---
 let liveReady=false;
@@ -185,8 +186,78 @@ function setSeo(title,desc,schema=null,image=null){useEffect(()=>{
   schema:info?{'@type':'WebPage',name:translatedTitle,description:translatedDescription,url:canonical}
    :schema||touristDestinationSchema({title:translatedTitle,description:translatedDescription,url:canonical,image:img})});
 },[title,desc,image,DATA.settings.og,currentLanguage])}
-function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lang;useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('ot-language',lang)}catch{}},[lang]);const[path,go]=usePath();useEffect(()=>{const newLang=splitLanguage(path.split('?')[0]).lang;if(newLang!==lang)setLang(newLang)},[path]);const[menu,setMenu]=useState(false);const[guestSession,setGuestSession]=useState(null);const[authReady,setAuthReady]=useState(!hasSupabase);const[,bumpLive]=useState(0);useEffect(()=>{initTracking()},[]);useEffect(()=>startCoreWebVitals(),[]);useEffect(()=>{let active=true;getGuestSession().then(s=>{if(active)setGuestSession(s)}).catch(()=>{}).finally(()=>{if(active)setAuthReady(true)});const stop=onGuestAuthChange(s=>{setGuestSession(s);setAuthReady(true)});return()=>{active=false;stop()}},[]);useEffect(()=>{let active=true;const jobs={hotels:fetchLiveHotels,motos:fetchLiveMotorcycles,experiences:fetchLiveExperiences,events:fetchLiveEvents,posts:fetchLiveBlogPosts,ferry:fetchLiveFerrySchedules,transport:fetchLiveLandTransport,gallery:fetchLiveGallery,tourGuides:fetchLiveTourGuides,boatOperators:fetchLiveBoatOperators,destinations:fetchLiveDestinations,guides:fetchLiveTravelGuides};const tasks=Object.entries(jobs).map(async ([key,fetcher])=>{try{const rows=await fetcher();if(!active)return;if(!Array.isArray(rows))throw Error('Catalog unavailable');ORIGINAL_CATALOG[key]=key==='experiences'?rows.map(e=>({...e,icon:EXPERIENCE_ICONS[e.iconName]||Compass})):rows;DATA[key]=(key in TRANSLATION_TYPES)?ORIGINAL_CATALOG[key].map(row=>translateCatalogRow(key,row,currentLanguage)):ORIGINAL_CATALOG[key];catalogErrors.delete(key)}catch{if(active)catalogErrors.add(key)}finally{if(active){catalogReady.add(key);bumpLive(x=>x+1)}}});fetchSiteSettings().then(settings=>{if(!active||!settings)return;Object.assign(DATA.settings,Object.fromEntries(Object.entries(settings).filter(([,v])=>v)));if(settings.favicon){const icon=document.querySelector('link[rel="icon"]')||document.head.appendChild(document.createElement('link'));icon.rel='icon';icon.href="/brand/icon-color.svg?v=2027"}if(settings.heroImageUrl){DATA.hero.fallback=settings.heroImageUrl;try{localStorage.setItem('ro_hero_image',settings.heroImageUrl)}catch{}}if(settings.heroVideoUrl)DATA.hero.video=settings.heroVideoUrl;bumpLive(x=>x+1)}).catch(()=>{});fetchContentTranslations().then(rows=>{if(!active)return;CATALOG_TRANSLATIONS=rows;relocalizeCatalog(currentLanguage);bumpLive(x=>x+1)}).catch(()=>{});
- Promise.allSettled(tasks).then(()=>{if(active){setLiveReady(true);bumpLive(x=>x+1)}});return()=>{active=false}},[]);
+function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lang;useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('ot-language',lang)}catch{}},[lang]);const[path,go]=usePath();useEffect(()=>{const newLang=splitLanguage(path.split('?')[0]).lang;if(newLang!==lang)setLang(newLang)},[path]);const[menu,setMenu]=useState(false);const[guestSession,setGuestSession]=useState(null);const[authReady,setAuthReady]=useState(!hasSupabase);const[,bumpLive]=useState(0);useEffect(()=>{initTracking()},[]);useEffect(()=>startCoreWebVitals(),[]);useEffect(()=>{if(!GUEST_ACCESS_ENABLED){setAuthReady(true);return;}let active=true;getGuestSession().then(s=>{if(active)setGuestSession(s)}).catch(()=>{}).finally(()=>{if(active)setAuthReady(true)});const stop=onGuestAuthChange(s=>{setGuestSession(s);setAuthReady(true)});return()=>{active=false;stop()}},[]);const inFlight=useRef(new Map());
+ const translationsRequest=useRef(null);
+ const mounted=useRef(true);
+ useEffect(()=>()=>{mounted.current=false;},[]);
+ const jobs={hotels:fetchLiveHotels,motos:fetchLiveMotorcycles,experiences:fetchLiveExperiences,
+  events:fetchLiveEvents,posts:fetchLiveBlogPosts,ferry:fetchLiveFerrySchedules,
+  transport:fetchLiveLandTransport,gallery:fetchLiveGallery,
+  tourGuides:fetchLiveTourGuides,boatOperators:fetchLiveBoatOperators,
+  destinations:fetchLiveDestinations,guides:fetchLiveTravelGuides};
+ function ensureCatalog(key){
+  if(catalogReady.has(key))return Promise.resolve();
+  const existing=inFlight.current.get(key);
+  if(existing)return existing;
+  const fetcher=jobs[key];
+  if(!fetcher)return Promise.resolve();
+  const pending=Promise.resolve().then(fetcher).then(rows=>{
+   if(!mounted.current)return;
+   if(!Array.isArray(rows))throw Error('Catalog unavailable');
+   ORIGINAL_CATALOG[key]=key==='experiences'?rows.map(e=>({...e,icon:EXPERIENCE_ICONS[e.iconName]||Compass})):rows;
+   DATA[key]=(key in TRANSLATION_TYPES)?ORIGINAL_CATALOG[key].map(row=>translateCatalogRow(key,row,currentLanguage)):ORIGINAL_CATALOG[key];
+   catalogErrors.delete(key);
+  }).catch(()=>{
+   if(mounted.current)catalogErrors.add(key);
+  }).finally(()=>{
+   if(mounted.current){catalogReady.add(key);bumpLive(x=>x+1);}
+  });
+  inFlight.current.set(key,pending);
+  return pending;
+ }
+ function ensureTranslations(){
+  if(translationsRequest.current)return translationsRequest.current;
+  const pending=fetchContentTranslations().then(rows=>{
+   if(!mounted.current)return;
+   CATALOG_TRANSLATIONS=rows;
+   relocalizeCatalog(currentLanguage);
+   bumpLive(x=>x+1);
+  }).catch(()=>{});
+  translationsRequest.current=pending;
+  return pending;
+ }
+ useEffect(()=>{
+  const {route}=splitLanguage(path.split('?')[0].split('#')[0]);
+  const cleanRoute=route||'inicio';
+  const needed=catalogKeysForRoute(cleanRoute,location.search);
+  Promise.allSettled(needed.map(key=>ensureCatalog(key))).then(()=>{
+   if(mounted.current)setLiveReady(true);
+  });
+  if(shouldFetchCatalogTranslations(cleanRoute,lang))void ensureTranslations();
+  // The gallery is below the fold; do not compete with ferry/stay data at first paint.
+  if(cleanRoute==='inicio'){
+   const idle=setTimeout(()=>{if(mounted.current)void ensureCatalog('gallery');},1300);
+   return()=>clearTimeout(idle);
+  }
+ },[path,lang]);
+ useEffect(()=>{
+  let active=true;
+  fetchSiteSettings().then(settings=>{
+   if(!active||!settings)return;
+   Object.assign(DATA.settings,Object.fromEntries(Object.entries(settings).filter(([,v])=>v)));
+   if(settings.favicon){
+    const icon=document.querySelector('link[rel="icon"]')||document.head.appendChild(document.createElement('link'));
+    icon.rel='icon';icon.href="/brand/icon-color.svg?v=2027";
+   }
+   if(settings.heroImageUrl){
+    DATA.hero.fallback=settings.heroImageUrl;
+    try{localStorage.setItem('ro_hero_image',settings.heroImageUrl)}catch{}
+   }
+   if(settings.heroVideoUrl)DATA.hero.video=settings.heroVideoUrl;
+   bumpLive(x=>x+1);
+  }).catch(()=>{});
+  return()=>{active=false;};
+ },[]);
  useEffect(()=>{relocalizeCatalog(lang);bumpLive(x=>x+1)},[lang]);useEffect(()=>{trackPage(path)},[path]);useEffect(()=>{const c=splitLanguage(path.split('?')[0].split('#')[0]).route||'inicio';document.body.classList.toggle('ro-has-sticky-cta',c.startsWith('hotel/'))},[path]);const L=txt[lang];const clean=splitLanguage(path.split('?')[0].split('#')[0]).route||'inicio';
  const nav=p=>{const url=new URL(p,location.origin);const route=splitLanguage(url.pathname).route;go(localizedPath(lang,route)+url.search+url.hash);setMenu(false)};
  const switchLanguage=choice=>{
