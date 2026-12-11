@@ -1,5 +1,6 @@
 import {SITE,LANGS,STATIC_ROUTES,DETAIL_ROUTES,localizedPath} from '../src/content/seoContent.js';
 import {seoTarget} from '../src/content/seoOverrides.js';
+import {PAGE_SLUG_BY_ROUTE} from '../src/content/publicPageVisibility.js';
 const CATALOG=Object.entries(DETAIL_ROUTES).map(([route,table])=>({route,table}));
 const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Managua',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
@@ -29,6 +30,7 @@ function linkTags(items){
 }
 export async function onRequestGet({env}){
  try {
+  const publishedPages=new Set((await getRows(env,'pages','slug',{status:'eq.published'})).map(row=>row.slug));
   const translations=await getRows(env,'content_translations','entity_type,entity_id,lang,updated_at',{active:'eq.true'});
   const translationMap=new Map();
   for(const row of translations){
@@ -57,7 +59,11 @@ export async function onRequestGet({env}){
     urls.push('<url><loc>'+xml(a.url)+'</loc>'+(timestamp?'<lastmod>'+timestamp+'</lastmod>':'')+linkTags(variants)+'</url>');
    }
   }
-  for(const route of STATIC_ROUTES)add(route,LANGS);
+  for(const route of STATIC_ROUTES){
+   const managed=PAGE_SLUG_BY_ROUTE[route];
+   if(managed&&!publishedPages.has(managed))continue;
+   add(route,LANGS);
+  }
   const results=await Promise.all(CATALOG.map(async ({route,table})=>{
    const fields=table==='events'?'id,slug,starts_at,ends_at,updated_at':'id,slug,updated_at';
    const filters=table==='blog_posts'?{status:'eq.published'}:{active:'eq.true'};
@@ -66,6 +72,7 @@ export async function onRequestGet({env}){
   }));
   const now=day(Date.now());
   for(const {route,table,rows} of results){
+   if(route==='blog'&&!publishedPages.has('blog'))continue;
    for(const row of rows){
     if(!row.slug||typeof row.slug!=='string'||row.slug.includes('/'))continue;
     if(table==='events'&&(row.ends_at||row.starts_at)&&day(row.ends_at||row.starts_at)<now)continue;

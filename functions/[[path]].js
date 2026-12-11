@@ -2,6 +2,7 @@ import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, page
 import {catalogListHtml} from '../src/server/catalogListing.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
 import {seoTarget,seoMetadata} from '../src/content/seoOverrides.js';
+import {PAGE_SLUG_BY_ROUTE,normalizePublicRoute} from '../src/content/publicPageVisibility.js';
 import {detailSeoMeta} from '../src/content/detailSeoMeta.js';
 
 // Public assets and endpoint routes are handled by their own Cloudflare functions/assets.
@@ -134,6 +135,8 @@ export async function onRequestGet({request,env,next}){
   return Response.redirect(SITE+localizedPath('es',route)+raw.search,301);
  }
  const parts=route.split('/').filter(Boolean);
+ const canonicalRoute=normalizePublicRoute(route);
+ if(canonicalRoute!==route)return Response.redirect(SITE+localizedPath(lang,canonicalRoute)+raw.search,301);
  const alias=ROUTE_ALIASES[route];
  if(alias!==undefined)return Response.redirect(SITE+localizedPath(lang,alias)+raw.search,301);
  if(parts[0]==='actividad'&&parts.length===2){
@@ -145,6 +148,15 @@ export async function onRequestGet({request,env,next}){
  if(!isStatic&&!detail&&!utility)return issue(404,({es:'Página no encontrada',en:'Page not found',de:'Seite nicht gefunden'})[lang],lang);
  if(raw.pathname!==localizedPath(lang,route)){
   return Response.redirect(SITE+localizedPath(lang,route)+raw.search,301);
+ }
+ // A draft page must be hidden from direct visits as well as the navigation.
+ const managedSlug=Object.prototype.hasOwnProperty.call(PAGE_SLUG_BY_ROUTE,route)?PAGE_SLUG_BY_ROUTE[route]
+  :parts[0]==='blog'?'blog':null;
+ if(managedSlug){
+  try{
+   const visible=await catalogGet(env,'pages',{select:'slug',slug:'eq.'+managedSlug,status:'eq.published',limit:'1'});
+   if(!visible.length)return issue(404,({es:'Página no publicada',en:'Page not published',de:'Seite nicht veröffentlicht'})[lang],lang);
+  }catch{return issue(503,'Contenido temporalmente no disponible',lang);}
  }
  if(utility){
   try {
@@ -176,7 +188,7 @@ export async function onRequestGet({request,env,next}){
   let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible',lang);}
   if(!slug||slug.includes('/')||slug.length>400)return issue(404,'Contenido no disponible',lang);
   const columns=['id','slug',detail.name,detail.desc,detail.image,...detail.extra];
-  const query={select:[...new Set(columns)].join(','),slug:'eq.'+slug,limit:'1'};
+  const query={select:[...new Set(columns)].join(','),slug:'ilike.'+slug,limit:'1'};
   query[detail.table==='blog_posts'?'status':'active']=detail.table==='blog_posts'?'eq.published':'eq.true';
   const rows=await catalogGet(env,detail.table,query),row=rows[0];
   if(!row || (detail.table==='accommodations'&&row.archived_at) ||
