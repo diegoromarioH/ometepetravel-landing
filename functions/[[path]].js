@@ -1,6 +1,7 @@
 import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, pageFaq, faqTitle, localizedPath, splitLanguage } from '../src/content/seoContent.js';
 import {catalogListHtml} from '../src/server/catalogListing.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
+import {seoTarget,seoMetadata} from '../src/content/seoOverrides.js';
 
 const DETAILS = {
  hotel:{table:'accommodations',name:'name',desc:'description',image:'main_image_url',type:'LodgingBusiness',extra:['short_description','archived_at','updated_at']},
@@ -45,6 +46,18 @@ async function catalogGet(env,table,query){
  if(!res.ok)throw Error('Catalog unavailable');
  return res.json();
 }
+async function seoForRoute(env,route,lang){
+ const target=seoTarget(route,lang);
+ if(!target)return null;
+ const rows=await catalogGet(env,'seo_entries',{
+  select:'title,description,og_title,og_description,og_image,robots,active',
+  target_type:'eq.'+target.target_type,
+  target_slug:'eq.'+target.target_slug,
+  language:'eq.'+target.language,
+  active:'eq.true',limit:'1'
+ });
+ return rows[0]||null;
+}
 function sameDayOrFuture(value) {
  if(!value)return true;
  const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Managua',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
@@ -60,7 +73,7 @@ function breadcrumb(route,locale,title) {
  parents.push({'@type':'ListItem',position:parents.length+1,name:title,item:SITE+localizedPath(locale,route)});
  return {'@type':'BreadcrumbList',itemListElement:parents};
 }
-function documentHead({url,lang,title,description,image,alternate,structured,robots}) {
+function documentHead({url,lang,title,description,image,alternate,structured,robots,ogTitle,ogDescription}) {
  const links=[...alternate.map(a=>'<link rel="alternate" hreflang="'+a.lang+'" href="'+esc(a.url)+'">'),...(alternate.length>1?['<link rel="alternate" hreflang="x-default" href="'+esc(alternate.find(a=>a.lang==='es')?.url||alternate[0].url)+'">']:[])];
  const schema={'@context':'https://schema.org','@graph':[
   {'@type':'Organization','@id':SITE+'/#organization',name:'Ometepe Travel',url:SITE},
@@ -73,8 +86,8 @@ function documentHead({url,lang,title,description,image,alternate,structured,rob
  '<link rel="canonical" href="'+esc(url)+'">'+links.join('')+
  '<meta property="og:type" content="website">'+
  '<meta property="og:locale" content="'+({es:'es_NI',en:'en_US',de:'de_DE'}[lang])+'">'+
- '<meta property="og:title" content="'+esc(title)+'">'+
- '<meta property="og:description" content="'+esc(description.slice(0,300))+'">'+
+ '<meta property="og:title" content="'+esc(ogTitle||title)+'">'+
+ '<meta property="og:description" content="'+esc((ogDescription||description).slice(0,300))+'">'+
  '<meta property="og:url" content="'+esc(url)+'">'+
  '<meta property="og:image" content="'+esc(image||SITE+'/RO.png')+'">'+
  '<meta name="twitter:card" content="summary_large_image">'+
@@ -116,6 +129,8 @@ export async function onRequestGet({request,env,next}){
    const info=pageInfo(route,lang),items=pageFaq(route,lang);
    if(!info)return next();
    const url=SITE+localizedPath(lang,route);
+   const custom=await seoForRoute(env,route,lang);
+   const meta=seoMetadata({title:info.title,description:info.description,image:SITE+'/RO.png'},custom);
    const alternate=alternates(route,LANGS);
    const listing=await catalogListHtml({env,category:route,lang,load:catalogGet,isFuture:sameDayOrFuture});
    const structured=[{'@type':'WebPage','@id':url+'#webpage',url,name:info.title,description:info.description,inLanguage:lang,
@@ -125,7 +140,7 @@ export async function onRequestGet({request,env,next}){
    const faqHTML=items.length?'<section aria-labelledby="seo-faq" class="seo-faq"><h2 id="seo-faq">'+esc(faqTitle(lang))+'</h2>'+items.map(x=>'<article><h3>'+esc(x.question)+'</h3><p>'+esc(x.answer)+'</p></article>').join('')+'</section>':'';
    const body='<main class="page white seo-static"><div class="head"><h1>'+esc(info.heading)+'</h1><p>'+esc(info.intro)+'</p></div>'+listing.markup+faqHTML+
     '<nav aria-label="Ometepe Travel"><a href="'+esc(SITE+localizedPath(lang,'hoteles'))+'">'+esc(pageInfo('hoteles',lang).heading)+'</a> · <a href="'+esc(SITE+localizedPath(lang,'horario-barcos'))+'">'+esc(pageInfo('horario-barcos',lang).heading)+'</a></nav></main>';
-   const head=documentHead({url,lang,title:info.title,description:info.description,alternate,structured});
+   const head=documentHead({url,lang,...meta,alternate,structured});
    return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=300'}});
   }
   let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible');}
@@ -160,7 +175,9 @@ export async function onRequestGet({request,env,next}){
    (row.updated_at?'<p><small>'+esc(({es:'Última actualización',en:'Last updated',de:'Zuletzt aktualisiert'})[lang])+': '+esc(String(row.updated_at).slice(0,10))+'</small></p>':'')+
    '<p>'+esc(description)+'</p><figure><img src="'+esc(image)+'" alt="'+esc(textOnly(current?.title||row[detail.name]))+'" loading="lazy" style="max-width:100%;height:auto"></figure>'+longContent+
    '</article><p><a href="'+esc(languageLink)+'">'+esc(({es:'Ver más opciones',en:'Explore more options',de:'Weitere Angebote'})[lang])+'</a></p></main>';
-  const head=documentHead({url,lang,title,description,alternate,structured,image});
+  const custom=await seoForRoute(env,route,lang);
+  const meta=seoMetadata({title,description,image},custom);
+  const head=documentHead({url,lang,...meta,alternate,structured});
   return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=180'}});
  } catch {
   return issue(503,'Contenido temporalmente no disponible');
