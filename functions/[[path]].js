@@ -3,6 +3,15 @@ import {catalogListHtml} from '../src/server/catalogListing.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
 import {seoTarget,seoMetadata} from '../src/content/seoOverrides.js';
 
+// Public assets and endpoint routes are handled by their own Cloudflare functions/assets.
+// All other unknown paths must return an actual 404, not the SPA shell with a 200.
+const PASS_THROUGH = /^\/(?:api|assets|brand|optimized|cdn-cgi|\.well-known)(?:\/|$)/;
+const FILE_ASSET = /^\/(?:indexnow-key\.txt|llms\.txt|robots\.txt|sitemap\.xml|favicon\.ico|manifest\.(?:webmanifest|json)|sw\.js|RO\.png)$/;
+const UTILITY_ROUTES = new Set(['reservar','favoritos','privacidad','terminos','cookies','iniciar-sesion','mis-viajes']);
+const ROUTE_ALIASES = {'inicio':'','experiencias':'actividades','eventos':'eventos-y-promociones'};
+const PRIVATE_TITLES = {
+ es:'Ometepe Travel | Área de servicio',en:'Ometepe Travel | Service area',de:'Ometepe Travel | Servicebereich'
+};
 const DETAILS = {
  hotel:{table:'accommodations',name:'name',desc:'description',image:'main_image_url',type:'LodgingBusiness',extra:['short_description','archived_at','updated_at']},
  moto:{table:'motorcycles',name:'name',desc:'description',image:'main_image_url',type:'Product',extra:['updated_at']},
@@ -34,8 +43,8 @@ function fullArticle(row,detail,translation){
 }
 const articleHtml = renderEditorialHTML;
 
-function issue(status,message) {
- return new Response('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>'+esc(message)+'</title></head><body><main><h1>'+esc(message)+'</h1><a href="/">Ometepe Travel</a></main></body></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',...(status===503?{'Retry-After':'300'}:{})}});
+function issue(status,message,lang='es') {
+ return new Response('<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>'+esc(message)+'</title></head><body><main><h1>'+esc(message)+'</h1><a href="/">Ometepe Travel</a></main></body></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',...(status===503?{'Retry-After':'300'}:{})}});
 }
 async function catalogGet(env,table,query){
  const base=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_ANON_KEY;
@@ -113,15 +122,30 @@ async function htmlAsset(env,request){
 }
 export async function onRequestGet({request,env,next}){
  const raw=new URL(request.url);
- if(raw.pathname==='/'&&raw.searchParams.has('lang'))return new Response(null,{status:301,headers:{Location:SITE+'/'}});
+ if(PASS_THROUGH.test(raw.pathname)||FILE_ASSET.test(raw.pathname)||/\.(?:svg|png|jpe?g|webp|avif|gif|ico|css|js|woff2?|ttf|pdf|xml|txt|json|webmanifest)$/i.test(raw.pathname))return next();
  const {lang,route}=splitLanguage(raw.pathname);
- if(raw.pathname.startsWith('/es/')||raw.pathname==='/es')return Response.redirect(SITE+localizedPath('es',route),301);
+ if(raw.pathname==='/es'||raw.pathname.startsWith('/es/')){
+  return Response.redirect(SITE+localizedPath('es',route)+raw.search,301);
+ }
  const parts=route.split('/').filter(Boolean);
+ const alias=ROUTE_ALIASES[route];
+ if(alias!==undefined)return Response.redirect(SITE+localizedPath(lang,alias)+raw.search,301);
+ if(parts[0]==='actividad'&&parts.length===2){
+  return Response.redirect(SITE+localizedPath(lang,'experiencia/'+parts[1])+raw.search,301);
+ }
  const isStatic=STATIC_ROUTES.includes(route);
  const detail=parts.length===2?DETAILS[parts[0]]:null;
- if(!isStatic&&!detail)return next();
- if(raw.pathname!==localizedPath(lang,route) && raw.pathname!==localizedPath(lang,route)+'/'){
-  return Response.redirect(SITE+localizedPath(lang,route),301);
+ const utility=UTILITY_ROUTES.has(route);
+ if(!isStatic&&!detail&&!utility)return issue(404,({es:'Página no encontrada',en:'Page not found',de:'Seite nicht gefunden'})[lang],lang);
+ if(raw.pathname!==localizedPath(lang,route)){
+  return Response.redirect(SITE+localizedPath(lang,route)+raw.search,301);
+ }
+ if(utility){
+  try {
+   const source=await htmlAsset(env,request);
+   const head='<title>'+esc(PRIVATE_TITLES[lang])+'</title><meta name="robots" content="noindex,follow">';
+   return new Response(renderShell(source,{lang,head,body:''}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+  }catch{return issue(503,'Contenido temporalmente no disponible',lang);}
  }
  try {
   const source=await htmlAsset(env,request);
@@ -143,7 +167,7 @@ export async function onRequestGet({request,env,next}){
    const head=documentHead({url,lang,...meta,alternate,structured});
    return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=300'}});
   }
-  let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible');}
+  let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible',lang);}
   if(!slug||slug.includes('/')||slug.length>400)return issue(404,'Contenido no disponible');
   const columns=['id','slug',detail.name,detail.desc,detail.image,...detail.extra];
   const query={select:[...new Set(columns)].join(','),slug:'eq.'+slug,limit:'1'};
@@ -180,6 +204,6 @@ export async function onRequestGet({request,env,next}){
   const head=documentHead({url,lang,...meta,alternate,structured});
   return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=180'}});
  } catch {
-  return issue(503,'Contenido temporalmente no disponible');
+  return issue(503,'Contenido temporalmente no disponible',lang);
  }
 }
