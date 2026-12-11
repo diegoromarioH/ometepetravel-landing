@@ -11,6 +11,7 @@ import{sendContactMessage}from'./services/contact.service';
 import{getActiveBenefits}from'./services/benefits.service';
 import{applySeo,touristDestinationSchema}from'./utils/seo';
 import{SITE,LANGS,STATIC_ROUTES,DETAIL_ROUTES,PARENT_ROUTE,pageInfo,pageFaq,faqTitle,localizedPath,splitLanguage}from'./content/seoContent';
+import{renderEditorialHTML}from'./content/editorial';
 import{fetchLiveHotels,fetchLiveMotorcycles,fetchLiveExperiences,fetchLiveEvents,fetchLiveBlogPosts,fetchLiveFerrySchedules,fetchLiveLandTransport,fetchLiveGallery,fetchLiveTourGuides,fetchLiveBoatOperators,fetchLiveDestinations,fetchLiveTravelGuides,fetchSiteSettings,fetchContentTranslations}from'./services/content.service';
 import{hasSupabase}from'./services/supabaseClient';
 import{getGuestSession,onGuestAuthChange,sendGuestMagicLink,signOutGuest,fetchMyTrips}from'./services/guest.service';
@@ -40,8 +41,7 @@ function translateCatalogRow(key,row,lang){
  else result.name=match.title||row.name;
  if(match.body?.trim()){
   if(key==='posts'){
-   const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-   result.body=match.body.split(/\n\s*\n/).map(text=>'<p>'+safe(text.trim()).replace(/\n/g,'<br>')+'</p>').join('');
+   result.body=renderEditorialHTML(match.body);
    result.blocks=[];
   } else result.body=match.body;
  }
