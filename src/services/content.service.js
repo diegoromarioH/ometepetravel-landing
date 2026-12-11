@@ -202,7 +202,7 @@ export async function fetchLiveBlogPosts() {
       body: row.content_html || '',
       blocks: Array.isArray(row.content) ? row.content : [],
       featured: Boolean(row.featured),
-      img: row.cover_image_url || null,
+      img: row.cover_image_url || '/optimized/ometepe-hero-960.webp',
       author: row.author_name || '',
       readingMinutes: row.reading_minutes || null,
     }));
@@ -410,4 +410,11 @@ export async function fetchContentTranslations(){
   }catch{
     return [];
   }
+}
+
+
+export async function fetchPublishedPageSlugs(){
+  const {data,error}=await supabase.from('pages').select('slug').eq('status','published');
+  if(error)throw error;
+  return (data||[]).map(row=>String(row.slug||'').trim().toLowerCase());
 }
