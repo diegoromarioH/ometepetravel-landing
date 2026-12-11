@@ -23,7 +23,7 @@ function fakeFetch(url) {
  const table=u.pathname.split('/').pop();
  if(table==='content_translations'){
   const selected=u.searchParams.get('select')||'';
-  return Promise.resolve(Response.json(selected.includes('entity_type')?[translation]:u.searchParams.get('entity_id')==='eq.'+hotel.id?[translation]:[]));
+  return Promise.resolve(Response.json(selected.includes('entity_type')?[translation]:(u.searchParams.get('entity_id')==='eq.'+hotel.id || (u.searchParams.get('entity_type')==='eq.accommodations'&&u.searchParams.get('lang')==='eq.en'))?[translation]:[]));
  }
  if(table==='accommodations'){
   const rows=u.searchParams.get('slug')?[hotel]:[hotel];
