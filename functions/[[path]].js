@@ -146,7 +146,7 @@ export async function onRequestGet({request,env,next}){
    description,url,image,inLanguage:lang,
    ...(row.updated_at?{dateModified:row.updated_at}:{}),
    ...(row.published_at?{datePublished:row.published_at}:{}),
-   ...(row.author_name?{author:{'@type':'Person',name:row.author_name}}:{}),
+   ...(row.author_name?{author:row.author_name==='Reserva Ometepe'?{'@type':'Organization',name:'Ometepe Travel'}:{'@type':'Person',name:row.author_name}}:{}),
    ...(detail.type==='Event'&&row.starts_at?{startDate:row.starts_at,...(row.ends_at?{endDate:row.ends_at}:{})}:{})},
    breadcrumb(route,lang,textOnly(current?.title||row[detail.name]))];
   const languageLink=localizedPath(lang,PARENT_ROUTE[parts[0]]);
