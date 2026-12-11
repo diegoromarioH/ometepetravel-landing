@@ -7,16 +7,16 @@ export const PAGE_SLUG_BY_ROUTE=Object.freeze({
 const DEFAULT_PUBLISHED=['inicio','alojamientos','experiencias','horarios'];
 export function defaultPublishedPages(){return new Set(DEFAULT_PUBLISHED);}
 export function isPublishedRoute(route,published=defaultPublishedPages()){
- const key=String(route||'').replace(/^\\/+|\\/+$/g,'');
+ const key=String(route||'').replace(/^\/+|\/+$/g,'');
  const page=PAGE_SLUG_BY_ROUTE[key]||(key.startsWith('blog/')?'blog':null);
  return page?published.has(page):true;
 }
 export function toSlug(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
 }
 export function normalizePublicRoute(route){
- const parts=String(route||'').replace(/^\\/+|\\/+$/g,'').split('/');
+ const parts=String(route||'').replace(/^\/+|\/+$/g,'').split('/');
  if(parts[0]==='experiencias')parts[0]='actividades';
  if(parts[0]==='destinos'&&parts.length===2)parts[0]='destino';
  if(['destino','hotel','moto','experiencia','guia','blog','evento'].includes(parts[0])&&parts.length===2)parts[1]=parts[1].toLowerCase();
