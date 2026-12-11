@@ -48,15 +48,15 @@ async function catalogGet(env,table,query){
 }
 async function seoForRoute(env,route,lang){
  const target=seoTarget(route,lang);
- if(!target)return null;
+ if(!target)return {entry:null,excluded:[]};
  const rows=await catalogGet(env,'seo_entries',{
-  select:'title,description,og_title,og_description,og_image,robots,active',
+  select:'language,title,description,og_title,og_description,og_image,robots,active',
   target_type:'eq.'+target.target_type,
   target_slug:'eq.'+target.target_slug,
-  language:'eq.'+target.language,
-  active:'eq.true',limit:'1'
+  active:'eq.true',limit:'5'
  });
- return rows[0]||null;
+ return {entry:rows.find(r=>r.language===lang)||null,
+  excluded:rows.filter(r=>/noindex/i.test(r.robots||'')).map(r=>r.language)};
 }
 function sameDayOrFuture(value) {
  if(!value)return true;
@@ -130,10 +130,10 @@ export async function onRequestGet({request,env,next}){
    if(!info)return next();
    const url=SITE+localizedPath(lang,route);
    const custom=await seoForRoute(env,route,lang);
-   const meta=seoMetadata({title:info.title,description:info.description,image:SITE+'/RO.png'},custom);
-   const alternate=alternates(route,LANGS);
+   const meta=seoMetadata({title:info.title,description:info.description,image:SITE+'/RO.png'},custom.entry);
+   const alternate=alternates(route,LANGS.filter(l=>!custom.excluded.includes(l)));
    const listing=await catalogListHtml({env,category:route,lang,load:catalogGet,isFuture:sameDayOrFuture});
-   const structured=[{'@type':'WebPage','@id':url+'#webpage',url,name:info.title,description:info.description,inLanguage:lang,
+   const structured=[{'@type':'WebPage','@id':url+'#webpage',url,name:meta.title,description:meta.description,inLanguage:lang,
      isPartOf:{'@id':SITE+'/#website'},publisher:{'@id':SITE+'/#organization'}}];
    if(listing.schema)structured.push(listing.schema);
    if(items.length)structured.push({'@type':'FAQPage','@id':url+'#faq',inLanguage:lang,mainEntity:items.map(x=>({'@type':'Question',name:x.question,acceptedAnswer:{'@type':'Answer',text:x.answer}}))});
@@ -154,7 +154,8 @@ export async function onRequestGet({request,env,next}){
   const translations=await catalogGet(env,'content_translations',{select:'lang,title,description,body',entity_type:'eq.'+detail.table,entity_id:'eq.'+row.id,active:'eq.true'});
   const current=lang==='es'?null:translations.find(x=>x.lang===lang);
   if(lang!=='es'&&!current)return Response.redirect(SITE+localizedPath('es',route),302);
-  const alternate=alternates(route,['es',...translations.map(x=>x.lang)]);
+  const custom=await seoForRoute(env,route,lang);
+  const alternate=alternates(route,['es',...translations.map(x=>x.lang)].filter(l=>!custom.excluded.includes(l)));
   const url=SITE+localizedPath(lang,route);
   const title=textOnly(current?.title||row[detail.name])+' | Ometepe Travel';
   const description=textOnly(current?.description||row[detail.desc]||'').slice(0,1200);
@@ -175,8 +176,7 @@ export async function onRequestGet({request,env,next}){
    (row.updated_at?'<p><small>'+esc(({es:'Última actualización',en:'Last updated',de:'Zuletzt aktualisiert'})[lang])+': '+esc(String(row.updated_at).slice(0,10))+'</small></p>':'')+
    '<p>'+esc(description)+'</p><figure><img src="'+esc(image)+'" alt="'+esc(textOnly(current?.title||row[detail.name]))+'" loading="lazy" style="max-width:100%;height:auto"></figure>'+longContent+
    '</article><p><a href="'+esc(languageLink)+'">'+esc(({es:'Ver más opciones',en:'Explore more options',de:'Weitere Angebote'})[lang])+'</a></p></main>';
-  const custom=await seoForRoute(env,route,lang);
-  const meta=seoMetadata({title,description,image},custom);
+  const meta=seoMetadata({title,description,image},custom.entry);
   const head=documentHead({url,lang,...meta,alternate,structured});
   return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=180'}});
  } catch {
