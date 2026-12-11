@@ -44,6 +44,41 @@ const invoke=async path=>routeHandler({request:new Request(SITE+path),env,next:a
 test('locales, static HTML, FAQ, page schemas and published translated catalog',async t=>{
  globalThis.fetch=fakeFetch;
  try{
+  await t.test('missing route returns a real 404 instead of SPA HTTP 200',async()=>{
+   const res=await invoke('/not-a-real-page');
+   assert.equal(res.status,404);
+   assert.match(await res.text(),/noindex,nofollow/);
+  });
+  await t.test('language 301 redirects, canonical aliases, and trailing slashes are permanent',async()=>{
+   const scenarios=[
+    ['/es/hoteles','/hoteles'],
+    ['/en/hoteles/','/en/hoteles'],
+    ['/de/inicio','/de'],
+    ['/experiencias','/actividades'],
+    ['/en/actividad/kayak','/en/experiencia/kayak']
+   ];
+   for(const [path,destination] of scenarios){
+    const r=await invoke(path);
+    assert.equal(r.status,301,path);
+    assert.equal(r.headers.get('location'),SITE+destination,path);
+   }
+  });
+  await t.test('booking and account pages are accessible but noindex',async()=>{
+   for(const route of ['/reservar','/en/reservar','/mis-viajes','/de/privacidad']){
+    const res=await invoke(route);
+    assert.equal(res.status,200,route);
+    const html=await res.text();
+    assert.ok(html.includes('noindex,follow'),route);
+    assert.ok(!html.includes('hreflang='),route);
+   }
+  });
+  await t.test('static assets keep their original delivery routes',async()=>{
+   for(const route of ['/robots.txt','/sitemap.xml','/optimized/ometepe-hero-960.webp','/assets/index-abc.js']){
+    const res=await invoke(route);
+    assert.equal(res.status,200);
+    assert.equal(await res.text(),'FALLTHROUGH');
+   }
+  });
   await t.test('static ES/EN/DE routes provide metadata and reciprocal alternate URLs',async()=>{
    for(const lang of LANGS){
     const path=localizedPath(lang,'hoteles');
@@ -131,6 +166,7 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
    assert.ok(!text.includes(SITE+'/de/hotel/congos-lodge'));
    assert.ok(text.includes('xmlns:xhtml='));
    assert.ok(text.includes('hreflang="x-default"'));
+   assert.ok(text.includes('<lastmod>2026-12-01</lastmod>'));
   });
   await t.test('canonical language paths have no duplicate slashes',()=>{
    assert.deepEqual(splitLanguage('/en/hoteles'),{lang:'en',route:'hoteles'});

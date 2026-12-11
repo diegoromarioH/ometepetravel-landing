@@ -2,12 +2,14 @@ import {SITE,LANGS,STATIC_ROUTES,pageInfo,pageFaq,localizedPath,splitLanguage} f
 import {supabase} from '../services/supabaseClient.js';
 import {seoTarget,seoMetadata} from '../content/seoOverrides.js';
 const DEFAULT_OG = SITE+'/RO.png';
+const NON_INDEXABLE_ROUTES=new Set(['reservar','favoritos','privacidad','terminos','cookies','iniciar-sesion','mis-viajes']);
 
 export function applySeo(options={}) {
  const {title,description,image=DEFAULT_OG,canonical,schema,alternates,robots='index,follow',seoEntry=null,skipLookup=false}=options;
  const parsed=splitLanguage(location.pathname);
  const lang=LANGS.includes(options.lang)?options.lang:parsed.lang;
  const staticInfo=STATIC_ROUTES.includes(parsed.route)?pageInfo(parsed.route,lang):null;
+ const isNonIndexable=NON_INDEXABLE_ROUTES.has(parsed.route);
  const defaults={title:staticInfo?.title||title||'Ometepe Travel',
   description:staticInfo?.description||description||'',image,robots};
  const metaData=seoMetadata(defaults,seoEntry);
@@ -26,7 +28,7 @@ export function applySeo(options={}) {
   ensure('meta['+attribute+'="'+key+'"]',()=>{const m=document.createElement('meta');m.setAttribute(attribute,key);return m;}).setAttribute('content',content);
  };
  meta('name','description',finalDescription);
- meta('name','robots',metaData.robots||robots);
+ meta('name','robots',isNonIndexable?'noindex,follow':metaData.robots||robots);
  ensure('link[rel="canonical"]',()=>{const l=document.createElement('link');l.rel='canonical';return l;}).setAttribute('href',url);
  meta('property','og:title',metaData.ogTitle||finalTitle);
  meta('property','og:description',metaData.ogDescription||finalDescription);
@@ -39,7 +41,7 @@ export function applySeo(options={}) {
  meta('name','twitter:description',metaData.ogDescription||finalDescription);
  meta('name','twitter:image',imageUrl);
  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(n=>n.remove());
- const languageUrls=alternates|| (staticInfo?LANGS.map(code=>({lang:code,url:SITE+localizedPath(code,parsed.route)})) : [{lang,url}]);
+ const languageUrls=isNonIndexable?[]:(alternates|| (staticInfo?LANGS.map(code=>({lang:code,url:SITE+localizedPath(code,parsed.route)})) : [{lang,url}]));
  for(const alternate of languageUrls){
   if(!LANGS.includes(alternate.lang)||!alternate.url?.startsWith(SITE+'/'))continue;
   const link=document.createElement('link');link.rel='alternate';link.hreflang=alternate.lang;link.href=alternate.url;document.head.appendChild(link);

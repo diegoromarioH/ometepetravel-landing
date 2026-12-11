@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - name: Reject high-severity dependency vulnerabilities
         run: npm audit --audit-level=high
-      - run: node --test tests/seo-routes.test.mjs tests/catalog-loading.test.mjs tests/hero-images.test.mjs tests/performance-guards.test.mjs
+      - run: node --test tests/seo-routes.test.mjs tests/catalog-loading.test.mjs tests/hero-images.test.mjs tests/performance-guards.test.mjs tests/seo-diagnostics.test.mjs
       - run: npm run build
       - name: Enforce JS and HTML performance budget
         run: node scripts/check-build-budget.mjs
