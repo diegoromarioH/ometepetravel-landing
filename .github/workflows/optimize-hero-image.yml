@@ -1,0 +1,57 @@
+name: Optimize published Ometepe hero image
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/optimize-hero-image.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image processing library
+        run: python -m pip install Pillow==11.3.0
+      - name: Build image variants from the published original
+        shell: bash
+        run: |
+          python - <<'PY'
+          import io, urllib.request
+          from pathlib import Path
+          from PIL import Image, ImageOps
+
+          url='https://nnhhdxknriatpzzvuglq.supabase.co/storage/v1/object/public/home/site_settings/1787986469101-0e20b4-49772ca751614714bb63bea6785e3e99-mv2.png'
+          req=urllib.request.Request(url,headers={'User-Agent':'OmetepeTravel-image-optimizer/1.0'})
+          with urllib.request.urlopen(req,timeout=30) as response:
+              source=response.read(12_000_001)
+          if len(source)>12_000_000: raise RuntimeError('Source unexpectedly large')
+          with Image.open(io.BytesIO(source)) as raw:
+              if raw.width*raw.height>40_000_000: raise RuntimeError('Source dimensions too large')
+              image=ImageOps.exif_transpose(raw).convert('RGB')
+          dest=Path('public/optimized')
+          dest.mkdir(parents=True,exist_ok=True)
+          for width in (960,1920):
+              copy=image.copy()
+              copy.thumbnail((width,1920),Image.Resampling.LANCZOS)
+              path=dest/f'ometepe-hero-{width}.webp'
+              copy.save(path,'WEBP',quality=76,method=6)
+              if path.stat().st_size>source.__len__()*0.85:
+                  raise RuntimeError(f'{path} does not meaningfully reduce transfer size')
+              print(f'{path}: {copy.width}x{copy.height}, {path.stat().st_size} bytes (original {len(source)})')
+          PY
+      - name: Commit optimized variants
+        run: |
+          if git diff --quiet -- public/optimized/ && [ -z "$(git ls-files --others --exclude-standard public/optimized/)" ]; then
+            echo "No image changes"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/optimized/ometepe-hero-960.webp public/optimized/ometepe-hero-1920.webp
+          git commit -m 'Add responsive WebP versions of Ometepe homepage image'
+          git push
