@@ -190,7 +190,7 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
  const translationsRequest=useRef(null);
  const mounted=useRef(true);
  useEffect(()=>()=>{mounted.current=false;},[]);
- const jobs={hotels:fetchLiveHotels,motos:fetchLiveMotorcycles,experiences:fetchLiveExperiences,
+ const jobs={hotels:fetchLiveHotels,hotelDetails:()=>fetchLiveHotels({details:true}),motos:fetchLiveMotorcycles,experiences:fetchLiveExperiences,
   events:fetchLiveEvents,posts:fetchLiveBlogPosts,ferry:fetchLiveFerrySchedules,
   transport:fetchLiveLandTransport,gallery:fetchLiveGallery,
   tourGuides:fetchLiveTourGuides,boatOperators:fetchLiveBoatOperators,
@@ -204,13 +204,21 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
   const pending=Promise.resolve().then(fetcher).then(rows=>{
    if(!mounted.current)return;
    if(!Array.isArray(rows))throw Error('Catalog unavailable');
-   ORIGINAL_CATALOG[key]=key==='experiences'?rows.map(e=>({...e,icon:EXPERIENCE_ICONS[e.iconName]||Compass})):rows;
-   DATA[key]=(key in TRANSLATION_TYPES)?ORIGINAL_CATALOG[key].map(row=>translateCatalogRow(key,row,currentLanguage)):ORIGINAL_CATALOG[key];
+   // Full hotel data must never be overwritten by a slower listing response.
+   if(key==='hotels'&&catalogReady.has('hotelDetails'))return;
+   const dataKey=key==='hotelDetails'?'hotels':key;
+   ORIGINAL_CATALOG[dataKey]=key==='experiences'?rows.map(e=>({...e,icon:EXPERIENCE_ICONS[e.iconName]||Compass})):rows;
+   DATA[dataKey]=(dataKey in TRANSLATION_TYPES)?ORIGINAL_CATALOG[dataKey].map(row=>translateCatalogRow(dataKey,row,currentLanguage)):ORIGINAL_CATALOG[dataKey];
    catalogErrors.delete(key);
+   if(key==='hotelDetails')catalogErrors.delete('hotels');
   }).catch(()=>{
    if(mounted.current)catalogErrors.add(key);
   }).finally(()=>{
-   if(mounted.current){catalogReady.add(key);bumpLive(x=>x+1);}
+   if(mounted.current){
+    catalogReady.add(key);
+    if(key==='hotelDetails'&&!catalogErrors.has('hotelDetails'))catalogReady.add('hotels');
+    bumpLive(x=>x+1);
+   }
   });
   inFlight.current.set(key,pending);
   return pending;
@@ -309,6 +317,9 @@ function Router({clean,L,go,session,authReady}){
   if(collection){
     const catalog=DATA[collection];
     const target=requested ? query.get(requested) : slug;
+    const needsHotelDetails=collection==='hotels'&&(section==='hotel'||requested==='hotel');
+    if(needsHotelDetails&&!catalogReady.has('hotelDetails'))return <CatalogLoading/>;
+    if(needsHotelDetails&&catalogErrors.has('hotelDetails'))return <StatusPage title="El catálogo no está disponible" retry/>;
     if(!catalogReady.has(collection)) return <CatalogLoading/>;
     if(catalogErrors.has(collection) && !(section==='guias' && DATA.tourGuides.length)) return <StatusPage title="El catálogo no está disponible" retry/>;
     if(target && !catalog.some(row=>row.slug===target)) return <StatusPage title="Esta ficha ya no está disponible" back={listings[collection]}/>;
