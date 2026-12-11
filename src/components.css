@@ -499,3 +499,19 @@ body,button,input,select,textarea{font-family:var(--origen-body)}h1,h2,h3,.ro-ne
 .ot-rich-article img[data-ot-align="center"]{margin:20px auto}
 .ot-rich-article img[data-ot-align="right"]{margin:20px 0 20px auto}
 @media(max-width:600px){.ot-rich-article img[data-ot-size]{max-width:100%}}
+
+/* Glass destination shortcuts: legibility-first translucent cards over hero media */
+.hero .ot-hero-glass-cards{max-width:1040px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0 20px}
+.hero .ot-hero-glass-cards button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-width:0;min-height:148px;overflow:hidden;gap:10px;text-align:left;padding:18px 16px;border-radius:22px;background:linear-gradient(155deg,rgba(248,247,242,.18),rgba(6,44,32,.62));border:1px solid rgba(255,255,255,.38);color:#FFFFFF;box-shadow:0 16px 42px -24px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.2);-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+.hero .ot-hero-glass-cards button>svg:first-child{color:#D5E89B;width:27px;height:27px;flex-shrink:0}
+.hero .ot-hero-glass-copy{display:grid;gap:5px;max-width:100%}
+.hero .ot-hero-glass-copy b{color:#FFFFFF;font-size:1.06rem;line-height:1.2}
+.hero .ot-hero-glass-copy small{color:#F8F7F2;font-size:.72rem;line-height:1.35;font-weight:500}
+.hero .ot-hero-glass-cards .ot-hero-glass-arrow{position:absolute;right:15px;top:16px;width:18px;height:18px;color:#FFFFFF;opacity:.9}
+.hero .ot-hero-glass-cards button:hover{background:linear-gradient(145deg,rgba(248,247,242,.24),rgba(6,44,32,.75));color:#fff;transform:translateY(-5px);box-shadow:0 23px 46px -22px rgba(0,0,0,.5)}
+.hero .ot-hero-glass-cards button:hover>svg:first-child{color:#D5E89B}
+.hero .ot-hero-glass-cards button:focus-visible{outline:3px solid #D5E89B;outline-offset:3px}
+@media(max-width:900px){.hero .ot-hero-glass-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:690px}.hero .ot-hero-glass-cards button{min-height:125px}}
+@media(max-width:540px){.hero .ot-hero-glass-cards{gap:9px}.hero .ot-hero-glass-cards button{min-height:113px;padding:13px;border-radius:16px}.hero .ot-hero-glass-copy b{font-size:.93rem}.hero .ot-hero-glass-copy small{font-size:.67rem}.hero .ot-hero-glass-cards .ot-hero-glass-arrow{right:10px;top:10px}}
+@media(prefers-reduced-motion:reduce){.hero .ot-hero-glass-cards button{transition:none}.hero .ot-hero-glass-cards button:hover{transform:none}}
+@supports not (backdrop-filter:blur(1px)){.hero .ot-hero-glass-cards button{background:rgba(6,44,32,.87)}}
