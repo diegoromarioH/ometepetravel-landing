@@ -17,6 +17,7 @@ export function toSlug(value){
 }
 export function normalizePublicRoute(route){
  const parts=String(route||'').replace(/^\/+|\/+$/g,'').split('/');
+ parts[0]=parts[0].toLowerCase();
  if(parts[0]==='experiencias')parts[0]='actividades';
  if(parts[0]==='destinos'&&parts.length===2)parts[0]='destino';
  if(['destino','hotel','moto','experiencia','guia','blog','evento'].includes(parts[0])&&parts.length===2)parts[1]=parts[1].toLowerCase();
