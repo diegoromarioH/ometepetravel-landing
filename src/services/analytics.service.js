@@ -9,9 +9,14 @@ export function getAnalyticsConsent() {
 }
 
 export function setAnalyticsConsent(value) {
+  const prior=getAnalyticsConsent();
   try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* storage unavailable */ }
   window.dispatchEvent(new CustomEvent('ro:analytics-consent', { detail: value }));
   initExternalAnalytics();
+  // A first visit that just opted in should count as a page view.
+  if ((value==='accepted'||value==='all') && prior!=='accepted' && prior!=='all') {
+    void recordInternalEvent('page_view');
+  }
 }
 
 function getSessionId() {
@@ -50,6 +55,7 @@ export function initExternalAnalytics() {
     ad_user_data: marketing ? 'granted' : 'denied',
     ad_personalization: marketing ? 'granted' : 'denied',
   });
+  if (analytics) window.loadOmetepeGtm?.();
 }
 
 export function sendToExternalAnalytics(name, params = {}) {
@@ -63,7 +69,7 @@ export function sendToExternalAnalytics(name, params = {}) {
 // tenía este archivo antes). page_url y referrer no tienen columna propia,
 // así que van dentro de metadata para no perderlos.
 export async function recordInternalEvent(name, params = {}) {
-  if (!hasSupabase) return;
+  if (!hasSupabase || !['accepted','all'].includes(getAnalyticsConsent())) return;
   const payload = {
     event_name: name,
     page: window.location.pathname,
@@ -100,7 +106,7 @@ export function trackPageView(path = window.location.pathname) {
 // target_type/target_slug (no service_type/service_slug). page_path tampoco
 // tiene columna propia aquí, va dentro de metadata.
 export async function recordFunnelStep(step, params = {}) {
-  if (!hasSupabase) return;
+  if (!hasSupabase || !['accepted','all'].includes(getAnalyticsConsent())) return;
   try {
     await supabase.from('conversion_funnel_events').insert({
       funnel_name: params.funnel || 'traveler_request',
