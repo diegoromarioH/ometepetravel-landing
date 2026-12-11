@@ -44,6 +44,19 @@ const invoke=async path=>routeHandler({request:new Request(SITE+path),env,next:a
 test('locales, static HTML, FAQ, page schemas and published translated catalog',async t=>{
  globalThis.fetch=fakeFetch;
  try{
+  await t.test('www hostname permanently redirects to one canonical domain without dropping query',async()=>{
+   const response=await routeHandler({
+    request:new Request('https://www.ometepetravel.com/en/hoteles?utm_source=test'),
+    env,next:async()=>new Response('FALLTHROUGH')
+   });
+   assert.equal(response.status,301);
+   assert.equal(response.headers.get('location'),'https://ometepetravel.com/en/hoteles?utm_source=test');
+   const root=await routeHandler({
+    request:new Request('https://www.ometepetravel.com/'),env,next:async()=>new Response('FALLTHROUGH')
+   });
+   assert.equal(root.status,301);
+   assert.equal(root.headers.get('location'),'https://ometepetravel.com/');
+  });
   await t.test('missing route returns a real 404 instead of SPA HTTP 200',async()=>{
    const res=await invoke('/not-a-real-page');
    assert.equal(res.status,404);

@@ -2,6 +2,7 @@ import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, page
 import {catalogListHtml} from '../src/server/catalogListing.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
 import {seoTarget,seoMetadata} from '../src/content/seoOverrides.js';
+import {detailSeoMeta} from '../src/content/detailSeoMeta.js';
 
 // Public assets and endpoint routes are handled by their own Cloudflare functions/assets.
 // All other unknown paths must return an actual 404, not the SPA shell with a 200.
@@ -122,6 +123,11 @@ async function htmlAsset(env,request){
 }
 export async function onRequestGet({request,env,next}){
  const raw=new URL(request.url);
+ if(raw.hostname==='www.ometepetravel.com'){
+  raw.protocol='https:';
+  raw.hostname='ometepetravel.com';
+  return Response.redirect(raw.toString(),301);
+ }
  if(PASS_THROUGH.test(raw.pathname)||FILE_ASSET.test(raw.pathname)||/\.(?:svg|png|jpe?g|webp|avif|gif|ico|css|js|woff2?|ttf|pdf|xml|txt|json|webmanifest)$/i.test(raw.pathname))return next();
  const {lang,route}=splitLanguage(raw.pathname);
  if(raw.pathname==='/es'||raw.pathname.startsWith('/es/')){
@@ -181,8 +187,10 @@ export async function onRequestGet({request,env,next}){
   const custom=await seoForRoute(env,route,lang);
   const alternate=alternates(route,['es',...translations.map(x=>x.lang)].filter(l=>!custom.excluded.includes(l)));
   const url=SITE+localizedPath(lang,route);
-  const title=textOnly(current?.title||row[detail.name])+' | Ometepe Travel';
-  const description=textOnly(current?.description||row[detail.desc]||'').slice(0,1200);
+  const detailText={name:textOnly(current?.title||row[detail.name]),description:textOnly(current?.description||row[detail.desc]||'')};
+  const localizedMeta=['hotel','moto','experiencia'].includes(parts[0])?detailSeoMeta(parts[0],detailText,lang):null;
+  const title=localizedMeta?.title||detailText.name+' | Ometepe Travel';
+  const description=localizedMeta?.description||detailText.description.slice(0,155);
   let image=SITE+'/RO.png';
   try{const candidate=new URL(row[detail.image]||image,SITE);if(candidate.protocol==='https:')image=candidate.href;}catch{}
   const bodyText=fullArticle(row,detail,current);
