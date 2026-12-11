@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {SITE,STATIC_ROUTES,LANGS,pageInfo,pageFaq,localizedPath,splitLanguage} from '../src/content/seoContent.js';
 import {onRequestGet as routeHandler} from '../functions/[[path]].js';
 import {onRequestGet as sitemapHandler} from '../functions/sitemap.xml.js';
+import {renderEditorialHTML} from '../src/content/editorial.js';
 
 const hotel={id:'11111111-1111-4111-8111-111111111111',slug:'congos-lodge',name:'Congos Lodge',
  description:'Alojamiento en Ometepe con disponibilidad sujeta a confirmación.',
@@ -85,6 +86,7 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
    assert.equal(res.status,200);
    const html=await res.text();
    assert.ok(html.includes('Antes de viajar'));
+   assert.ok(html.includes('<h2>Antes de viajar</h2>'));
    assert.ok(html.includes('Confirma el horario con el operador.'));
    assert.ok(html.includes('Consulta las condiciones del lago.'));
    assert.ok(html.includes('"@type":"BlogPosting"'));
@@ -105,4 +107,13 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
    assert.equal(localizedPath('de','/hotel/congos-lodge/'),'/de/hotel/congos-lodge');
   });
  }finally{globalThis.fetch=originalFetch;}
+});
+
+test('editorial Markdown headings and lists render as escaped semantic HTML',()=>{
+ const html=renderEditorialHTML('## ¿Cómo llegar?\n\n- Primer paso\n- <script>alert(1)</script>\n\n### Más información\n\nVerifica los horarios.');
+ assert.ok(html.includes('<h2>¿Cómo llegar?</h2>'));
+ assert.ok(html.includes('<ul><li>Primer paso</li>'));
+ assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+ assert.ok(html.includes('<h3>Más información</h3>'));
+ assert.ok(!html.includes('<script>'));
 });
