@@ -44,7 +44,7 @@ function translateCatalogRow(key,row,lang){
  if(lang==='es'||!row?.id)return row;
  const match=CATALOG_TRANSLATIONS.find(t=>t.active&&t.entity_type===TRANSLATION_TYPES[key]&&t.entity_id===row.id&&t.lang===lang);
  if(!match)return row;
- const result={...row,desc:match.description||row.desc,translationAvailable:true};
+ const result={...row,desc:match.description||row.desc,translationAvailable:true,...(key==='posts'?{seoTitle:match.title||row.title,seoDescription:match.description||row.desc}:{})};
  if(key==='guides'||key==='posts'||key==='events')result.title=match.title||row.title;
  else result.name=match.title||row.name;
  if(match.body?.trim()){
