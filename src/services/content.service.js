@@ -58,17 +58,22 @@ function mapAccommodation(row, roomsByAcc, policyByAcc, primaryHostByAcc) {
   };
 }
 
-export async function fetchLiveHotels() {
+export async function fetchLiveHotels({details=false}={}) {
   try {
-    const [{ data: accs, error: accErr }, { data: rooms }, { data: policies }, { data: accHosts }] = await Promise.all([
-      supabase.from('accommodations').select('*').eq('active', true).order('sort_order', { ascending: true }),
+    // Home/list views need room counts, but not policies or host detail records.
+    // The latter are fetched only for hotel detail and room-specific enquiries.
+    const calls=[
+      supabase.from('accommodations').select('*').eq('active', true).is('archived_at', null).order('sort_order', { ascending: true }),
       supabase.from('rooms').select('*').eq('active', true),
-      supabase.from('accommodation_policies').select('*'),
-      supabase
-        .from('accommodation_hosts')
-        .select('accommodation_id, is_primary, hosts(display_name)')
-        .eq('is_primary', true),
-    ]);
+    ];
+    if(details){
+      calls.push(supabase.from('accommodation_policies').select('*'));
+      calls.push(supabase.from('accommodation_hosts')
+        .select('accommodation_id, is_primary, hosts(display_name)').eq('is_primary', true));
+    }
+    const [{ data: accs, error: accErr }, { data: rooms }, policiesResult, hostsResult] = await Promise.all(calls);
+    const policies=details ? policiesResult?.data : [];
+    const accHosts=details ? hostsResult?.data : [];
     if (accErr || !accs) return null;
 
     const roomsByAcc = new Map();
@@ -100,7 +105,6 @@ export async function fetchLiveMotorcycles() {
       .order('sort_order', { ascending: true });
     if (error || !data) return null;
     return data.map((row) => ({
-      id: row.id,
       id: row.id,
       slug: row.slug,
       name: row.name,
