@@ -1,4 +1,5 @@
 import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, pageFaq, faqTitle, localizedPath, splitLanguage } from '../src/content/seoContent.js';
+import {catalogListHtml} from '../src/server/catalogListing.js';
 
 const DETAILS = {
  hotel:{table:'accommodations',name:'name',desc:'description',image:'main_image_url',type:'LodgingBusiness',extra:['short_description','archived_at','updated_at']},
@@ -114,11 +115,13 @@ export async function onRequestGet({request,env,next}){
    if(!info)return next();
    const url=SITE+localizedPath(lang,route);
    const alternate=alternates(route,LANGS);
+   const listing=await catalogListHtml({env,category:route,lang,load:catalogGet,isFuture:sameDayOrFuture});
    const structured=[{'@type':'WebPage','@id':url+'#webpage',url,name:info.title,description:info.description,inLanguage:lang,
      isPartOf:{'@id':SITE+'/#website'},publisher:{'@id':SITE+'/#organization'}}];
+   if(listing.schema)structured.push(listing.schema);
    if(items.length)structured.push({'@type':'FAQPage','@id':url+'#faq',inLanguage:lang,mainEntity:items.map(x=>({'@type':'Question',name:x.question,acceptedAnswer:{'@type':'Answer',text:x.answer}}))});
    const faqHTML=items.length?'<section aria-labelledby="seo-faq" class="seo-faq"><h2 id="seo-faq">'+esc(faqTitle(lang))+'</h2>'+items.map(x=>'<article><h3>'+esc(x.question)+'</h3><p>'+esc(x.answer)+'</p></article>').join('')+'</section>':'';
-   const body='<main class="page white seo-static"><div class="head"><h1>'+esc(info.heading)+'</h1><p>'+esc(info.intro)+'</p></div>'+faqHTML+
+   const body='<main class="page white seo-static"><div class="head"><h1>'+esc(info.heading)+'</h1><p>'+esc(info.intro)+'</p></div>'+listing.markup+faqHTML+
     '<nav aria-label="Ometepe Travel"><a href="'+esc(SITE+localizedPath(lang,'hoteles'))+'">'+esc(pageInfo('hoteles',lang).heading)+'</a> · <a href="'+esc(SITE+localizedPath(lang,'horario-barcos'))+'">'+esc(pageInfo('horario-barcos',lang).heading)+'</a></nav></main>';
    const head=documentHead({url,lang,title:info.title,description:info.description,alternate,structured});
    return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=300'}});
