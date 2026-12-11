@@ -20,6 +20,7 @@ import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalo
 import{heroImageAssets}from'./services/heroImages';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
 import{defaultPublishedPages,isPublishedRoute,normalizePublicRoute}from'./content/publicPageVisibility.js';
+import{parseDayMonthYear,displayDate}from'./utils/dateLocale.js';
 
 // --- Estado de datos "live" (para mostrar skeletons mientras Supabase responde) ---
 let liveReady=false;
@@ -394,13 +395,38 @@ function MobileIsland({session,lang,onLanguage}){
 }
 function SubscribePrompt({section='general',title='Recibe novedades de Ometepe',text='Déjanos tu correo para recibir guías, eventos y avisos útiles para planificar tu viaje.'}){const[show,setShow]=useState(false);const[done,setDone]=useState(false);const[email,setEmail]=useState('');const[sending,setSending]=useState(false);const[err,setErr]=useState(false);const promptKey='ro-sub-prompt-seen-at';useEffect(()=>{const lastSeen=Number(localStorage.getItem(promptKey)||0);const thirtyDays=30*24*60*60*1000;if(lastSeen&&Date.now()-lastSeen<thirtyDays)return;const t=setTimeout(()=>{localStorage.setItem(promptKey,String(Date.now()));setShow(true)},15000);return()=>clearTimeout(t)},[]);if(!show||done)return null;const save=async(e)=>{e.preventDefault();setSending(true);setErr(false);try{await subscribeNewsletter({email,interest:section,source:section});localStorage.setItem(promptKey,String(Date.now()));trackEvent('newsletter_signup',{section});setDone(true)}catch{setErr(true)}finally{setSending(false)}};return <div className="sub-alert"><button className="sub-close" aria-label={tr("Cerrar suscripción")} onClick={()=>setShow(false)}>×</button><div><Bell/><b>{tr(title)}</b><p>{tr(text)}</p></div><form onSubmit={save}><input required aria-label={tr("Correo electrónico")} placeholder={tr("Tu correo")} type="email" value={email} onChange={e=>setEmail(e.target.value)}/><button disabled={sending}>{tr(sending?'Enviando…':'Suscribirme')}</button></form>{err&&<small style={{color:'var(--red)',display:'block',marginTop:'8px'}}>{tr("No pudimos guardar tu correo. Intenta de nuevo.")}</small>}</div>}
 
+function SearchDateField({label,value,onChange,min}){
+ const [display,setDisplay]=useState(()=>displayDate(value));
+ const inputRef=useRef(null),picker=useRef(null);
+ useEffect(()=>{const expected=displayDate(value);if(expected&&expected!==display)setDisplay(expected);if(!value&&!display.trim())setDisplay('');},[value]);
+ function write(next){
+  setDisplay(next);
+  inputRef.current?.setCustomValidity('');
+  const iso=parseDayMonthYear(next);
+  if(iso&&(!min||iso>=min))onChange(iso);
+  else if(!next.trim())onChange('');
+ }
+ const invalid=display.trim()&&(!parseDayMonthYear(display)||min&&parseDayMonthYear(display)<min);
+ return <label className="hero-search-field"><span>{label}</span><div className="ot-datefield">
+  <input ref={inputRef} type="text" autoComplete="off" inputMode="numeric"
+    pattern="[0-3][0-9]/[0-1][0-9]/[0-9]{4}" placeholder={tr('dd/mm/aaaa')}
+    aria-label={label} value={display} onChange={e=>write(e.target.value)}
+    onBlur={()=>inputRef.current?.setCustomValidity(invalid?tr('Ingresa una fecha válida con el formato día/mes/año.'):'' )}/>
+  <button type="button" className="ot-datefield-calendar" aria-label={tr('Abrir calendario')}
+    onClick={()=>{try{picker.current?.showPicker?.()}catch{picker.current?.focus()}}}><CalendarDays size={18}/></button>
+  <input ref={picker} type="date" className="ot-native-calendar" tabIndex={-1} aria-hidden="true"
+    min={min} value={value} onChange={e=>{onChange(e.target.value);setDisplay(displayDate(e.target.value));}}/>
+ </div></label>;
+}
+
 function HeroSearch({L,go}){
   const[checkin,setCheckin]=useState('');
   const[checkout,setCheckout]=useState('');
   const[adults,setAdults]=useState('2');
+  const[dateError,setDateError]=useState('');
   const submit=e=>{
     e.preventDefault();
-    if(checkin && checkout && checkout<=checkin){e.currentTarget.querySelectorAll('input')[1].setCustomValidity('Elige una salida posterior a la llegada.');e.currentTarget.reportValidity();return}
+    if(checkin && checkout && checkout<=checkin){setDateError(tr('Elige una salida posterior a la llegada.'));return}setDateError('');
     trackEvent('HomeSearch' ,{checkin,checkout,adults});
     const params=new URLSearchParams();
     if(checkin)params.set('checkin',checkin);
@@ -408,11 +434,11 @@ function HeroSearch({L,go}){
     if(adults)params.set('adults',adults);
     go('/hoteles'+(params.toString()?'?'+params.toString():''));
   };
-  return <form onChange={e=>e.currentTarget.querySelectorAll('input')[1].setCustomValidity('')} className="search hero-search" onSubmit={submit}>
-    <label className="hero-search-field"><span>{tr("Llegada")}</span><input type="date" min={todayNI()} value={checkin} onChange={e=>setCheckin(e.target.value)}/></label>
-    <label className="hero-search-field"><span>{tr("Salida")}</span><input type="date" min={checkin||todayNI()} value={checkout} onChange={e=>setCheckout(e.target.value)}/></label>
+  return <form className="search hero-search" onSubmit={submit}>
+    <SearchDateField label={tr('Llegada')} min={todayNI()} value={checkin} onChange={setCheckin}/>
+    <SearchDateField label={tr('Salida')} min={checkin||todayNI()} value={checkout} onChange={setCheckout}/>
     <label className="hero-search-field"><span>{tr("Viajeros")}</span><select value={adults} onChange={e=>setAdults(e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{pluralize(n,'viajero','viajeros')}</option>)}</select></label>
-    <button type="submit">{tr("Ver alojamientos")}<ArrowUpRight size={17}/></button>
+    <button type="submit">{tr("Ver alojamientos")}<ArrowUpRight size={17}/></button>{dateError&&<small className="ot-date-error" role="alert">{dateError}</small>}
   </form>;
 }
 function useEditorialMotion(){useEffect(()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const root=document.querySelector('.ot-route-content')||document.body;const seen=new WeakSet();const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ot-revealed');observer.unobserve(e.target)}})},{threshold:.08});function scan(){root.querySelectorAll('.section>.head,.next.green>div:first-child,.planner>div:first-child,.newsletter>div:first-child,.ot-photo-tile').forEach(el=>{if(seen.has(el))return;seen.add(el);if(el.getBoundingClientRect().top>innerHeight){el.classList.add('ot-reveal-pending');observer.observe(el)}})}scan();const mutations=new MutationObserver(scan);mutations.observe(root,{childList:true,subtree:true});return()=>{observer.disconnect();mutations.disconnect();root.querySelectorAll('.ot-reveal-pending').forEach(el=>el.classList.remove('ot-reveal-pending','ot-revealed'))}},[])}
