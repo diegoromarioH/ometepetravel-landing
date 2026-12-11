@@ -10,7 +10,7 @@ test('homepage loads only datasets displayed before/near first viewport',()=>{
 });
 test('every published catalog route loads the correct dataset',()=>{
  const examples={
-  'hoteles':['hotels'], 'hotel/congos-lodge':['hotels'], 'favoritos':['hotels'],
+  'hoteles':['hotels'], 'hotel/congos-lodge':['hotelDetails'], 'favoritos':['hotels'],
   'motos':['motos'], 'moto/scooter':['motos'],
   'actividades':['experiences'], 'experiencia/kayak':['experiences'],
   'destinos':['destinations'], 'destino/centro-puma':['destinations'],
@@ -24,7 +24,7 @@ test('every published catalog route loads the correct dataset',()=>{
  for(const [route,keys] of Object.entries(examples))assert.deepEqual(catalogKeysForRoute(route),keys,route);
 });
 test('booking wizard fetches only the necessary source when the type is locked',()=>{
- assert.deepEqual(catalogKeysForRoute('reservar','?hotel=congos-lodge'),['hotels']);
+ assert.deepEqual(catalogKeysForRoute('reservar','?hotel=congos-lodge'),['hotelDetails']);
  assert.deepEqual(catalogKeysForRoute('reservar','?moto=scooter'),['motos']);
  assert.deepEqual(catalogKeysForRoute('reservar','?experience=kayak'),['experiences']);
  assert.deepEqual(catalogKeysForRoute('reservar','?actividad=kayak'),['experiences']);
