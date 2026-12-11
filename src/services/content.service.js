@@ -101,6 +101,7 @@ export async function fetchLiveMotorcycles() {
     if (error || !data) return null;
     return data.map((row) => ({
       id: row.id,
+      id: row.id,
       slug: row.slug,
       name: row.name,
       price: row.price_from ?? null,
@@ -124,6 +125,7 @@ export async function fetchLiveExperiences() {
       .order('sort_order', { ascending: true });
     if (error || !data) return null;
     return data.map((row) => ({
+      id: row.id,
       slug: row.slug,
       iconName: row.icon_name || 'Compass', // App.jsx resuelve esto al componente real de ícono
       img: row.main_image_url || null,
@@ -163,6 +165,7 @@ export async function fetchLiveEvents() {
       const end = row.ends_at || row.starts_at;
       return !end || new Date(end).toLocaleDateString('en-CA',{timeZone:'America/Managua'}) >= today;
     }).map((row) => ({
+      id: row.id,
       slug: row.slug,
       date: row.starts_at ? formatEventDate(row.starts_at) : 'Próximamente',
       endsAt: row.ends_at ? formatEventDate(row.ends_at) : '',
@@ -186,6 +189,7 @@ export async function fetchLiveBlogPosts() {
       .order('published_at', { ascending: false });
     if (error || !data) return null;
     return data.map((row) => ({
+      id: row.id,
       reviewed:row.updated_at || row.published_at,
       slug: row.slug,
       cat: row.blog_categories?.name || 'Blog',
@@ -357,6 +361,7 @@ export async function fetchLiveDestinations() {
       .order('sort_order', { ascending: true });
     if (error || !data) return null;
     return data.map((row) => ({
+      id: row.id,
       slug: row.slug,
       name: row.name,
       reviewed:row.updated_at, type: row.type || '',
@@ -379,6 +384,7 @@ export async function fetchLiveTravelGuides() {
       .order('sort_order', { ascending: true });
     if (error || !data) return null;
     return data.map((row) => ({
+      id: row.id,
       slug: row.slug,
       title: row.title,
       reviewed:row.updated_at, type: row.type || '',
@@ -388,5 +394,16 @@ export async function fetchLiveTravelGuides() {
     }));
   } catch {
     return null;
+  }
+}
+export async function fetchContentTranslations(){
+  try {
+    const {data,error}=await supabase.from('content_translations')
+      .select('entity_type,entity_id,lang,title,description,body,active')
+      .eq('active',true).limit(2000);
+    if(error)throw error;
+    return data||[];
+  }catch{
+    return [];
   }
 }
