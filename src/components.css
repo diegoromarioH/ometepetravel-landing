@@ -515,3 +515,30 @@ body,button,input,select,textarea{font-family:var(--origen-body)}h1,h2,h3,.ro-ne
 @media(max-width:540px){.hero .ot-hero-glass-cards{gap:9px}.hero .ot-hero-glass-cards button{min-height:113px;padding:13px;border-radius:16px}.hero .ot-hero-glass-copy b{font-size:.93rem}.hero .ot-hero-glass-copy small{font-size:.67rem}.hero .ot-hero-glass-cards .ot-hero-glass-arrow{right:10px;top:10px}}
 @media(prefers-reduced-motion:reduce){.hero .ot-hero-glass-cards button{transition:none}.hero .ot-hero-glass-cards button:hover{transform:none}}
 @supports not (backdrop-filter:blur(1px)){.hero .ot-hero-glass-cards button{background:rgba(6,44,32,.87)}}
+
+
+/* Unified field radius across the public site. All controls in a shared group match. */
+:root{--ot-field-radius:16px;--ot-pill-radius:999px}
+.hotel-filters :is(input:not([type="checkbox"]):not([type="radio"]),select),
+.filterbar :is(input:not([type="checkbox"]):not([type="radio"]),select){
+  border-radius:var(--ot-pill-radius);
+  border:1px solid #A8C69F;
+  background-color:#FFFFFF;
+  color:#062C20;
+  min-height:54px;
+  padding:12px 20px;
+  box-sizing:border-box;
+}
+.hotel-filters .price-filter input{width:100%;min-width:0}
+:where(.formcard,.ro-contact-form,.ro-wizard,.guest-auth-card,.planner,.newsletter,.hero-search,.ot-blog-filters,.ro-contact-card)
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){
+  border-radius:var(--ot-field-radius);
+}
+:where(.hotel-filters,.filterbar) :is(input,select):focus-visible{
+  outline:3px solid #0B480D;
+  outline-offset:2px;
+}
+@media(max-width:640px){
+  .hotel-filters :is(input:not([type="checkbox"]):not([type="radio"]),select),
+  .filterbar :is(input:not([type="checkbox"]):not([type="radio"]),select){min-height:48px;width:100%}
+}
