@@ -18,6 +18,10 @@ async function getRows(env,table,select,filters={}) {
  return all;
 }
 const alternates=(route,languages)=>languages.map(lang=>({lang,url:SITE+localizedPath(lang,route)}));
+const latestDay=(...values)=>{
+ const stamps=values.map(v=>v?Date.parse(v):NaN).filter(Number.isFinite);
+ return stamps.length?new Date(Math.max(...stamps)).toISOString().slice(0,10):null;
+};
 function linkTags(items){
  if(items.length===1)return '';
  const full=[...items,{lang:'x-default',url:items.find(a=>a.lang==='es')?.url||items[0].url}];
@@ -25,28 +29,37 @@ function linkTags(items){
 }
 export async function onRequestGet({env}){
  try {
-  const translations=await getRows(env,'content_translations','entity_type,entity_id,lang',{active:'eq.true'});
+  const translations=await getRows(env,'content_translations','entity_type,entity_id,lang,updated_at',{active:'eq.true'});
   const translationMap=new Map();
   for(const row of translations){
    const key=row.entity_type+':'+row.entity_id;
-   if(!translationMap.has(key))translationMap.set(key,new Set());
-   if(LANGS.includes(row.lang))translationMap.get(key).add(row.lang);
+   if(!translationMap.has(key))translationMap.set(key,new Map());
+   if(LANGS.includes(row.lang))translationMap.get(key).set(row.lang,row.updated_at);
   }
-  const noindex=await getRows(env,'seo_entries','target_type,target_slug,language,robots',{active:'eq.true'});
+  const noindex=await getRows(env,'seo_entries','target_type,target_slug,language,robots,updated_at',{active:'eq.true'});
+  const seoDates=new Map(noindex.map(row=>[
+   row.target_type+':'+row.target_slug+':'+row.language,
+   row.updated_at
+  ]));
   const blocked=new Set(noindex.filter(row=>/noindex/i.test(row.robots||''))
    .map(row=>row.target_type+':'+row.target_slug+':'+row.language));
   const urls=[];
-  function add(route,languages){
+  function add(route,languages,updatedAt=null){
    const variants=alternates(route,languages.filter(lang=>{
     const target=seoTarget(route,lang);
     return target&&!blocked.has(target.target_type+':'+target.target_slug+':'+target.language);
    }));
    if(!variants.length)return;
-   for(const a of variants)urls.push('<url><loc>'+xml(a.url)+'</loc>'+linkTags(variants)+'</url>');
+   for(const a of variants){
+    const target=seoTarget(route,a.lang);
+    const metaDate=target?seoDates.get(target.target_type+':'+target.target_slug+':'+target.language):null;
+    const timestamp=latestDay(typeof updatedAt==='function'?updatedAt(a.lang):updatedAt,metaDate);
+    urls.push('<url><loc>'+xml(a.url)+'</loc>'+(timestamp?'<lastmod>'+timestamp+'</lastmod>':'')+linkTags(variants)+'</url>');
+   }
   }
   for(const route of STATIC_ROUTES)add(route,LANGS);
   const results=await Promise.all(CATALOG.map(async ({route,table})=>{
-   const fields=table==='events'?'id,slug,starts_at,ends_at':'id,slug';
+   const fields=table==='events'?'id,slug,starts_at,ends_at,updated_at':'id,slug,updated_at';
    const filters=table==='blog_posts'?{status:'eq.published'}:{active:'eq.true'};
    if(table==='accommodations')filters.archived_at='is.null';
    return {route,table,rows:await getRows(env,table,fields,filters)};
@@ -56,8 +69,9 @@ export async function onRequestGet({env}){
    for(const row of rows){
     if(!row.slug||typeof row.slug!=='string'||row.slug.includes('/'))continue;
     if(table==='events'&&(row.ends_at||row.starts_at)&&day(row.ends_at||row.starts_at)<now)continue;
-    const langs=['es',...(translationMap.get(table+':'+row.id)||[])].filter((l,i,a)=>a.indexOf(l)===i);
-    add(route+'/'+encodeURIComponent(row.slug),langs);
+    const t=translationMap.get(table+':'+row.id)||new Map();
+    const langs=['es',...t.keys()];
+    add(route+'/'+encodeURIComponent(row.slug),langs,lang=>latestDay(row.updated_at,t.get(lang)));
    }
   }
   return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+urls.join('\n')+'\n</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=300'}});
