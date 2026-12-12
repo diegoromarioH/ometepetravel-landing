@@ -40,7 +40,7 @@ function getDeviceType() {
 }
 
 function safeParams(params = {}) {
-  const allowed = ['service_type','type','step','source','result','kind','section','slug','service_slug','path','page_title','canonical','page_path','funnel','campaign','medium'];
+  const allowed = ['service_type','type','step','source','result','kind','section','slug','service_slug','path','page_title','canonical','page_path','funnel','campaign','medium','hostname'];
   return Object.fromEntries(allowed.filter(key => typeof params[key] === 'string')
     .map(key => [key, params[key].slice(0, 64)]));
 }
@@ -90,6 +90,7 @@ export async function recordInternalEvent(name, params = {}) {
     metadata: safeParams({
       ...params,
       path: window.location.pathname,
+      hostname: window.location.hostname.toLowerCase(),
     }),
   };
   try {
