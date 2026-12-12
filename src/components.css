@@ -542,3 +542,115 @@ body,button,input,select,textarea{font-family:var(--origen-body)}h1,h2,h3,.ro-ne
   .hotel-filters :is(input:not([type="checkbox"]):not([type="radio"]),select),
   .filterbar :is(input:not([type="checkbox"]):not([type="radio"]),select){min-height:48px;width:100%}
 }
+
+
+/* UI consistency audit - shared visual tokens for public pages, December 2026.
+   Keep deliberate dark/light surfaces; avoid overriding specialty icon controls. */
+:root {
+  --ot-ui-ink:#062C20;
+  --ot-ui-muted:#52665A;
+  --ot-ui-line:#DCE5D9;
+  --ot-ui-surface:#FFFFFF;
+  --ot-ui-cream:#F8F7F2;
+  --ot-ui-card-radius:24px;
+  --ot-ui-control-radius:16px;
+  --ot-ui-pill-radius:999px;
+  --ot-ui-gap:clamp(14px,2vw,24px);
+  --ot-ui-card-shadow:0 16px 44px -31px rgba(6,44,32,.32);
+}
+/* Inputs and containers keep predictable widths on mobile. */
+:where(.hero-search,.filterbar,.hotel-filters,.ro-contact-form,.newsletter form,.planner form,.ot-blog-filters) :is(input,select,textarea){
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+:where(.formcard,.ro-contact-form,.ro-wizard,.guest-auth-card,.planner,.newsletter,.hero-search,.ot-blog-filters,.ro-contact-card)
+ :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){
+  border-radius:var(--ot-ui-control-radius);
+  color:var(--ot-ui-ink);
+  color-scheme:light;
+}
+/* Critical contrast fix: the date field previously inherited white-on-white. */
+.hero .hero-search .hero-search-field .ot-datefield>input[type="text"]{
+  color:var(--ot-ui-ink);
+  background-color:#FFFFFF;
+  border:1px solid var(--ot-ui-line);
+  border-radius:var(--ot-ui-control-radius);
+  -webkit-text-fill-color:var(--ot-ui-ink);
+  color-scheme:light;
+}
+.hero .hero-search .hero-search-field .ot-datefield>input[type="text"]::placeholder{
+  color:var(--ot-ui-muted);
+  opacity:1;
+  -webkit-text-fill-color:var(--ot-ui-muted);
+}
+.hero .hero-search .ot-datefield-calendar,
+.hero .hero-search .ot-datefield-calendar svg{
+  color:var(--ot-ui-ink);
+}
+.hero .hero-search .ot-datefield-calendar:hover{
+  background:rgba(6,44,32,.07)!important;
+}
+.hero .hero-search .hero-search-field>select{
+  color:var(--ot-ui-ink);
+  border-radius:var(--ot-ui-control-radius);
+}
+.hero .hero-search .hero-search-field>span{
+  color:var(--ot-ui-muted);
+}
+/* Pilled hotel filters must match the "Precio máximo" field. */
+.hotel-filters :is(input:not([type="checkbox"]):not([type="radio"]),select),
+.filterbar :is(input:not([type="checkbox"]):not([type="radio"]),select){
+  border-radius:var(--ot-ui-pill-radius);
+  background-color:var(--ot-ui-surface);
+  color:var(--ot-ui-ink);
+  min-height:50px;
+}
+/* Card families share surface, depth and corner treatment. */
+:where(.ro-hcard-grid>.ro-hcard,.ot-experiences .ro-exp-card,.ot-blog-grid>article,.destination-card,.ro-contact-card,.eventgrid>article,.guidegrid>article,.motogrid>article){
+  border:1px solid var(--ot-ui-line);
+  border-radius:var(--ot-ui-card-radius);
+  box-shadow:var(--ot-ui-card-shadow);
+  overflow:hidden;
+  min-width:0;
+}
+:where(.ro-hcard-grid>.ro-hcard,.ot-experiences .ro-exp-card,.ot-blog-grid>article,.destination-card,.ro-contact-card,.eventgrid>article,.guidegrid>article,.motogrid>article) :is(img,video){
+  max-width:100%;
+}
+/* Keep photography clipped to the same rounded parent card. */
+.ot-experiences .ro-exp-card .ro-exp-media,
+.ot-blog-grid article .ro-exp-media{
+  border-radius:var(--ot-ui-card-radius) var(--ot-ui-card-radius) 0 0;
+}
+/* Subtle button consistency without affecting icon-only actions or glass hero cards. */
+:where(.section,.page,.next,.newsletter,.planner,.ro-contact-card) .btn{
+  border-radius:var(--ot-ui-pill-radius);
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-align:center;
+}
+:where(.formcard,.ro-contact-form,.ro-wizard,.guest-auth-card,.ot-blog-filters) :is(input,select,textarea):focus-visible,
+:where(.hero-search,.newsletter,.planner) :is(input,select,textarea):focus-visible{
+  outline:3px solid #0B480D;
+  outline-offset:2px;
+}
+@media(max-width:640px){
+  :root{--ot-ui-card-radius:18px;--ot-ui-control-radius:14px}
+  :where(.ro-hcard-grid>.ro-hcard,.ot-experiences .ro-exp-card,.ot-blog-grid>article,.destination-card,.ro-contact-card,.eventgrid>article,.guidegrid>article,.motogrid>article){
+    border-radius:var(--ot-ui-card-radius);
+  }
+  :where(.section,.page,.next,.newsletter,.planner,.ro-contact-card) .btn{
+    min-height:44px;
+    max-width:100%;
+    white-space:normal;
+  }
+  .hotel-filters .price-filter{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.ro-hcard-grid>.ro-hcard,.ot-experiences .ro-exp-card,.ot-blog-grid>article,.destination-card,.ro-contact-card,.eventgrid>article,.guidegrid>article,.motogrid>article){
+    transition:none;
+  }
+}
