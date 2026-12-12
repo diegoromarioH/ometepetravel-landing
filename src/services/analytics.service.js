@@ -127,6 +127,7 @@ export async function recordFunnelStep(step, params = {}) {
       metadata: safeParams({
         ...params,
         page_path: window.location.pathname,
+        hostname: window.location.hostname.toLowerCase(),
       }),
     });
     if(error)console.warn('[Ometepe Travel] funnel insert failed:',error.message);
