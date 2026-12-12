@@ -40,7 +40,7 @@ function getDeviceType() {
 }
 
 function safeParams(params = {}) {
-  const allowed = ['service_type','type','step','source','result','kind','section'];
+  const allowed = ['service_type','type','step','source','result','kind','section','slug','service_slug','path','page_title','canonical','page_path','funnel','campaign','medium'];
   return Object.fromEntries(allowed.filter(key => typeof params[key] === 'string')
     .map(key => [key, params[key].slice(0, 64)]));
 }
@@ -70,8 +70,17 @@ export function sendToExternalAnalytics(name, params = {}) {
 // así que van dentro de metadata para no perderlos.
 export async function recordInternalEvent(name, params = {}) {
   if (!hasSupabase || !['accepted','all'].includes(getAnalyticsConsent())) return;
+  const search = new URLSearchParams(window.location.search);
+  // First-party campaign attribution; referrers can include personal data,
+  // so only record a small allowlisted set of UTM fields.
+  const source = search.get('utm_source')?.slice(0,100) || null;
+  const medium = search.get('utm_medium')?.slice(0,100) || null;
+  const campaign = search.get('utm_campaign')?.slice(0,100) || null;
   const payload = {
     event_name: name,
+    source,
+    medium,
+    campaign,
     page: window.location.pathname,
     session_id: getSessionId(),
     device: getDeviceType(),
@@ -80,12 +89,12 @@ export async function recordInternalEvent(name, params = {}) {
     reference_id: params.slug || params.service_slug || params.hotel || params.moto || params.experience || null,
     metadata: safeParams({
       ...params,
-      page_url: window.location.href,
-      referrer: document.referrer || null,
+      path: window.location.pathname,
     }),
   };
   try {
-    await supabase.from('analytics_events').insert(payload);
+    const {error}=await supabase.from('analytics_events').insert(payload);
+    if(error)console.warn('[Ometepe Travel] analytics_events insert failed:',error.message);
   } catch (error) {
     console.warn('[Ometepe Travel] analytics_events insert skipped:', error?.message || error);
   }
@@ -108,7 +117,7 @@ export function trackPageView(path = window.location.pathname) {
 export async function recordFunnelStep(step, params = {}) {
   if (!hasSupabase || !['accepted','all'].includes(getAnalyticsConsent())) return;
   try {
-    await supabase.from('conversion_funnel_events').insert({
+    const {error}=await supabase.from('conversion_funnel_events').insert({
       funnel_name: params.funnel || 'traveler_request',
       step_name: step,
       session_id: getSessionId(),
@@ -119,6 +128,7 @@ export async function recordFunnelStep(step, params = {}) {
         page_path: window.location.pathname,
       }),
     });
+    if(error)console.warn('[Ometepe Travel] funnel insert failed:',error.message);
   } catch (error) {
     console.warn('[Ometepe Travel] funnel insert skipped:', error?.message || error);
   }
