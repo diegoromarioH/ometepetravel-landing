@@ -19,7 +19,7 @@ function loadLeaflet(){
   return leafletPromise;
 }
 const ISLAND=[11.51,-85.56];
-const valid=(lat,lng)=>Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))&&Number(lat)>=-90&&Number(lat)<=90&&Number(lng)>=-180&&Number(lng)<=180&&lat!==''&&lng!=='';
+const valid=(lat,lng)=>Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))&&Number(lat)>=-90&&Number(lat)<=90&&Number(lng)>=-180&&Number(lng)<=180&&lat!==''&&lng!==''&&lat!=null&&lng!=null;
 const format=n=>Number(n).toFixed(6);
 
 export function LocationPinPicker({latitude,longitude,onChange}){
