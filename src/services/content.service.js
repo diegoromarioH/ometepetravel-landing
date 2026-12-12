@@ -23,6 +23,8 @@ function mapAccommodation(row, roomsByAcc, policyByAcc, primaryHostByAcc) {
     slug: row.slug,
     name: row.name,
     zone: row.zone || row.municipality || '',
+    latitude: row.latitude == null ? null : Number(row.latitude),
+    longitude: row.longitude == null ? null : Number(row.longitude),
     type: row.accommodation_type || 'Alojamiento',
     price: row.price_from ?? null,
     currency: row.currency || null,
