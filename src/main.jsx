@@ -18,6 +18,7 @@ import{getGuestSession,onGuestAuthChange,sendGuestMagicLink,signOutGuest,fetchMy
 import{startCoreWebVitals}from'./services/webVitals.service';
 import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';
 import{heroImageAssets}from'./services/heroImages';
+import{LocationPinPicker,AccommodationMap}from'./components/OmetepeMap';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
 import{defaultPublishedPages,isPublishedRoute,normalizePublicRoute}from'./content/publicPageVisibility.js';
 import{parseDayMonthYear,displayDate}from'./utils/dateLocale.js';
@@ -507,6 +508,7 @@ function HotelGrid({L,go}){
   const[minRating,setMinRating]=useState(0);
   const[sort,setSort]=useState('destacados');
   const[amenities,setAmenities]=useState([]);
+  const[mapVisible,setMapVisible]=useState(false);
   const types=['Todos',...new Set(DATA.hotels.map(h=>h.type))];
   const zones=['Todas',...new Set(DATA.hotels.map(h=>h.zone))];
   const allAmenities=[...new Set(DATA.hotels.flatMap(h=>h.amenities||[]))].slice(0,10);
@@ -545,6 +547,8 @@ function HotelGrid({L,go}){
       {activeChips.map(c=><span className="ro-chip" key={c.key}>{c.label}<button type="button" aria-label={tr("Quitar filtro")+' '+c.label} onClick={c.clear}><X size={12}/></button></span>)}
       <button type="button" className="ro-clear-chips" onClick={clearFilters}>{tr("Limpiar filtros")}</button>
     </div>}
+    <div className="ot-map-toggle-row"><button type="button" className="btn ghost" aria-pressed={mapVisible} onClick={()=>setMapVisible(v=>!v)}><MapPin size={16}/>{mapVisible?tr("Ver solo listado"):tr("Ver alojamientos en el mapa")}</button></div>
+    {mapVisible&&liveReady&&<AccommodationMap hotels={hotels} go={go}/>}
     <p className="results-count">{catalogErrors.has("hotels")?tr("No pudimos cargar los alojamientos.")+" ":null}{hotels.length} {tr(hotels.length===1?"alojamiento encontrado":"alojamientos encontrados")}. {tr("Puedes abrir cada ficha para ver habitaciones, comodidades, vistas, políticas y solicitar disponibilidad.")}</p>
     {(!liveReady)?<HotelSkeletonGrid/>:<div className="ro-hcard-grid">{hotels.map(h=>{const benefit=findBenefit(benefits,'accommodation',h.slug);return <article className="ro-hcard" key={h.id}>
       <div className="ro-hcard-media-wrap">
@@ -622,16 +626,17 @@ function Newsletter({L}){const[name,setName]=useState('');const[email,setEmail]=
 const BUSINESS_TYPES=['Hotel','Restaurante','Tour o experiencia','Transporte','Guía turístico','Otro'];
 function ContactFormCard({kind,Icon,title,desc}){
   const isAlliance=kind==='alianza';
-  const[f,setF]=useState({name:'',email:'',phone:'',businessType:BUSINESS_TYPES[0],message:''});
+  const[f,setF]=useState({name:'',email:'',phone:'',businessType:BUSINESS_TYPES[0],message:'',latitude:'',longitude:''});
   const[sending,setSending]=useState(false);
   const[sent,setSent]=useState(false);
   const[err,setErr]=useState(false);
   const up=(k,v)=>setF(prev=>({...prev,[k]:v}));
   async function submit(e){
     e.preventDefault();
+    if(isAlliance&&(!Number.isFinite(Number(f.latitude))||!Number.isFinite(Number(f.longitude))||f.latitude===''||f.longitude===''||Number(f.latitude)<-90||Number(f.latitude)>90||Number(f.longitude)<-180||Number(f.longitude)>180)){setErr(true);return;}
     setSending(true);setErr(false);
     try{
-      await sendContactMessage({type:kind,name:f.name,email:f.email,phone:isAlliance?f.phone:null,businessType:isAlliance?f.businessType:null,message:f.message});
+      await sendContactMessage({type:kind,name:f.name,email:f.email,phone:isAlliance?f.phone:null,businessType:isAlliance?f.businessType:null,message:f.message,latitude:isAlliance?f.latitude:null,longitude:isAlliance?f.longitude:null});
       trackEvent('contact_form_submitted',{kind});
       setSent(true);
     }catch{setErr(true)}finally{setSending(false)}
@@ -644,9 +649,10 @@ function ContactFormCard({kind,Icon,title,desc}){
       <label>{tr("Correo electrónico")}<input required type="email" placeholder={tr("Correo electrónico")} value={f.email} onChange={e=>up('email',e.target.value)}/></label>
       {isAlliance&&<label>{tr("WhatsApp o teléfono")}<input required placeholder={tr("WhatsApp o teléfono")} value={f.phone} onChange={e=>up('phone',e.target.value)}/></label>}
       {isAlliance&&<label>{tr("Tipo de negocio")}<select value={f.businessType} onChange={e=>up('businessType',e.target.value)}>{BUSINESS_TYPES.map(t=><option key={t}>{t}</option>)}</select></label>}
+      {isAlliance&&<div className="ro-contact-location"><strong><MapPin size={18}/> Ubicación exacta del negocio *</strong><LocationPinPicker latitude={f.latitude} longitude={f.longitude} onChange={(latitude,longitude)=>setF(prev=>({...prev,latitude,longitude}))}/></div>}
       <label>{tr("Mensaje")}<textarea required placeholder={isAlliance?'Cuéntanos sobre tu negocio: qué ofreces, ubicación y cómo te gustaría aparecer en Ometepe Travel':'Cuéntanos en qué podemos ayudarte'} value={f.message} onChange={e=>up('message',e.target.value)}></textarea></label>
       {err&&<small className="ro-contact-error">{tr("No pudimos enviar tu mensaje. Intenta de nuevo.")}</small>}
-      <button className="btn" disabled={sending} type="submit">{sending?'Enviando…':'Enviar mensaje'}</button>
+      <button className="btn" disabled={sending||(isAlliance&&(f.latitude===''||f.longitude===''))} type="submit">{sending?'Enviando…':'Enviar mensaje'}</button>
     </form>
   </article>;
 }
