@@ -33,9 +33,9 @@
 .ot-ig-control.ot-ig-play{background:var(--ig-cream);color:#062C20;border-color:var(--ig-cream)}
 .ot-ig-control:hover,.ot-ig-expand:hover{background:var(--ig-cream);color:#062C20}
 .ot-ig-control:focus-visible,.ot-ig-expand:focus-visible,.ot-ig-thumb:focus-visible,.ot-ig-filters button:focus-visible{outline:3px solid var(--ig-accent);outline-offset:3px}
-.ot-ig-rail{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.7vw,26px);perspective:1000px;padding:clamp(18px,2.3vw,32px) 6px 9px;min-width:0;width:min(1320px,100%);margin:0 auto}
+.ot-ig-rail{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,22px);perspective:1000px;padding:clamp(18px,2.3vw,32px) 6px 9px;min-width:0;width:min(1320px,100%);margin:0 auto}
 .ot-ig-thumb{
-  position:relative;flex:0 1 clamp(92px,10vw,165px);min-width:0;aspect-ratio:.82;
+  position:relative;flex:0 1 clamp(74px,8vw,132px);min-width:0;aspect-ratio:.82;
   border-radius:clamp(9px,1.3vw,21px);padding:0;overflow:hidden;
   border:1px solid rgba(248,247,242,.38);background:#153D2D;cursor:pointer;
   transform:translateY(calc(var(--ig-distance) * -5px)) rotateY(calc(var(--ig-offset) * -18deg)) scaleY(calc(1 + var(--ig-distance) * .13));
@@ -78,7 +78,7 @@
   .ot-ig-navigation{gap:8px}
   .ot-ig-count{font-size:.78rem}
   .ot-ig-rail{gap:7px;padding:17px 7px 5px;perspective:650px}
-  .ot-ig-thumb{flex-basis:92px;aspect-ratio:.77;transform:translateY(calc(var(--ig-distance) * -3px)) rotateY(calc(var(--ig-offset) * -12deg)) scaleY(calc(1 + var(--ig-distance) * .09))}
+  .ot-ig-thumb{flex-basis:76px;aspect-ratio:.77;transform:translateY(calc(var(--ig-distance) * -3px)) rotateY(calc(var(--ig-offset) * -12deg)) scaleY(calc(1 + var(--ig-distance) * .09))}
   .ot-ig-thumb[data-offset="-3"],.ot-ig-thumb[data-offset="3"]{display:none}
   .ot-ig-dialog{width:calc(100% - 12px);border-radius:18px;padding:10px}
 }
