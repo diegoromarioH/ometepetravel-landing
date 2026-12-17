@@ -297,6 +297,8 @@ export async function fetchLiveGallery() {
       img: row.public_url,
       credit: row.credit || '',
       place: row.title || row.caption || '',
+      alt: row.alt_text || row.caption || row.title || '',
+      category: row.metadata?.gallery_category || row.metadata?.category || row.target_type || '',
     }));
   } catch {
     return null;
