@@ -1,6 +1,6 @@
 import React,{useMemo,useState,useEffect,useRef}from'react';
 import{createRoot}from'react-dom/client';
-import{Bus,Search,CalendarDays,Star,ArrowUpRight,ChevronDown,ChevronLeft,Menu,X,Globe2,Users,Heart,Mail,Send,Clock,SlidersHorizontal,Palmtree,Route,ShieldCheck,Bell,ShoppingBag,Check,CheckCircle2,Music,Sun,TreePine,Flame,Fish,Tent,AlertTriangle,Newspaper,MessageCircle}from'lucide-react';
+import{Bus,Search,CalendarDays,Star,ArrowUpRight,ChevronDown,ChevronLeft,Menu,X,Globe2,Users,Heart,Mail,Send,Clock,SlidersHorizontal,Palmtree,Route,ShieldCheck,Bell,ShoppingBag,Check,CheckCircle2,Music,Sun,TreePine,Flame,Fish,Tent,AlertTriangle,Newspaper,MessageCircle,Play,Pause}from'lucide-react';
 import{Hotel,Bike,Ship,MapPin,Mountain,Utensils,Compass,Camera,Waves,Footprints,Landmark}from './origen-icons';
 import'./styles.css';
 import './components.css';
@@ -487,11 +487,49 @@ function ExperienceImg({src,Icon,alt=''}){
 }
 function ExperienceShowcase({experiences}){
   const [selected,setSelected]=useState('');
+  const [playing,setPlaying]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [hovered,setHovered]=useState(false);
+  const [focused,setFocused]=useState(false);
+  const [visible,setVisible]=useState(false);
+  const [tabVisible,setTabVisible]=useState(()=>!document.hidden);
+  const [timerToken,setTimerToken]=useState(0);
   const rail=useRef(null);
+  const viewer=useRef(null);
   const index=Math.max(0,experiences.findIndex(e=>e.slug===selected));
   const e=experiences[index];
   const Icon=e?.icon||Compass;
-  const step=delta=>{if(experiences.length>1)setSelected(experiences[(index+delta+experiences.length)%experiences.length].slug)};
+  const select=slug=>{setSelected(slug);setTimerToken(v=>v+1)};
+  const step=delta=>{if(experiences.length>1)select(experiences[(index+delta+experiences.length)%experiences.length].slug)};
+  const running=playing&&!hovered&&!focused&&visible&&tabVisible&&experiences.length>1;
+  useEffect(()=>{
+    const element=viewer.current;
+    if(!element)return;
+    if(!('IntersectionObserver' in window)){setVisible(true);return}
+    const observer=new IntersectionObserver(entries=>setVisible(entries[0].isIntersecting),{threshold:.15});
+    observer.observe(element);
+    return()=>observer.disconnect();
+  },[!!e]);
+  useEffect(()=>{
+    const move=event=>{
+      if(event.pointerType!=='mouse')return;
+      const element=viewer.current;
+      if(element)setHovered(element.contains(event.target));
+    };
+    const leave=event=>{if(!event.relatedTarget)setHovered(false)};
+    window.addEventListener('pointermove',move,true);
+    window.addEventListener('pointerout',leave,true);
+    return()=>{window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerout',leave,true)};
+  },[]);
+  useEffect(()=>{
+    const sync=()=>setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange',sync);
+    return()=>document.removeEventListener('visibilitychange',sync);
+  },[]);
+  useEffect(()=>{
+    if(!running)return;
+    const timer=setTimeout(()=>setSelected(experiences[(index+1)%experiences.length].slug),6500);
+    return()=>clearTimeout(timer);
+  },[running,index,experiences,timerToken]);
   useEffect(()=>{
     const strip=rail.current;
     const thumb=strip?.querySelector('[aria-pressed="true"]');
@@ -504,14 +542,21 @@ function ExperienceShowcase({experiences}){
   },[index]);
   if(!e)return null;
   const labels=currentLanguage==='de'?['Vorheriges Erlebnis','Nächstes Erlebnis']:currentLanguage==='en'?['Previous experience','Next experience']:['Experiencia anterior','Siguiente experiencia'];
-  return <div className="ot-exp-showcase">
+  return <div className="ot-exp-showcase" ref={viewer}
+    onPointerEnter={event=>{if(event.pointerType==='mouse')setHovered(true)}}
+    onPointerLeave={()=>setHovered(false)}
+    onFocusCapture={event=>setFocused(event.target.matches(':focus-visible'))}
+    onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false)}}>
     <div className="ot-exp-stage">
-      <div className="ot-exp-stage-photo" key={e.slug}><ExperienceImg src={e.img} Icon={Icon} alt={e.name}/></div>
-      <div className="ot-exp-stage-content" aria-live="polite">
+      {experiences.map(item=><div className={'ot-exp-stage-photo'+(item.slug===e.slug?' ot-exp-stage-active':'')} key={item.slug} aria-hidden={item.slug!==e.slug}>
+        <ExperienceImg src={item.img} Icon={item.icon||Compass} alt={item.name}/>
+      </div>)}
+      <div className="ot-exp-stage-content" aria-live={running?'off':'polite'}>
+        <div className="ot-exp-stage-copy" key={e.slug}>
         <span className="ot-exp-stage-category"><Icon size={18} aria-hidden="true"/>{e.type}</span>
         <h3>{e.name}</h3>
         {e.duration&&<span className="ot-exp-stage-duration"><Clock size={15} aria-hidden="true"/>{e.duration}</span>}
-        {e.desc&&<p>{e.desc}</p>}
+        {e.desc&&<p>{e.desc}</p>}</div>
         <div className="ot-exp-stage-actions">
           <a className="ot-exp-stage-detail" href={localizedPath(currentLanguage,'experiencia/'+e.slug)}>{tr('Ver detalles')}<ArrowUpRight size={16}/></a>
           <a className="ot-exp-stage-quote" href={localizedPath(currentLanguage,'reservar')+'?experience='+encodeURIComponent(e.slug)}>{tr('Cotizar experiencia')}</a>
@@ -520,11 +565,12 @@ function ExperienceShowcase({experiences}){
       {experiences.length>1&&<div className="ot-exp-stage-controls">
         <button type="button" aria-label={labels[0]} onClick={()=>step(-1)}><ChevronLeft size={22}/></button>
         <span aria-hidden="true">{String(index+1).padStart(2,'0')} / {String(experiences.length).padStart(2,'0')}</span>
+        <button type="button" aria-label={tr(playing?'Pausar galería':'Reproducir galería')} aria-pressed={!playing} onClick={()=>{setPlaying(v=>!v);setTimerToken(v=>v+1)}}>{playing?<Pause size={17} fill="currentColor"/>:<Play size={17} fill="currentColor"/>}</button>
         <button type="button" aria-label={labels[1]} onClick={()=>step(1)}><ChevronLeft size={22} style={{transform:'rotate(180deg)'}}/></button>
       </div>}
     </div>
     {experiences.length>1&&<div className="ot-exp-preview-rail" ref={rail} role="group" aria-label={tr('Experiencias en Ometepe')}>
-      {experiences.map(item=><button key={item.slug} type="button" className="ot-exp-preview" aria-label={item.name} aria-pressed={e.slug===item.slug} onClick={()=>setSelected(item.slug)}>
+      {experiences.map(item=><button key={item.slug} type="button" className="ot-exp-preview" aria-label={item.name} aria-pressed={e.slug===item.slug} onClick={()=>select(item.slug)}>
         <div className="ot-exp-preview-photo"><ExperienceImg src={item.img} Icon={item.icon||Compass} alt={item.name}/></div>
         <span>{item.name}</span>
       </button>)}

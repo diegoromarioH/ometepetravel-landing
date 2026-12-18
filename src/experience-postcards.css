@@ -9,7 +9,9 @@
 .ot-exp-stage-photo,.ot-exp-stage-photo>img,.ot-exp-stage-photo>.ro-exp-noimg {
   position:absolute;inset:0;width:100%;height:100%;
 }
-.ot-exp-stage-photo {z-index:-2;overflow:hidden;animation:ot-experience-scene-in .65s ease both}
+.ot-exp-stage-photo {z-index:-2;overflow:hidden;opacity:0;transform:scale(1.018);transition:opacity .85s ease,transform 1.1s ease;pointer-events:none}
+.ot-exp-stage-photo.ot-exp-stage-active {opacity:1;transform:scale(1)}
+.ot-exp-stage-copy {animation:ot-experience-copy-in .55s ease both}
 .ot-exp-stage-photo>img {object-fit:cover;object-position:center;display:block}
 .ot-exp-stage-photo>.ro-exp-noimg {background:#34463d;color:#fff}
 .ot-exp-stage::before {
@@ -70,7 +72,7 @@
 .ot-route .ot-exp-preview span {font-size:.74rem;line-height:1.25;font-weight:800;color:white;overflow-wrap:anywhere}
 .ot-route .ot-exp-preview[aria-pressed=true] {border-color:#fdfbf5;outline:2px solid #315b49;outline-offset:0}
 .ot-route .ot-exp-preview:focus-visible {outline:3px solid #234f3e;outline-offset:1px}
-@keyframes ot-experience-scene-in {from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
+@keyframes ot-experience-copy-in {from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .ot-route .ot-exp-preview:hover img {transform:scale(1.075)}
 }
@@ -78,8 +80,8 @@
   .ot-route .ot-exp-stage {min-height:390px;padding:21px;align-items:flex-end}
   .ot-exp-stage-content {width:100%;padding:0 0 58px}
   .ot-exp-stage::before {background:linear-gradient(0deg,#101b15ed,#101b1580 56%,#101b150a 100%)}
-  .ot-exp-stage-controls {bottom:14px;right:17px;gap:8px}
-  .ot-route .ot-exp-stage-controls button {width:40px;height:40px}
+  .ot-exp-stage-controls {bottom:14px;right:17px;gap:6px}
+  .ot-route .ot-exp-stage-controls button {width:38px;height:38px}
   .ot-route .ot-exp-preview {flex-basis:110px;aspect-ratio:4/3}
 }
 @media(max-width:400px){
@@ -91,6 +93,7 @@
   .ot-route .ot-exp-preview span {font-size:.69rem}
 }
 @media(prefers-reduced-motion:reduce){
-  .ot-exp-stage-photo {animation:none}
+  .ot-exp-stage-photo {transition:none;transform:none}
+  .ot-exp-stage-copy {animation:none}
   .ot-route .ot-exp-preview,.ot-exp-preview-photo>img {transition:none}
 }
