@@ -9,6 +9,7 @@ import './accommodation-cards.css';
 import './destination-cards.css';
 import './transport-schedule.css';
 import './public-refinement.css';
+import './experience-postcards.css';
 import {groupTransportDepartures,sameTransportRoute} from './utils/transportSchedule.js';
 import ImmersiveGallery from './components/ImmersiveGallery';
 import{initExternalAnalytics,trackEvent as trackBusinessEvent,trackPageView,recordFunnelStep,getAnalyticsConsent,setAnalyticsConsent}from'./services/analytics.service';
@@ -484,7 +485,26 @@ function ExperienceImg({src,Icon,alt=''}){
   if(broken)return <div className="ro-exp-noimg"><Icon size={30}/></div>;
   return <img src={src} alt={alt||'Imagen de experiencia en Ometepe'} loading="lazy" decoding="async" width="960" height="720" onError={()=>setBroken(true)}/>;
 }
-function Experiences({go,catalog=false}){useLiveReady();return <section className={"section white ot-experiences"+(catalog?" ot-experiences-catalog":"")}>{!catalog&&<div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h2>{tr("No solo visites Ometepe. Vívela.")}</h2><p>{tr("Recorre senderos, navega en kayak y descubre la cocina y las tradiciones de Ometepe. Consulta cada experiencia según tus fechas y el número de viajeros.")}</p></div>}<div className="expgrid">{DATA.experiences.map(e=>{const Icon=e.icon;return <article key={e.slug} className="ro-exp-card"><div className="ro-exp-media"><ExperienceImg src={e.img} Icon={Icon}/><span className="ro-exp-badge"><Icon size={16}/></span></div><div className="ro-exp-body"><span>{e.type}</span><b>{e.name}</b><p>{e.desc}</p><small className="mini">{e.duration} · {e.ideal}</small><div className="cardactions"><button className="btn small" onClick={()=>go?.('/reservar?experience='+e.slug)}>{tr("Cotizar experiencia")}</button><button className="btn ghost small" onClick={()=>go?.('/experiencia/'+e.slug)}>{tr("Ver detalles")}</button></div></div></article>})}</div></section>}
+function ExperiencePostcard({experience:e}){
+  const Icon=e.icon||Compass;
+  return <article className="ot-exp-postcard">
+    <a className="ot-exp-postcard-link" href={localizedPath(currentLanguage,'experiencia/'+e.slug)}>
+      <div className="ot-exp-postcard-photo"><ExperienceImg src={e.img} Icon={Icon} alt={e.name}/></div>
+      <div className="ot-exp-postcard-top">
+        <span className="ot-exp-postcard-icon" aria-hidden="true"><Icon size={19}/></span>
+        {e.type&&<span className="ot-exp-postcard-type">{e.type}</span>}
+      </div>
+      <div className="ot-exp-postcard-bottom">
+        <div className="ot-exp-postcard-text">
+          <h3>{e.name}</h3>
+          {e.duration&&<small><Clock size={13} aria-hidden="true"/>{e.duration}</small>}
+        </div>
+        <span className="ot-exp-postcard-arrow" aria-hidden="true"><ArrowUpRight size={17}/></span>
+      </div>
+    </a>
+  </article>;
+}
+function Experiences({go,catalog=false}){useLiveReady();return <section className={"section white ot-experiences"+(catalog?" ot-experiences-catalog":"")}>{!catalog&&<div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h2>{tr("No solo visites Ometepe. Vívela.")}</h2><p>{tr("Recorre senderos, navega en kayak y descubre la cocina y las tradiciones de Ometepe. Consulta cada experiencia según tus fechas y el número de viajeros.")}</p></div>}<div className="expgrid ot-exp-postcard-grid">{DATA.experiences.map(e=><ExperiencePostcard key={e.slug} experience={e}/>)}</div></section>}
 function HotelsPreview({L,go}){return <section className="section white compact"><div className="head"><p className="eyebrow">{tr("Alojamientos en Ometepe")}</p><h2>{tr("Encuentra tu lugar en la isla")}</h2><p>{tr("Desde cabañas rodeadas de naturaleza hasta alojamientos frente al lago, descubre opciones para tu viaje y consulta disponibilidad.")}</p></div><HotelGrid L={L} go={go}/><br/><button onClick={()=>go('/hoteles')} className="btn">{tr("Ver alojamientos")}</button></section>}
 function Hotels({L,go}){setSeo('Alojamientos en Ometepe | Hoteles, cabañas y eco lodges','Encuentra alojamientos en Ometepe por zona, tipo, precio, comodidades, vistas y disponibilidad. Solicita una propuesta de reserva sin contacto directo del alojamiento.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Alojamientos en Ometepe")}</p><h1>{tr("Encuentra tu próximo alojamiento en Ometepe")}</h1><p>{tr("Explora hoteles, cabañas y alojamientos frente al lago. Conoce sus habitaciones, servicios y condiciones antes de consultar disponibilidad.")}</p></div><HotelGrid L={L} go={go}/><SubscribePrompt section="alojamientos" title={tr("Recibe ofertas de alojamientos")} text="Te avisamos cuando haya nuevas opciones, promociones y disponibilidad para viajar a Ometepe."/></section>}
 function pluralize(n,singular,plural){return `${n} ${n===1?singular:plural}`}
