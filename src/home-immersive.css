@@ -126,7 +126,7 @@
 .ot-home .btn.ghost:hover{background:#f0ebe1;color:var(--home-ink)}
 /* Image-first cards with generous photography and quieter copy panels. */
 .ot-home .ot-experiences .expgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,2vw,26px)}
-.ot-home .ot-experiences .ro-exp-card,.ot-home .ro-hcard-grid>.ro-hcard,.ot-home .destination-card{
+.ot-home .ot-experiences .ro-exp-card,.ot-home .destination-card{
   background:var(--home-white);border:1px solid var(--home-border);
   border-radius:20px;box-shadow:0 10px 34px -26px rgba(35,38,29,.4);
 }
@@ -136,8 +136,6 @@
 .ot-home .ot-experiences .ro-exp-body p{color:var(--home-muted);line-height:1.6}
 .ot-home .ot-experiences .ro-exp-body .cardactions{gap:8px}
 .ot-home .ot-experiences .ro-exp-badge{background:rgba(255,253,249,.86);backdrop-filter:blur(8px);color:var(--home-brand)}
-.ot-home .ro-hcard-grid .ro-hcard-media{aspect-ratio:4/3;max-height:none}
-.ot-home .ro-hcard-grid .ro-hcard-body h3{color:var(--home-ink)}
 .ot-home .destination-card{max-width:none}
 .ot-home .destination-card img,.ot-home .destination-placeholder{aspect-ratio:4/3}
 .ot-home .destination-card img{display:block;transition:transform .5s ease}
@@ -149,10 +147,6 @@
   .ot-home .section>.head .eyebrow{grid-column:1/-1;margin-bottom:7px}
   .ot-home .section>.head h2{margin-bottom:0;grid-column:1;align-self:end}
   .ot-home .section>.head p:not(.eyebrow){grid-column:2;margin:0}
-  .ot-home .ro-hcard-grid>.ro-hcard:only-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
-  .ot-home .ro-hcard-grid>.ro-hcard:only-child .ro-hcard-media{height:100%;min-height:320px;aspect-ratio:auto}
-  .ot-home .ro-hcard-grid>.ro-hcard:only-child .ro-hcard-body{padding:clamp(24px,3vw,40px);justify-content:center}
-  .ot-home .ro-hcard-grid>.ro-hcard:only-child .ro-hcard-body h3{font-size:clamp(1.4rem,2.4vw,2.2rem)}
   .ot-home .destination-grid>.destination-card:only-child{grid-column:1/-1}
   .ot-home .destination-grid>.destination-card:only-child>button{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center}
   .ot-home .destination-grid>.destination-card:only-child img,.ot-home .destination-grid>.destination-card:only-child .destination-placeholder:not([hidden]){aspect-ratio:16/10}
@@ -195,12 +189,9 @@
   .ot-home .hero .ot-hero-glass-copy b{font-size:.86rem}
   .ot-home .hero .ot-hero-glass-copy small{font-size:.65rem}
   .ot-home .hero .ot-hero-glass-cards .ot-hero-glass-arrow{width:12px;height:12px;right:6px;top:8px}
-  .ot-home .ot-experiences .expgrid,.ot-home .ro-hcard-grid{grid-template-columns:minmax(0,1fr)!important}
-  .ot-home .ot-experiences .ro-exp-media,.ot-home .ro-hcard-grid .ro-hcard-media{aspect-ratio:16/10}
-  .ot-home .ot-experiences .ro-exp-body p,.ot-home .ro-hcard-grid .ro-hcard-body>p{display:-webkit-box}
-  .ot-home .ro-hcard-grid .ro-hcard-body{padding:18px}
-  .ot-home .ro-hcard-grid .ro-hcard-actions{flex-direction:row;flex-wrap:wrap}
-  .ot-home .ro-hcard-grid .ro-hcard-actions .btn{display:inline-flex;flex:1 1 120px;width:auto}
+  .ot-home .ot-experiences .expgrid{grid-template-columns:minmax(0,1fr)!important}
+  .ot-home .ot-experiences .ro-exp-media{aspect-ratio:16/10}
+  .ot-home .ot-experiences .ro-exp-body p{display:-webkit-box}
   .ot-home .newsletter form{grid-template-columns:1fr;padding:16px}
 }
 @media(max-width:359px){
@@ -213,9 +204,6 @@
 }
 /* The older global brand filter must not tint the white overlay logo. */
 .nav.ot-home-nav-glass>.brand img{filter:brightness(0) invert(1)}
-@media(min-width:850px){
-  .ot-home .ro-hcard-grid>.ro-hcard:only-child .ro-hcard-media-wrap{height:100%;min-height:320px}
-}
 @media(max-width:359px){
   .ot-home .hero-inner{padding-top:78px}
   .ot-home .hero h1{font-size:2.2rem}
