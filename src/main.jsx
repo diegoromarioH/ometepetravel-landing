@@ -485,26 +485,53 @@ function ExperienceImg({src,Icon,alt=''}){
   if(broken)return <div className="ro-exp-noimg"><Icon size={30}/></div>;
   return <img src={src} alt={alt||'Imagen de experiencia en Ometepe'} loading="lazy" decoding="async" width="960" height="720" onError={()=>setBroken(true)}/>;
 }
-function ExperiencePostcard({experience:e}){
-  const Icon=e.icon||Compass;
-  return <article className="ot-exp-postcard">
-    <a className="ot-exp-postcard-link" href={localizedPath(currentLanguage,'experiencia/'+e.slug)}>
-      <div className="ot-exp-postcard-photo"><ExperienceImg src={e.img} Icon={Icon} alt={e.name}/></div>
-      <div className="ot-exp-postcard-top">
-        <span className="ot-exp-postcard-icon" aria-hidden="true"><Icon size={19}/></span>
-        {e.type&&<span className="ot-exp-postcard-type">{e.type}</span>}
-      </div>
-      <div className="ot-exp-postcard-bottom">
-        <div className="ot-exp-postcard-text">
-          <h3>{e.name}</h3>
-          {e.duration&&<small><Clock size={13} aria-hidden="true"/>{e.duration}</small>}
+function ExperienceShowcase({experiences}){
+  const [selected,setSelected]=useState('');
+  const rail=useRef(null);
+  const index=Math.max(0,experiences.findIndex(e=>e.slug===selected));
+  const e=experiences[index];
+  const Icon=e?.icon||Compass;
+  const step=delta=>{if(experiences.length>1)setSelected(experiences[(index+delta+experiences.length)%experiences.length].slug)};
+  useEffect(()=>{
+    const strip=rail.current;
+    const thumb=strip?.querySelector('[aria-pressed="true"]');
+    if(!strip||!thumb)return;
+    const r=strip.getBoundingClientRect(), t=thumb.getBoundingClientRect();
+    if(t.left<r.left||t.right>r.right){
+      const next=strip.scrollLeft+t.left-r.left-(r.width-t.width)/2;
+      strip.scrollTo({left:next,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }
+  },[index]);
+  if(!e)return null;
+  const labels=currentLanguage==='de'?['Vorheriges Erlebnis','Nächstes Erlebnis']:currentLanguage==='en'?['Previous experience','Next experience']:['Experiencia anterior','Siguiente experiencia'];
+  return <div className="ot-exp-showcase">
+    <div className="ot-exp-stage">
+      <div className="ot-exp-stage-photo" key={e.slug}><ExperienceImg src={e.img} Icon={Icon} alt={e.name}/></div>
+      <div className="ot-exp-stage-content" aria-live="polite">
+        <span className="ot-exp-stage-category"><Icon size={18} aria-hidden="true"/>{e.type}</span>
+        <h3>{e.name}</h3>
+        {e.duration&&<span className="ot-exp-stage-duration"><Clock size={15} aria-hidden="true"/>{e.duration}</span>}
+        {e.desc&&<p>{e.desc}</p>}
+        <div className="ot-exp-stage-actions">
+          <a className="ot-exp-stage-detail" href={localizedPath(currentLanguage,'experiencia/'+e.slug)}>{tr('Ver detalles')}<ArrowUpRight size={16}/></a>
+          <a className="ot-exp-stage-quote" href={localizedPath(currentLanguage,'reservar')+'?experience='+encodeURIComponent(e.slug)}>{tr('Cotizar experiencia')}</a>
         </div>
-        <span className="ot-exp-postcard-arrow" aria-hidden="true"><ArrowUpRight size={17}/></span>
       </div>
-    </a>
-  </article>;
+      {experiences.length>1&&<div className="ot-exp-stage-controls">
+        <button type="button" aria-label={labels[0]} onClick={()=>step(-1)}><ChevronLeft size={22}/></button>
+        <span aria-hidden="true">{String(index+1).padStart(2,'0')} / {String(experiences.length).padStart(2,'0')}</span>
+        <button type="button" aria-label={labels[1]} onClick={()=>step(1)}><ChevronLeft size={22} style={{transform:'rotate(180deg)'}}/></button>
+      </div>}
+    </div>
+    {experiences.length>1&&<div className="ot-exp-preview-rail" ref={rail} role="group" aria-label={tr('Experiencias en Ometepe')}>
+      {experiences.map(item=><button key={item.slug} type="button" className="ot-exp-preview" aria-label={item.name} aria-pressed={e.slug===item.slug} onClick={()=>setSelected(item.slug)}>
+        <div className="ot-exp-preview-photo"><ExperienceImg src={item.img} Icon={item.icon||Compass} alt={item.name}/></div>
+        <span>{item.name}</span>
+      </button>)}
+    </div>}
+  </div>;
 }
-function Experiences({go,catalog=false}){useLiveReady();return <section className={"section white ot-experiences"+(catalog?" ot-experiences-catalog":"")}>{!catalog&&<div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h2>{tr("No solo visites Ometepe. Vívela.")}</h2><p>{tr("Recorre senderos, navega en kayak y descubre la cocina y las tradiciones de Ometepe. Consulta cada experiencia según tus fechas y el número de viajeros.")}</p></div>}<div className="expgrid ot-exp-postcard-grid">{DATA.experiences.map(e=><ExperiencePostcard key={e.slug} experience={e}/>)}</div></section>}
+function Experiences({go,catalog=false}){useLiveReady();return <section className={"section white ot-experiences"+(catalog?" ot-experiences-catalog":"")}>{!catalog&&<div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h2>{tr("No solo visites Ometepe. Vívela.")}</h2><p>{tr("Recorre senderos, navega en kayak y descubre la cocina y las tradiciones de Ometepe. Consulta cada experiencia según tus fechas y el número de viajeros.")}</p></div>}<ExperienceShowcase experiences={DATA.experiences}/></section>}
 function HotelsPreview({L,go}){return <section className="section white compact"><div className="head"><p className="eyebrow">{tr("Alojamientos en Ometepe")}</p><h2>{tr("Encuentra tu lugar en la isla")}</h2><p>{tr("Desde cabañas rodeadas de naturaleza hasta alojamientos frente al lago, descubre opciones para tu viaje y consulta disponibilidad.")}</p></div><HotelGrid L={L} go={go}/><br/><button onClick={()=>go('/hoteles')} className="btn">{tr("Ver alojamientos")}</button></section>}
 function Hotels({L,go}){setSeo('Alojamientos en Ometepe | Hoteles, cabañas y eco lodges','Encuentra alojamientos en Ometepe por zona, tipo, precio, comodidades, vistas y disponibilidad. Solicita una propuesta de reserva sin contacto directo del alojamiento.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Alojamientos en Ometepe")}</p><h1>{tr("Encuentra tu próximo alojamiento en Ometepe")}</h1><p>{tr("Explora hoteles, cabañas y alojamientos frente al lago. Conoce sus habitaciones, servicios y condiciones antes de consultar disponibilidad.")}</p></div><HotelGrid L={L} go={go}/><SubscribePrompt section="alojamientos" title={tr("Recibe ofertas de alojamientos")} text="Te avisamos cuando haya nuevas opciones, promociones y disponibilidad para viajar a Ometepe."/></section>}
 function pluralize(n,singular,plural){return `${n} ${n===1?singular:plural}`}
