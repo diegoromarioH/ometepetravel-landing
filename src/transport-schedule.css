@@ -1,0 +1,59 @@
+/* Land transport: group equal service days and present departures as a timetable. */
+.ot-land-transport>.head{max-width:860px}
+.ot-land-transport>.head h1{font-size:clamp(2.1rem,4vw,3.5rem);line-height:1.08}
+.ot-land-transport .transportgrid{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px);align-items:start;
+}
+.ot-land-transport .transportcard{
+  min-width:0;padding:clamp(16px,2.2vw,26px);border-radius:20px;
+  background:#fffdf9;border:1px solid #e6e0d5;box-shadow:0 8px 28px -22px rgba(30,44,34,.32);
+}
+.ot-land-transport .transportcard .ot-transport-meta{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.78rem;letter-spacing:0;text-transform:none;color:#56645c;font-weight:600;
+}
+.ot-land-transport .ot-transport-type{
+  display:inline-flex;gap:6px;align-items:center;color:#214f3b;font-weight:800;
+  padding:6px 10px;border-radius:9px;background:#eef0e9;
+}
+.ot-land-transport .ot-transport-type svg{width:18px;height:18px;flex:none}
+.ot-land-transport .ot-transport-fare{color:#59625a;line-height:1.45;overflow-wrap:anywhere}
+.ot-land-transport .transportcard h3{
+  font-size:clamp(1.25rem,2vw,1.65rem);letter-spacing:-.03em;
+  line-height:1.25;margin:12px 0 15px;color:#202c28;overflow-wrap:anywhere;
+}
+.ot-land-transport .ot-transport-stops{margin:-7px 0 14px;color:#59625a;font-size:.88rem}
+.ot-land-transport .ot-transport-schedules{display:grid;gap:14px}
+.ot-land-transport .ot-transport-group{
+  padding:12px;border:1px solid #e8e3d9;background:#f7f4ed;border-radius:13px;min-width:0;
+}
+.ot-land-transport .ot-transport-days{
+  display:flex;align-items:flex-start;gap:7px;color:#214f3b;font-size:.83rem;font-weight:700;line-height:1.45;
+}
+.ot-land-transport .ot-transport-days svg{width:16px;height:16px;margin-top:2px;flex:none}
+.ot-land-transport .ot-transport-times{
+  list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px;
+  grid-template-columns:repeat(auto-fill,minmax(86px,1fr));
+}
+.ot-land-transport .ot-transport-times li{
+  text-align:center;padding:8px 5px;min-width:0;
+  border:1px solid #e6e0d5;background:#fffdf9;color:#202c28;border-radius:8px;
+  font-size:.91rem;font-weight:750;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.ot-land-transport .transportcard .ot-transport-note{
+  margin:13px 0 0;color:#59625a;font-size:.86rem;line-height:1.55;
+}
+.ot-land-transport .ot-transport-reviewed{
+  display:block;margin-top:10px;color:#59625a;font-size:.75rem;
+}
+.ot-land-transport .transportcard .ot-transport-empty{margin:0;color:#59625a;font-size:.9rem}
+@media(max-width:760px){
+  .ot-land-transport .transportgrid{grid-template-columns:minmax(0,1fr)}
+  .ot-land-transport .ot-transport-times{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+  .ot-land-transport .ot-transport-times li{font-size:.85rem}
+}
+@media(max-width:359px){
+  .ot-land-transport .transportcard{padding:12px}
+  .ot-land-transport .ot-transport-group{padding:9px}
+  .ot-land-transport .ot-transport-times{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
