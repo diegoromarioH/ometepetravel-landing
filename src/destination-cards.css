@@ -69,3 +69,66 @@
   .ot-route .destination-card>button{aspect-ratio:4/3}
 }
 @media(prefers-reduced-motion:reduce){.ot-route .destination-card img{transition:none}}
+
+/* Immersive destination preview, constrained to this section. */
+.ot-route .ot-destination-explorer {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;
+  gap:clamp(16px,3vw,36px);padding:clamp(22px,3vw,40px);
+  border-radius:18px;min-height:340px;margin-bottom:20px;background:#253830;color:white;
+}
+.ot-route .ot-destination-landscape {
+  z-index:-2;position:absolute;inset:0;object-fit:cover;object-position:center;
+  width:100%;height:100%;animation:ot-destination-fade .6s ease both;
+}
+.ot-route .ot-destination-explorer::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#111b17db,#111b1760 59%,#111b172c),
+    linear-gradient(0deg,#0c1612a6,transparent 65%);
+}
+.ot-destination-explorer-content {min-width:0}
+.ot-destination-kicker {
+  display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:#fff;
+  background:#14211c75;border:1px solid #ffffff60;padding:6px 10px;border-radius:999px;
+  backdrop-filter:blur(8px);
+}
+.ot-route .ot-destination-explorer h3 {
+  color:white;font-size:clamp(1.8rem,3.3vw,3rem);line-height:1.08;margin:12px 0 8px;letter-spacing:-.035em;overflow-wrap:anywhere;
+}
+.ot-route .ot-destination-explorer p {
+  margin:0 0 16px;max-width:52ch;color:#fff;font-size:.94rem;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.ot-route .ot-destination-detail {
+  color:#fff;background:#17251d88;border:1px solid #fff8;border-radius:999px;
+  min-height:44px;padding:9px 16px;font:inherit;font-size:.88rem;font-weight:700;
+  display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(10px);
+}
+.ot-route .ot-destination-detail:hover {background:#fff;color:#234f3e}
+.ot-route .ot-destination-scenes {display:flex;gap:8px;justify-content:flex-end;min-width:0}
+.ot-route .ot-destination-scene {
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;flex:1 1 0;max-width:128px;min-height:110px;aspect-ratio:3/4;
+  display:flex;align-items:flex-end;text-align:left;padding:9px 7px;color:white;background:#253830;
+  border:1px solid #fff8;border-radius:12px;transition:flex .4s ease,transform .25s ease;
+}
+.ot-route .ot-destination-scene img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ot-route .ot-destination-scene::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#111b17f2,transparent 78%)}
+.ot-route .ot-destination-scene span {font-size:.75rem;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.ot-route .ot-destination-scene[aria-pressed=true] {border:2px solid #fff;flex:1.18;box-shadow:0 5px 20px #0006}
+.ot-route .ot-destination-explorer :is(button,a):focus-visible {outline:2px solid white;outline-offset:3px}
+.ot-route .ot-destination-explorer.ot-destination-single {grid-template-columns:1fr;max-width:480px;min-height:245px}
+@keyframes ot-destination-fade {from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+@media(hover:hover) and (pointer:fine){.ot-route .ot-destination-scene:hover{transform:translateY(-3px)}}
+@media(max-width:800px){
+  .ot-route .ot-destination-explorer {grid-template-columns:minmax(0,1fr);gap:16px;padding:18px;min-height:0}
+  .ot-route .ot-destination-explorer-content {padding-top:40px}
+  .ot-route .ot-destination-explorer.ot-destination-single {min-height:220px}
+  .ot-route .ot-destination-scenes {justify-content:flex-start}
+  .ot-route .ot-destination-scene {aspect-ratio:4/3;min-height:80px;max-width:112px;padding:7px 5px}
+  .ot-route .ot-destination-scene span {font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .ot-route .ot-destination-landscape {animation:none}
+  .ot-route .ot-destination-scene {transition:none}
+  .ot-route .ot-destination-scene:hover {transform:none}
+}
