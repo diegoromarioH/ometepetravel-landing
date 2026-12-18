@@ -1,0 +1,71 @@
+/* Photo-led destination cards: one result keeps the same grid width as many. */
+.ot-home .ot-destinations-preview>.head h2{
+  font-size:clamp(1.8rem,3vw,2.8rem);line-height:1.1;letter-spacing:-.035em;
+}
+.ot-home .ot-destinations-preview>.head p:not(.eyebrow){font-size:.97rem;line-height:1.55}
+.ot-route .destination-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,20px);
+  align-items:start;justify-content:start;
+}
+.ot-route .destination-grid>.destination-card{
+  max-width:310px;width:100%;min-width:0;grid-column:auto;
+  border-radius:16px;overflow:hidden;background:#263a31;
+  border:1px solid #e7e2d8;box-shadow:0 6px 22px -16px rgba(37,41,32,.32);
+}
+.ot-route .destination-card>button{
+  display:block;position:relative;isolation:isolate;width:100%;
+  height:auto;min-height:158px;aspect-ratio:4/3;overflow:hidden;
+  border-radius:inherit;text-align:left;color:white;background:#263a31;
+}
+.ot-route .destination-card img,.ot-route .destination-placeholder{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  aspect-ratio:auto;z-index:-2;
+}
+.ot-route .destination-card img{display:block;transition:transform .4s ease}
+.ot-route .destination-placeholder{background:#e6e5d9;color:#315743}
+.ot-route .destination-placeholder[hidden],.ot-route .destination-card img[hidden]{display:none}
+.ot-route .destination-card>button::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(0deg,rgba(11,20,16,.94),rgba(11,20,16,.55) 32%,rgba(11,20,16,.06) 72%,transparent);
+}
+.ot-route .destination-copy{
+  position:absolute;inset:auto 0 0;padding:14px 48px 13px 13px;
+  display:grid;gap:5px;
+}
+.ot-route .destination-copy h3{
+  font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.2;margin:0;color:#fff;
+  overflow-wrap:anywhere;text-shadow:0 2px 8px #0005;
+}
+.ot-route .destination-type{
+  color:#f8f5ef;text-transform:none;font-weight:600;font-size:.76rem;letter-spacing:0;line-height:1.35;gap:5px;
+}
+.ot-route .destination-type svg{width:14px;height:14px;flex:none}
+.ot-route .destination-type span{overflow-wrap:anywhere}
+.ot-route .destination-arrow{
+  position:absolute;bottom:13px;right:12px;
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  color:#214f3b;background:#fffdf9;
+}
+.ot-route .destination-card>button:focus-visible{
+  outline:3px solid #fff;outline-offset:-5px;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .ot-route .destination-card:hover img{transform:scale(1.04)}
+}
+@media(max-width:1099px){.ot-route .destination-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.ot-route .destination-grid{grid-template-columns:repeat(2,minmax(0,310px));gap:12px}}
+@media(max-width:520px){
+  .ot-route .destination-grid{gap:10px}
+  .ot-route .destination-grid>.destination-card{border-radius:13px}
+  .ot-route .destination-card>button{aspect-ratio:1/1;min-height:148px}
+  .ot-route .destination-copy{padding:10px 37px 10px 10px;gap:4px}
+  .ot-route .destination-copy h3{font-size:1rem;line-height:1.2}
+  .ot-route .destination-type{font-size:.69rem}
+  .ot-route .destination-arrow{right:8px;bottom:10px;width:27px;height:27px}
+  .ot-route .destination-arrow svg{width:14px;height:14px}
+}
+@media(max-width:359px){
+  .ot-route .destination-grid{grid-template-columns:minmax(0,310px)}
+  .ot-route .destination-card>button{aspect-ratio:4/3}
+}
+@media(prefers-reduced-motion:reduce){.ot-route .destination-card img{transition:none}}

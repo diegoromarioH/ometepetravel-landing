@@ -126,7 +126,7 @@
 .ot-home .btn.ghost:hover{background:#f0ebe1;color:var(--home-ink)}
 /* Image-first cards with generous photography and quieter copy panels. */
 .ot-home .ot-experiences .expgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,2vw,26px)}
-.ot-home .ot-experiences .ro-exp-card,.ot-home .destination-card{
+.ot-home .ot-experiences .ro-exp-card{
   background:var(--home-white);border:1px solid var(--home-border);
   border-radius:20px;box-shadow:0 10px 34px -26px rgba(35,38,29,.4);
 }
@@ -136,21 +136,11 @@
 .ot-home .ot-experiences .ro-exp-body p{color:var(--home-muted);line-height:1.6}
 .ot-home .ot-experiences .ro-exp-body .cardactions{gap:8px}
 .ot-home .ot-experiences .ro-exp-badge{background:rgba(255,253,249,.86);backdrop-filter:blur(8px);color:var(--home-brand)}
-.ot-home .destination-card{max-width:none}
-.ot-home .destination-card img,.ot-home .destination-placeholder{aspect-ratio:4/3}
-.ot-home .destination-card img{display:block;transition:transform .5s ease}
-.ot-home .destination-card img[hidden]{display:none}
-.ot-home .destination-copy h3{color:var(--home-ink)}
-.ot-home .destination-type{color:var(--home-brand)}
 @media(min-width:850px){
   .ot-home .section>.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);column-gap:48px;align-items:end}
   .ot-home .section>.head .eyebrow{grid-column:1/-1;margin-bottom:7px}
   .ot-home .section>.head h2{margin-bottom:0;grid-column:1;align-self:end}
   .ot-home .section>.head p:not(.eyebrow){grid-column:2;margin:0}
-  .ot-home .destination-grid>.destination-card:only-child{grid-column:1/-1}
-  .ot-home .destination-grid>.destination-card:only-child>button{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center}
-  .ot-home .destination-grid>.destination-card:only-child img,.ot-home .destination-grid>.destination-card:only-child .destination-placeholder:not([hidden]){aspect-ratio:16/10}
-  .ot-home .destination-grid>.destination-card:only-child .destination-copy{padding:clamp(24px,4vw,56px)}
 }
 .ot-home .ot-immersive-gallery{background:#222924}
 .ot-home .ot-ig-shade{background:linear-gradient(180deg,rgba(12,17,17,.46),transparent 30%,transparent 45%,rgba(12,17,17,.43) 70%,rgba(12,17,17,.88))}
@@ -209,10 +199,6 @@
   .ot-home .hero h1{font-size:2.2rem}
   .ot-home .hero-inner>p:not(.eyebrow){font-size:.92rem;margin-bottom:14px}
   .ot-home .hero .hero-search{gap:5px}
-}
-.ot-home .destination-card img{height:auto}
-@media(min-width:850px){
-  .ot-home .destination-grid>.destination-card:only-child img,.ot-home .destination-grid>.destination-card:only-child .destination-placeholder:not([hidden]){max-height:480px;aspect-ratio:16/10}
 }
 @media(min-width:701px){
   .ot-home .newsletter form{grid-template-columns:repeat(2,minmax(0,1fr))}
