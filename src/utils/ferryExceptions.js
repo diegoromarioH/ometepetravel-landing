@@ -36,6 +36,6 @@ export function findNextFerry(regular,exceptions,routes,now=new Date()){
   for(let offset=0;offset<=7;offset++){
     const entries=departuresForDate(regular,exceptions,ferryDateOffset(date,offset));
     const next=entries.find(row=>routes.includes(row.route)&&row.weatherStatus!=='cancelled'&&/^\d{2}:\d{2}$/.test(row.time)&&offset*1440+minutes(row.time)-minutes(clock)>=0);
-    if(next){const wait=offset*1440+minutes(next.time)-minutes(clock);return {...next,wait,h:Math.floor(wait/60),m:wait%60}}
+    if(next){const wait=offset*1440+minutes(next.time)-minutes(clock);return {...next,departureDate:ferryDateOffset(date,offset),wait,h:Math.floor(wait/60),m:wait%60}}
   }
 }
