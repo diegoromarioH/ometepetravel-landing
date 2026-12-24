@@ -12,6 +12,7 @@ import './ferry-special.css';
 import {localFerryDate,ferryExceptions,departuresForDate,findNextFerry} from './utils/ferryExceptions.js';
 import './public-refinement.css';
 import './experience-postcards.css';
+import './landing-polish.css';
 import {groupTransportDepartures,sameTransportRoute} from './utils/transportSchedule.js';
 import ImmersiveGallery from './components/ImmersiveGallery';
 import{initExternalAnalytics,trackEvent as trackBusinessEvent,trackPageView,recordFunnelStep,getAnalyticsConsent,setAnalyticsConsent}from'./services/analytics.service';
