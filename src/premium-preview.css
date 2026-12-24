@@ -316,3 +316,283 @@ body:has(main.ot-home) .ot-footer{background:#23342c!important}
  .ot-home .ot-clean-exp-stage .ot-exp-stage-photo,.ot-home .ot-exp-preview{transition:none!important;transform:none!important}
  .ot-home .ot-clean-exp-stage .ot-exp-stage-copy,.ot-home .ot-clean-destination .ot-destination-landscape{animation:none!important}
 }
+
+/* Revision 3 — alternating color surfaces, home route only. */
+.ot-route.ot-home{
+  --premium-bg:#f8f6ef;
+  --premium-forest:#193d31;
+  --premium-forest-panel:#254b3d;
+  --premium-on-forest:#fffdf6;
+  --premium-on-forest-muted:#dce6dc;
+  --premium-sage:#e7ede5;
+  --premium-warm-white:#fffefa;
+}
+/* Keep the utility cards light and readable against a soft sage backdrop. */
+.ot-route.ot-home .next.green{
+  background:var(--premium-sage);
+  border-color:#d6e0d3;
+}
+.ot-route.ot-home .ro-next-card.ot-ferry-next{
+  background:#fffefa;
+  border-color:#dae3d8;
+}
+/* The experiences are the immersive forest-colored chapter.
+   The photographs retain natural colors; glass is kept off the images. */
+.ot-route.ot-home .section.ot-experiences{
+  width:min(var(--premium-width),calc(100% - 2 * var(--premium-gutter)));
+  background:var(--premium-forest);
+  border:1px solid #193d31;
+  color:var(--premium-on-forest);
+  border-radius:26px;
+  margin:clamp(28px,4vw,52px) auto 0;
+  padding:clamp(27px,3.7vw,50px);
+}
+.ot-route.ot-home .ot-experiences>.head h2{color:var(--premium-on-forest)}
+.ot-route.ot-home .ot-experiences>.head .eyebrow{color:#c7ddb9}
+.ot-route.ot-home .ot-experiences>.head p:not(.eyebrow){color:var(--premium-on-forest-muted)}
+.ot-route.ot-home .ot-clean-exp-stage{
+  background:var(--premium-forest-panel);
+  color:var(--premium-on-forest);
+  border-color:#ffffff24;
+  box-shadow:none;
+}
+.ot-home .ot-clean-exp-stage .ot-exp-stage-content{color:var(--premium-on-forest)}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-category{
+  background:#ffffff14;border:1px solid #ffffff24;color:#e4efdc;
+}
+.ot-route.ot-home .ot-clean-exp-stage h3{color:var(--premium-on-forest)}
+.ot-home .ot-clean-exp-stage .ot-exp-stage-duration{color:#dce6dc}
+.ot-route.ot-home .ot-clean-exp-stage p{color:var(--premium-on-forest-muted)}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-detail{background:#ffffff0a;border-color:#ffffff46;color:#fffdf6}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-quote{background:#e5ecd8;border-color:#e5ecd8;color:#193d31}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-actions a:hover{background:#fffdf6;color:#193d31;border-color:#fffdf6}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-controls button{background:#ffffff10;border-color:#ffffff38;color:#fffdf6}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-controls button:hover{background:#e5ecd8;color:#193d31}
+.ot-home .ot-clean-exp-stage .ot-exp-stage-controls span{color:#dce6dc}
+.ot-route.ot-home .ot-clean-exp-stage :is(a,button):focus-visible{outline-color:#f2efc9}
+.ot-route.ot-home .ot-exp-preview{
+  background:#ffffff0d;border-color:#ffffff27;color:#fffdf6;
+}
+.ot-route.ot-home .ot-exp-preview span{color:#fffdf6;background:transparent}
+.ot-route.ot-home .ot-exp-preview[aria-pressed=true]{border-color:#ebf1df;outline:2px solid #ebf1df}
+.ot-route.ot-home .ot-exp-preview[aria-pressed=true] span{background:#dfe9d8;color:#193d31}
+.ot-route.ot-home .ot-exp-preview:focus-visible{outline-color:#f2efc9}
+.ot-route.ot-home .ot-exp-preview:hover{border-color:#d8e7cc}
+/* Cream stays are quiet; destinations have their own warm-white surface. */
+.ot-route.ot-home .ot-destinations-preview{
+  width:min(var(--premium-width),calc(100% - 2 * var(--premium-gutter)));
+  background:var(--premium-warm-white);
+  border:1px solid #e9e5db;
+  border-radius:24px;
+  padding:clamp(26px,3.4vw,46px);
+  margin:0 auto;
+}
+.ot-route.ot-home .ot-clean-destination{background:#fffefa;border-color:#e8e3d8}
+/* A second, shorter dark-green section at the end of the journey. */
+.ot-route.ot-home .newsletter{
+  background:var(--premium-forest);
+  color:var(--premium-on-forest);
+  border:1px solid #193d31;
+}
+.ot-route.ot-home .newsletter>div:first-child h2{color:var(--premium-on-forest)!important}
+.ot-route.ot-home .newsletter>div:first-child .eyebrow{color:#c7ddb9!important}
+.ot-route.ot-home .newsletter>div:first-child p:not(.eyebrow){color:var(--premium-on-forest-muted)!important}
+.ot-route.ot-home .newsletter>div:first-child p[style]{color:#ffcbc1!important}
+.ot-route.ot-home .newsletter form{background:#ffffff12;border-color:#ffffff38}
+.ot-route.ot-home .newsletter form input{background:#fffefa;color:#20352a;border-color:#dbe2d6}
+.ot-route.ot-home .newsletter form button{background:#e5ecd8;color:#193d31}
+.ot-route.ot-home .newsletter form button:hover{background:#fffdf6;color:#193d31}
+.ot-route.ot-home .newsletter :is(input,button):focus-visible{outline:2px solid #f2efc9;outline-offset:2px}
+@media(max-width:640px){
+  .ot-route.ot-home .section.ot-experiences{
+    width:100%;
+    margin-top:28px;
+    border-radius:0;
+    border-inline:0;
+    padding:30px var(--premium-gutter);
+  }
+  .ot-route.ot-home .ot-destinations-preview{
+    width:calc(100% - 2 * var(--premium-gutter));
+    padding:18px;
+    border-radius:19px;
+  }
+}
+
+/* Revision 4: airy travel-product rhythm, softly layered surfaces, intentional motion. */
+.ot-route.ot-home{
+  --premium-bg:#f8f6ef;
+  --premium-gradient-forest:radial-gradient(ellipse at 100% 0%,#38604a 0%,transparent 58%),linear-gradient(145deg,#214738 0%,#15382e 72%,#193d31 100%);
+  --premium-gradient-sage:linear-gradient(115deg,#dfe9dd,#eef2e8 82%);
+  --premium-section-gap:clamp(32px,5vw,64px);
+  background:radial-gradient(ellipse at 10% 5%,#edf0e6 0%,transparent 23%),var(--premium-bg);
+}
+/* The photograph is the focal point. The shade is only for title legibility. */
+.ot-home .ot-premium-hero-visual{
+  min-height:clamp(400px,40vw,545px);
+  box-shadow:0 20px 48px -30px #21392d70;
+}
+.ot-home .ot-premium-hero-visual>.shade{
+  background:linear-gradient(90deg,#12271cbd 0%,#14271b66 33%,#18271b13 70%,transparent),linear-gradient(0deg,#13291d6e,transparent 61%);
+}
+.ot-home .ot-premium-hero-visual .hero-inner h1{text-shadow:0 3px 25px #0c1e1b60}
+.ot-home .ot-premium-hero .hero-search{
+  background:linear-gradient(120deg,#fffefbf7,#fffffff2);
+  border-color:#ffffffd9;
+  backdrop-filter:blur(16px) saturate(120%);
+  box-shadow:0 14px 40px -16px #213b2b38,0 0 0 1px #cfd7ca45;
+}
+.ot-home .ot-premium-hero .ot-hero-glass-cards button{
+  background:linear-gradient(145deg,#fffefb 0%,#f6f8f1 100%);
+  border-color:#e2e5db;
+  box-shadow:0 6px 18px -12px #243b2d4d;
+}
+.ot-home .ot-premium-hero .ot-hero-glass-cards button>svg:first-child{
+  background:linear-gradient(145deg,#e1eadb,#eef1e7);
+  border:1px solid #dce5d7;
+}
+/* Transport remains a compact utility block, with gently raised white cards. */
+.ot-route.ot-home .next.green{background:var(--premium-gradient-sage);border-color:#d3e0d0}
+.ot-route.ot-home .ro-next-card.ot-ferry-next{
+  box-shadow:0 6px 20px -14px #42584049;
+  border-color:#ffffffcf;
+  background:linear-gradient(150deg,#ffffff,#fbfcf7);
+}
+.ot-route.ot-home .ot-ferry-next-wait{background:#e4ede0}
+/* A single dark photographic chapter, rather than a dark overlay on every photo. */
+.ot-route.ot-home .section.ot-experiences{
+  background:var(--premium-gradient-forest);
+  margin-top:var(--premium-section-gap);
+  border-color:#254c3d;
+  box-shadow:0 26px 55px -35px #14372c79;
+}
+.ot-route.ot-home .ot-clean-exp-stage{
+  background:linear-gradient(120deg,#ffffff16,#ffffff06);
+  border-color:#ffffff30;
+  box-shadow:0 14px 30px -20px #0c261e85;
+}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-category{
+  background:linear-gradient(140deg,#ffffff20,#ffffff08);
+  border-color:#ffffff2b;
+}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-quote,.ot-route.ot-home .newsletter form button{
+  background:linear-gradient(120deg,#f3f1de,#dde9d6);
+  border-color:#e5ecd8;
+}
+.ot-route.ot-home .ot-exp-preview{
+  background:linear-gradient(150deg,#ffffff15,#ffffff08);
+  border-color:#ffffff25;
+}
+.ot-route.ot-home .ot-exp-preview[aria-pressed=true]{
+  outline:2px solid #e3ecd7;
+  box-shadow:0 8px 20px -12px #132d25;
+}
+.ot-route.ot-home .ot-exp-preview[aria-pressed=true] span{
+  background:linear-gradient(120deg,#f1f0df,#dce9d4);
+}
+.ot-home .ot-exp-preview-photo img{
+  transition:transform .55s cubic-bezier(.2,.8,.2,1);
+}
+/* Give headings and content a repeatable reading order; avoid enormous empty columns. */
+.ot-route.ot-home .ot-premium-stays-single{
+  width:min(var(--premium-width),calc(100% - 2 * var(--premium-gutter)));
+  padding:var(--premium-section-gap) clamp(0px,2.5vw,30px);
+  grid-template-columns:minmax(0,.85fr) minmax(0,1fr);
+  gap:clamp(26px,4vw,60px);
+}
+.ot-home .ot-premium-stays-single>.head{max-width:430px}
+.ot-home .ot-premium-stays-single .ot-premium-stays-content{justify-self:end}
+.ot-route.ot-home .ro-hcard-grid.ot-premium-hotel-grid>.ro-hcard{
+  box-shadow:0 16px 36px -27px #2c453b5c;
+  border-color:#e6e5da;
+}
+.ot-route.ot-home .ot-destinations-preview{
+  background:linear-gradient(130deg,#fffefa,#f8f8f2);
+  border-color:#e1e5d9;
+  box-shadow:0 12px 34px -27px #465e4748;
+}
+.ot-route.ot-home .ot-premium-destination-single-list{
+  grid-template-columns:minmax(0,.70fr) minmax(0,1.30fr);
+  gap:clamp(24px,3.7vw,54px);
+}
+.ot-route.ot-home .ot-clean-destination{
+  border-color:#e2e6dc;
+  background:linear-gradient(135deg,#fff,#fcfcf8);
+  box-shadow:0 12px 30px -25px #31463647;
+}
+.ot-route.ot-home .ot-immersive-gallery{
+  margin-top:var(--premium-section-gap);
+  box-shadow:0 25px 45px -28px #293d3880;
+}
+.ot-route.ot-home .newsletter{
+  background:var(--premium-gradient-forest);
+  padding:clamp(26px,3.5vw,44px);
+  border-color:#284d3e;
+  box-shadow:0 18px 44px -32px #17382d81;
+}
+.ot-route.ot-home .newsletter form{
+  background:linear-gradient(145deg,#ffffff16,#ffffff09);
+  backdrop-filter:blur(14px);
+  border-color:#ffffff30;
+}
+body:has(main.ot-home) .ot-footer{
+  background:linear-gradient(140deg,#254337,#1d3028)!important;
+}
+@media(min-width:1000px){
+  .ot-home .ot-experiences>.head{
+    display:grid;
+    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+    column-gap:clamp(24px,4vw,64px);
+    max-width:none;
+    align-items:end;
+    margin-bottom:28px;
+  }
+  .ot-home .ot-experiences>.head .eyebrow{grid-column:1/-1}
+  .ot-home .ot-experiences>.head h2{grid-column:1;margin:0;text-wrap:pretty}
+  .ot-home .ot-experiences>.head p:not(.eyebrow){grid-column:2;max-width:420px;margin:0;justify-self:end}
+  .ot-clean-exp-stage .ot-exp-image-well{min-height:clamp(310px,27vw,380px)}
+}
+@media(max-width:850px){
+  .ot-route.ot-home .ot-premium-stays-single{
+    width:min(100%,calc(var(--premium-width) + 2 * var(--premium-gutter)));
+    padding:var(--premium-section-gap) var(--premium-gutter);
+  }
+  .ot-home .ot-premium-stays-single .ot-premium-stays-content{max-width:none}
+}
+@media(max-width:640px){
+  .ot-route.ot-home{--premium-section-gap:34px}
+  .ot-home .ot-premium-hero-visual{min-height:345px}
+  .ot-home .ot-premium-hero-visual>.shade{
+    background:linear-gradient(0deg,#0e221bdf 0%,#10281d83 40%,transparent 86%);
+  }
+  .ot-route.ot-home .section.ot-experiences{padding:29px var(--premium-gutter);margin-top:28px}
+  .ot-route.ot-home .newsletter{padding:21px}
+  .ot-route.ot-home .ot-destinations-preview{padding:16px}
+}
+/* Movement communicates focus and selection; no continuous decorative animation. */
+@keyframes ot-premium-rise{from{opacity:.5;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ot-premium-hero-photo{from{transform:scale(1.035)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+  .ot-home .ot-premium-hero-visual .hero-inner>.eyebrow{animation:ot-premium-rise .6s cubic-bezier(.2,.75,.25,1) both}
+  .ot-home .ot-premium-hero-visual h1{animation:ot-premium-rise .75s .06s cubic-bezier(.2,.75,.25,1) both}
+  .ot-home .ot-premium-hero-visual .hero-inner>p:not(.eyebrow){animation:ot-premium-rise .8s .12s cubic-bezier(.2,.75,.25,1) both}
+  .ot-home .ot-premium-hero-visual>img.hero-bg{animation:ot-premium-hero-photo 1.8s cubic-bezier(.2,.75,.25,1) both}
+  .ot-home .ot-premium-hero-tools{animation:ot-premium-rise .65s .18s cubic-bezier(.2,.75,.25,1) both}
+  .ot-home .ot-premium-reveal-pending.ot-premium-revealed .ot-exp-preview{animation:ot-premium-rise .48s cubic-bezier(.2,.75,.25,1) backwards}
+  .ot-home .ot-premium-reveal-pending.ot-premium-revealed .ot-exp-preview:nth-child(2){animation-delay:45ms}
+  .ot-home .ot-premium-reveal-pending.ot-premium-revealed .ot-exp-preview:nth-child(3){animation-delay:90ms}
+  .ot-home .ot-premium-reveal-pending.ot-premium-revealed .ot-exp-preview:nth-child(4){animation-delay:135ms}
+  .ot-home .ot-premium-reveal-pending.ot-premium-revealed .ot-exp-preview:nth-child(5){animation-delay:180ms}
+  .ot-home .ot-premium-reveal-pending.ot-premium-revealed .ot-exp-preview:nth-child(6){animation-delay:225ms}
+  .ot-home .ot-premium-reveal-pending:focus-within{opacity:1;transform:none}
+  .ot-home :is(.ot-exp-stage-actions,.ot-destination-detail,.ot-hero-glass-cards) svg{transition:transform .22s ease}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .ot-home .ot-hero-glass-cards button:hover .ot-hero-glass-arrow,.ot-home .ot-exp-stage-actions a:hover svg,.ot-home .ot-destination-detail:hover svg{transform:translate(2px,-2px)}
+  .ot-home .ot-premium-hero .ot-hero-glass-cards button{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+  .ot-home .ot-premium-hero .ot-hero-glass-cards button:hover{box-shadow:0 11px 20px -12px #345c3e50}
+  .ot-home .ot-exp-preview:hover .ot-exp-preview-photo img{transform:scale(1.045)}
+  .ot-home .ot-clean-destination .ot-destination-photo-well:hover img{scale:1.025;transition:scale .5s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  .ot-home .ot-exp-preview-photo img{transition:none}
+}
