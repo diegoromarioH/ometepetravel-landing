@@ -317,6 +317,7 @@ export async function fetchSiteSettings() {
       seoTitle: data.seo_title, seoDescription: data.seo_description,
       heroImageUrl: data.hero_image_url || null,
       heroVideoUrl: data.hero_video_desktop_url || null,
+      ferryScheduleExceptions: Array.isArray(data.metadata?.ferry_schedule_exceptions) ? data.metadata.ferry_schedule_exceptions : [],
     };
   } catch {
     return null;
