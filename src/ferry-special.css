@@ -40,3 +40,46 @@
 .ot-ferry-next-head b{font-size:.85rem}
 }
 @media(max-width:350px){.ot-ferry-next-time b{font-size:1.6rem}.ot-ferry-next-wait{padding:7px}.ot-ferry-next-wait b{font-size:.84rem}}
+
+/* Timetable: compact route filters and departure rows, isolated from the landing and operations panel. */
+.ot-route .ot-ferry-page{--ferry-ink:#23362c;--ferry-muted:#626c63;--ferry-line:#e4dfd6;--ferry-surface:#fffdf9}
+.ot-route .ot-ferry-page .head{max-width:860px;margin-bottom:clamp(22px,3vw,38px)}
+.ot-route .ot-ferry-page .head h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;letter-spacing:-.045em}
+.ot-route .ot-ferry-page .head p:not(.eyebrow){max-width:690px;font-size:clamp(.95rem,1.4vw,1.1rem);line-height:1.55}
+.ot-route .ot-ferry-page .routefilters{display:block;margin:24px 0 20px;background:transparent;border:0;border-radius:0;padding:0}
+.ot-route .ot-ferry-page .routefilters>b{display:block;font-size:.92rem;margin:0 0 10px;color:var(--ferry-ink)}
+.ot-ferry-route-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ot-route .ot-ferry-page .routefilters button{display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:3px 8px;min-height:64px;text-align:left;width:100%;padding:10px 13px;border-radius:12px;border:1px solid var(--ferry-line);background:var(--ferry-surface);color:var(--ferry-ink);font-weight:600;box-shadow:none;transition:background .18s,border-color .18s}
+.ot-route .ot-ferry-page .routefilters button>span:first-child{font-size:.83rem;line-height:1.2;min-width:0}
+.ot-route .ot-ferry-page .routefilters button>span:nth-child(2){grid-column:2;grid-row:1 / span 2;font-size:1.1rem;line-height:1;color:#6b776d}
+.ot-route .ot-ferry-page .routefilters button>strong{font-size:.91rem;line-height:1.2;grid-column:1;min-width:0}
+.ot-route .ot-ferry-page .routefilters button:hover{border-color:#9fb4a7;background:#f7f8f3}
+.ot-route .ot-ferry-page .routefilters button[aria-pressed=true]{color:#fff;border-color:#234f3e;background:#234f3e}
+.ot-route .ot-ferry-page .routefilters button[aria-pressed=true]>span:nth-child(2){color:#fff}
+.ot-route .ot-ferry-page :is(.routefilters button, .ot-ferry-notice a):focus-visible{outline:2px solid #234f3e;outline-offset:3px}
+.ot-route .ot-ferry-page .ot-ferry-route-heading{margin:0 0 12px;justify-content:space-between;align-items:center}
+.ot-route .ot-ferry-page .ot-ferry-route-heading h2{font-size:clamp(1.25rem,2vw,1.65rem);letter-spacing:-.025em;margin:0}
+.ot-route .ot-ferry-page .ot-ferry-departures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ot-route .ot-ferry-page .schedlist>div.ot-ferry-departure{display:flex;align-items:center;gap:13px;min-height:72px;min-width:0;padding:10px 13px;border:1px solid var(--ferry-line);border-radius:11px;background:var(--ferry-surface);box-shadow:none}
+.ot-ferry-departure-time{display:flex;align-items:center;gap:6px;flex:none;width:125px;min-height:35px;border-right:1px solid var(--ferry-line);padding-right:9px;color:#234f3e}
+.ot-ferry-departure-time svg{flex:none;color:#7a8378}
+.ot-ferry-departure-time time{font-size:clamp(1rem,1.6vw,1.3rem);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.ot-ferry-departure-info{min-width:0;flex:1}
+.ot-ferry-departure-info strong{display:block;font-size:.91rem;line-height:1.3;color:var(--ferry-ink);overflow-wrap:anywhere}
+.ot-route .ot-ferry-page .ot-ferry-departure-info small{display:block;font-size:.75rem;line-height:1.4;font-weight:500;color:var(--ferry-muted);margin:3px 0 0;overflow-wrap:anywhere}
+.ot-route .ot-ferry-page .contacts{margin-top:clamp(24px,4vw,40px)}
+.ot-route .ot-ferry-page .contacts h2{font-size:clamp(1.25rem,2vw,1.65rem);margin-bottom:12px}
+.ot-route .ot-ferry-page .contacts>div{gap:9px}
+.ot-route .ot-ferry-page .contacts article{padding:13px;border:1px solid var(--ferry-line);border-radius:11px;background:var(--ferry-surface);box-shadow:none;min-width:0}
+.ot-route .ot-ferry-page .contacts article b{font-size:.92rem}
+.ot-route .ot-ferry-page .contacts article p{font-size:.82rem;line-height:1.45;margin:5px 0 0;overflow-wrap:anywhere}
+.ot-route .ot-ferry-page .note{padding:12px 15px;font-size:.82rem;line-height:1.55;border-radius:11px}
+@media(max-width:800px){.ot-ferry-route-options{grid-template-columns:repeat(2,minmax(0,1fr))}.ot-route .ot-ferry-page .ot-ferry-departures{grid-template-columns:1fr}}
+@media(max-width:420px){.ot-route .ot-ferry-page .routefilters button{padding:10px;gap:3px 5px}.ot-route .ot-ferry-page .routefilters button>strong{font-size:.82rem}.ot-route .ot-ferry-page .routefilters button>span:first-child{font-size:.74rem}.ot-route .ot-ferry-page .schedlist>div.ot-ferry-departure{gap:8px;padding:10px;min-height:65px}.ot-ferry-departure-time{width:100px;gap:4px;padding-right:6px}.ot-ferry-departure-time svg{width:12px}.ot-ferry-departure-info strong{font-size:.83rem}}
+@media(prefers-reduced-motion:reduce){.ot-route .ot-ferry-page .routefilters button{transition:none}}
+/* The legacy timetable gives all nested divs card styling; only the row is a card. */
+.ot-route .ot-ferry-page .ot-ferry-departure>div{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0}
+.ot-route .ot-ferry-page .ot-ferry-departure>.ot-ferry-departure-time{border-right:1px solid var(--ferry-line);padding-right:9px}
+@media(max-width:420px){.ot-route .ot-ferry-page .ot-ferry-departure>.ot-ferry-departure-time{padding-right:6px}}
+/* Keep the floating mobile navigation from covering cookie consent controls on this page. */
+@media(max-width:1023px){body:has(.ot-ferry-page):has(.ro-cookie) .mobile-island{visibility:hidden;pointer-events:none}}
