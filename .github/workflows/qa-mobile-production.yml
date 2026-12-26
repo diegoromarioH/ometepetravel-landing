@@ -1,0 +1,73 @@
+name: QA mobile production
+on:
+  push:
+    branches: [qa-vista-movil-20261226]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install public browser testing dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Validate production layouts and interaction
+        run: |
+          mkdir -p qa-artifacts
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          for (const width of [360,390,768,1440]) {
+            const context=await browser.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,deviceScaleFactor:1});
+            const page=await context.newPage();
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('https://ometepetravel.com/',{waitUntil:'domcontentloaded',timeout:60000});
+            await page.locator('.ref-hero').waitFor({timeout:30000});
+            await page.locator('.ref-photo-gallery').waitFor({timeout:30000});
+            const cookies=page.getByRole('button',{name:'Solo necesarias',exact:true});
+            if(await cookies.isVisible())await cookies.click();
+            await page.addStyleTag({content:'*{scroll-behavior:auto!important}'});
+            await page.screenshot({path:'qa-artifacts/home-'+width+'.png'});
+            const survey=await page.evaluate(()=>({viewport:innerWidth,pageWidth:document.documentElement.scrollWidth,hero:document.querySelector('.ref-hero').getBoundingClientRect().width,searchMobile:getComputedStyle(document.querySelector('.ref-mobile-search')).display,heading:getComputedStyle(document.querySelector('.ref-experiences .head h2')).color,images:[...document.querySelectorAll('.ref-hero img,.ref-gal-image')].map(i=>({loaded:i.complete&&i.naturalWidth>0,src:i.currentSrc}))}));
+            console.log(JSON.stringify({width,...survey,errors}));
+            if(survey.pageWidth>width+2)throw new Error('Horizontal overflow at '+width);
+            if(width<600&&survey.searchMobile==='none')throw new Error('Mobile search hidden at '+width);
+            const next=page.getByRole('button',{name:'Siguiente foto',exact:true});
+            if(await next.isVisible()){
+              const before=await page.locator('.ref-gal-image').getAttribute('src');
+              await next.click();
+              await page.waitForFunction(prev=>document.querySelector('.ref-gal-image').getAttribute('src')!==prev,before);
+            }
+            await page.locator('.ref-photo-gallery').scrollIntoViewIfNeeded();
+            await page.screenshot({path:'qa-artifacts/gallery-'+width+'.png'});
+            const prev=page.getByRole('button',{name:'Experiencia anterior',exact:true});
+            await prev.waitFor({timeout:10000});
+            const count=await page.locator('.ref-spatial-controls span').textContent();
+            await prev.click();
+            await page.waitForFunction(before=>document.querySelector('.ref-spatial-controls span').textContent!==before,count);
+            await page.locator('.ref-spatial-stage').scrollIntoViewIfNeeded();
+            await page.screenshot({path:'qa-artifacts/experiences-'+width+'.png'});
+            await page.goto('https://ometepetravel.com/destinos',{waitUntil:'domcontentloaded'});
+            await page.locator('.ref-destination-page').waitFor({timeout:30000});
+            await page.locator('.ref-dest-card').first().waitFor({timeout:30000});
+            await page.locator('.ref-dest-card').first().click();
+            await page.locator('.ref-dest-cta').waitFor({timeout:10000});
+            await page.screenshot({path:'qa-artifacts/destinations-'+width+'.png'});
+            console.log('PASS dimensions, gallery, experience selector and destination card: '+width);
+            if(errors.length)throw new Error('Runtime errors: '+errors.join('; '));
+            await context.close();
+          }
+          await browser.close();
+          JS
+      - name: Save mobile desktop screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-mobile-desktop
+          path: qa-artifacts/
