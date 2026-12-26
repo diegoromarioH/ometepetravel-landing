@@ -179,3 +179,20 @@
  .ref-stays{padding:25px 0}
 }
 @media(prefers-reduced-motion:reduce){.ref-hero-copy,.ref-gal-image,.ref-dest-backdrop,.ref-dest-copy{animation:none!important}.ref-spatial-card,.ref-gal-thumb,.ref-dest-card img{transition:none!important}}
+
+/* Contrast fixes for shared components under the cinematic public scenes. */
+.ot-route.ot-home .reference-home .ref-experiences .ot-experiences>.head h2{color:#f6f7f5!important;text-align:center!important}
+.ot-route.ot-home .reference-home .ref-experiences .ot-experiences>.head .eyebrow{color:#c8f135!important;text-align:center!important}
+.ot-route.ot-home .reference-home .ref-experiences .ot-experiences>.head p:not(.eyebrow){text-align:center!important;color:#d3d6d0!important}
+body:has(main.ot-app-public) .nav.ot-premium-nav .ot-language{background:#ffffff14!important;border-color:#ffffff35!important;color:#fff!important}
+body:has(main.ot-app-public) .nav.ot-premium-nav .ot-language :is(svg,select){color:#fff!important}
+body:has(main.ot-app-public) .nav.ot-premium-nav .ot-language select{background:transparent!important;border:0!important}
+body:has(main.ot-app-public) .sub-alert form button{background:#c8f135!important;color:#111312!important}
+body:has(main.ot-app-public) .sub-alert svg{color:#111312!important}
+.ref-dest-copy :is(h1,h2){overflow-wrap:anywhere}
+@media(max-width:600px){
+ .reference-home .ref-hero-bottom,.reference-home .ref-tools,.reference-home .ref-live{min-width:0;max-width:100%}
+ .ref-gal-control-row{flex-wrap:nowrap;min-width:0}
+ .ref-gal-navigation{gap:4px}
+ body:has(main.ot-app-public) .sub-alert{bottom:calc(88px + env(safe-area-inset-bottom));max-width:calc(100% - 28px)}
+}
