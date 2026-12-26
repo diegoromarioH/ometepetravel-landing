@@ -379,3 +379,16 @@ body:has(.ot-app-public) .ot-app-dock .island-panel>a[href$="/reservar"]{backgro
  .ref-ferry-row-status{white-space:normal;text-align:center;max-width:90px;overflow-wrap:anywhere}
  .ref-spatial-open{width:32px;height:32px;right:9px;top:9px}
 }
+
+/* Experience cards select on tap; only the compact arrow opens the detail. */
+.ref-spatial-stage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ref-spatial-card:after{pointer-events:none}
+.ot-route .ref-spatial-card .ref-spatial-select{position:absolute;inset:0;z-index:2;border:0;padding:0;background:transparent;color:inherit;border-radius:inherit;cursor:grab;width:100%;height:100%;box-shadow:none}
+.ot-route .ref-spatial-card .ref-spatial-select:active{cursor:grabbing}
+.ot-route .ref-spatial-card .ref-spatial-select:focus-visible{outline:2px solid var(--ref-lime)!important;outline-offset:-4px}
+.ot-route .ref-spatial-card .ref-spatial-open{z-index:3;right:6px;top:6px;width:44px;height:44px;padding:0;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;isolation:isolate;color:white}
+.ot-route .ref-spatial-card .ref-spatial-open:before{content:"";position:absolute;inset:6px;background:#111312c9;border:1px solid #ffffff55;border-radius:50%;z-index:-1}
+.ot-route .ref-spatial-card[data-active=true] .ref-spatial-open{color:var(--ref-ink)}
+.ot-route .ref-spatial-card[data-active=true] .ref-spatial-open:before{background:var(--ref-lime);border-color:var(--ref-lime)}
+.ot-route .ref-spatial-card .ref-spatial-open:focus-visible{outline-offset:-2px}
+@media(hover:hover){.ot-route .ref-spatial-card .ref-spatial-open:hover:before{background:var(--ref-lime);border-color:var(--ref-lime)}.ot-route .ref-spatial-card .ref-spatial-open:hover{color:var(--ref-ink)}}
