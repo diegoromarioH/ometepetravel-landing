@@ -236,3 +236,9 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
  .ot-route.ot-app-public .ot-app-booking-bar,.ot-route.ot-app-public .ro-sticky-cta.show{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
  .ot-route.ot-app-public .ot-app-detail .detail>.experience-icon .ot-app-save{overflow:hidden!important}
 }
+/* A transformed route wrapper traps position:fixed. Keep navigation and CTAs anchored to the viewport. */
+@keyframes otAppRouteFade{from{opacity:.7}to{opacity:1}}
+.ot-route.ot-app-public .ot-route-content{animation:otAppRouteFade .28s var(--app-curve) both!important;transform:none!important}
+.ot-route.ot-app-public .ot-ig-caption p{color:#f4f5f6!important;text-shadow:0 2px 8px #000}
+.ot-route.ot-app-public .ot-ig-control.ot-ig-play{background:white!important;color:#121417!important}
+@media(prefers-reduced-motion:reduce){.ot-route.ot-app-public .ot-route-content{animation:none!important}}
