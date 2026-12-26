@@ -14,6 +14,7 @@ import './public-refinement.css';
 import './experience-postcards.css';
 import './landing-polish.css';
 import './premium-preview.css';
+import './editorial-travel.css';
 import {groupTransportDepartures,sameTransportRoute} from './utils/transportSchedule.js';
 import ImmersiveGallery from './components/ImmersiveGallery';
 import{initExternalAnalytics,trackEvent as trackBusinessEvent,trackPageView,recordFunnelStep,getAnalyticsConsent,setAnalyticsConsent}from'./services/analytics.service';
@@ -371,7 +372,7 @@ function Nav({session,lang,onLanguage,home=false}){
     sync();window.addEventListener('scroll',sync,{passive:true});
     return()=>window.removeEventListener('scroll',sync);
   },[home]);
-  const glass=false;
+  const glass=home&&atTop;
   const [open,setOpen]=useState('');
   const nav=React.useRef(null);
   useEffect(()=>{
@@ -460,25 +461,56 @@ function HeroSearch({L,go}){
 }
 function useEditorialMotion(){
   useEffect(()=>{
-    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const root=document.querySelector('.ot-route.ot-home .ot-route-content');
-    if(!root)return;
+    if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const seen=new WeakSet();
-    const selector='.next.green,.ot-experiences>.head,.ot-exp-showcase,.ot-premium-stays>.head,.ot-premium-stays-content,.ot-destinations-preview>.head,.ot-clean-destination,.ot-immersive-gallery,.ro-donate,.newsletter,.ot-faq-section';
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-      if(!entry.isIntersecting)return;
-      entry.target.classList.add('ot-premium-revealed');observer.unobserve(entry.target);
-    }),{threshold:.08,rootMargin:'0px 0px -12px 0px'});
+    const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add('ot-editorial-visible');observer.unobserve(entry.target)}
+    }),{threshold:.08,rootMargin:'0px 0px -12px 0px'}):null;
+    const selector='.ot-cinema-discovery article,.ot-cinema-discovery .ot-editorial-heading,.ot-cinema-experiences .head,.ot-cinema-experiences .ot-exp-showcase,.ot-cinema-stays .head,.ot-cinema-stays .ot-premium-stays-content,.ot-cinema-travel .dual-next,.ot-cinema-gallery';
     function scan(){root.querySelectorAll(selector).forEach(el=>{
       if(seen.has(el))return;seen.add(el);
-      if(el.getBoundingClientRect().top>innerHeight){el.classList.add('ot-premium-reveal-pending');observer.observe(el)}
+      if(observer&&el.getBoundingClientRect().top>innerHeight){el.classList.add('ot-editorial-pending');observer.observe(el)}
     })}
-    scan();
-    const mutations=new MutationObserver(scan);mutations.observe(root,{childList:true,subtree:true});
-    return()=>{observer.disconnect();mutations.disconnect();root.querySelectorAll('.ot-premium-reveal-pending').forEach(el=>el.classList.remove('ot-premium-reveal-pending','ot-premium-revealed'))};
+    scan();const mutations=new MutationObserver(scan);mutations.observe(root,{childList:true,subtree:true});
+    const hero=root.querySelector('.ot-cinema-hero');let raf=0;
+    function paint(){raf=0;if(hero&&innerWidth>=768){const y=Math.max(0,Math.min(48,-hero.getBoundingClientRect().top*.09));hero.style.setProperty('--hero-drift',y+'px')}}
+    function scroll(){if(!raf)raf=requestAnimationFrame(paint)}
+    window.addEventListener('scroll',scroll,{passive:true});paint();
+    return()=>{observer?.disconnect();mutations.disconnect();window.removeEventListener('scroll',scroll);cancelAnimationFrame(raf);root.querySelectorAll('.ot-editorial-pending').forEach(el=>el.classList.remove('ot-editorial-pending','ot-editorial-visible'))};
   },[]);
 }
-function Home({L,go}){useEditorialMotion();useMinuteClock();const [reduceMotion]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);setSeo(DATA.settings.seoTitle || 'Ometepe Travel | Hoteles, horarios de barcos y guía de viaje',DATA.settings.seoDescription || 'Planifica tu viaje a Isla de Ometepe con hoteles, horarios de barcos, motos, transporte, actividades, eventos y guías locales.');useLiveReady();const[heroVideoFailed,setHeroVideoFailed]=useState(false);const toOmetepe=['San Jorge → Moyogalpa','San Jorge → San José del Sur'];const toSanJorge=['Moyogalpa → San Jorge','San José del Sur → San Jorge'];const nextSJ=nextDeparture(toOmetepe);const nextOM=nextDeparture(toSanJorge);const wSJ=routeWeatherSummary(toOmetepe);const wOM=routeWeatherSummary(toSanJorge);const showHeroVideo=DATA.hero.video&&!heroVideoFailed&&!reduceMotion&&!matchMedia("(max-width: 640px)").matches;const heroAsset=heroImageAssets(DATA.hero.fallback);return <><section className="hero ot-premium-hero"><div className="ot-premium-hero-visual">{showHeroVideo?<video className="hero-bg" autoPlay muted loop playsInline preload="metadata" poster={DATA.hero.fallback} onError={()=>setHeroVideoFailed(true)}><source src={DATA.hero.video}/></video>:<img className="hero-bg" src={heroAsset.src} srcSet={heroAsset.srcSet||undefined} sizes={heroAsset.srcSet?"100vw":undefined} width="1920" height="1080" fetchPriority="high" decoding="async" alt="Isla de Ometepe, Nicaragua" onError={e=>{if(heroAsset.optimized&&e.currentTarget.dataset.fallback!=='used'){e.currentTarget.dataset.fallback='used';e.currentTarget.removeAttribute('srcset');e.currentTarget.src=heroAsset.original;}}}/>}<div className="shade"></div><div className="hero-inner"><p className="eyebrow">{DATA.settings.brand}</p><h1>{L.hero}</h1><p>{L.heroSub}</p></div></div><div className="ot-premium-hero-tools"><HeroSearch L={L} go={go}/><div className="quick ot-hero-glass-cards" aria-label={tr("Explora Ometepe")}><button onClick={()=>go('/hoteles')}><Hotel/><span className="ot-hero-glass-copy"><b>{L.hotels}</b><small>{tr("Encuentra tu lugar en la isla")}</small></span><ArrowUpRight size={16} className="ot-hero-glass-arrow"/></button><button onClick={()=>go('/horario-barcos')}><Ship/><span className="ot-hero-glass-copy"><b>{tr("Barcos")}</b><small>{tr("Consultar horarios de barcos")}</small></span><ArrowUpRight size={16} className="ot-hero-glass-arrow"/></button><button onClick={()=>go('/motos')}><Bike/><span className="ot-hero-glass-copy"><b>{tr("Motos")}</b><small>{tr("Alquiler de motos")}</small></span><ArrowUpRight size={16} className="ot-hero-glass-arrow"/></button><button onClick={()=>go('/actividades')}><MapPin/><span className="ot-hero-glass-copy"><b>{tr("Qué hacer")}</b><small>{tr("Experiencias en Ometepe")}</small></span><ArrowUpRight size={16} className="ot-hero-glass-arrow"/></button></div></div></section><section className="next green"><div><p className="eyebrow">{tr("Tu viaje comienza aquí")}</p><h2>{tr("Próximas salidas de barcos")}</h2><p>{tr("Planifica tu llegada o regreso de Ometepe. Consulta los horarios, las próximas salidas y el estado del servicio para viajar con tranquilidad.")}</p><button onClick={()=>go('/horario-barcos')} className="btn">{tr("Consultar horarios de barcos")}<ArrowUpRight size={17}/></button></div><div className="dual-next"><NextCard next={nextSJ} weather={wSJ} L={L}/><NextCard next={nextOM} weather={wOM} L={L}/></div></section><SubscribePrompt section="home" title={tr("Planifica tu viaje con información actualizada")} text={tr("Recibe novedades de barcos, eventos y promociones para visitar Ometepe.")}/><Experiences go={go}/><div className="ot-premium-planning"><HotelsPreview L={L} go={go}/><DestinationsPreview go={go}/></div><Gallery/><DonateBanner/><Newsletter L={L}/></>}
+function EditorialDiscovery({go}){
+  useLiveReady();
+  const places=DATA.destinations.filter(d=>d.img&&d.slug).slice(0,3);
+  const photos=DATA.gallery.filter(p=>p.img).slice(0,2);
+  if(!places.length&&!photos.length)return null;
+  return <section className="ot-cinema-discovery" id="descubre">
+    <div className="ot-editorial-heading"><h2>{tr("Lugares para descubrir en Ometepe")}</h2><div><p>{tr("Playas, reservas naturales, miradores, pueblos y puntos históricos para organizar tu recorrido.")}</p><a className="ot-editorial-link" href={localizedPath(currentLanguage,'destinos')}>{tr('Destinos')}<ArrowUpRight size={18}/></a></div></div>
+    <div className="ot-discovery-bento">
+      {places.map(d=><article key={d.slug} className="ot-discovery-place"><a href={localizedPath(currentLanguage,'destino/'+d.slug)}><div className="ot-discovery-photo"><img src={d.img} alt={d.name} loading="lazy" decoding="async"/></div><div className="ot-discovery-caption"><div>{d.type&&<span>{d.type}</span>}<h3>{d.name}</h3></div><span className="ot-discovery-arrow"><ArrowUpRight size={22}/></span></div></a></article>)}
+      {photos.map((p,i)=><article key={p.img} className="ot-discovery-photo-card"><a href="#galeria"><div className="ot-discovery-photo"><img src={p.img} alt={p.alt||p.place||'Ometepe'} loading="lazy" decoding="async"/></div><div className="ot-discovery-caption"><div><h3>{p.place||'Ometepe'}</h3>{p.credit&&<small>{p.credit}</small>}</div><span className="ot-discovery-arrow"><Camera size={18}/></span></div></a></article>)}
+    </div>
+  </section>
+}
+function Home({L,go}){useEditorialMotion();useMinuteClock();const [reduceMotion]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);setSeo(DATA.settings.seoTitle || 'Ometepe Travel | Hoteles, horarios de barcos y guía de viaje',DATA.settings.seoDescription || 'Planifica tu viaje a Isla de Ometepe con hoteles, horarios de barcos, motos, transporte, actividades, eventos y guías locales.');useLiveReady();const[heroVideoFailed,setHeroVideoFailed]=useState(false);const toOmetepe=['San Jorge → Moyogalpa','San Jorge → San José del Sur'];const toSanJorge=['Moyogalpa → San Jorge','San José del Sur → San Jorge'];const nextSJ=nextDeparture(toOmetepe);const nextOM=nextDeparture(toSanJorge);const wSJ=routeWeatherSummary(toOmetepe);const wOM=routeWeatherSummary(toSanJorge);const showHeroVideo=DATA.hero.video&&!heroVideoFailed&&!reduceMotion&&!matchMedia("(max-width: 640px)").matches;const heroAsset=heroImageAssets(DATA.hero.fallback);return <div className="ot-editorial-home">
+<section className="ot-cinema-hero">
+  <div className="ot-cinema-media">{showHeroVideo?<video autoPlay muted loop playsInline preload="metadata" poster={DATA.hero.fallback} onError={()=>setHeroVideoFailed(true)}><source src={DATA.hero.video}/></video>:<img src={heroAsset.src} srcSet={heroAsset.srcSet||undefined} sizes={heroAsset.srcSet?"100vw":undefined} width="1920" height="1080" fetchPriority="high" decoding="async" alt="Isla de Ometepe, Nicaragua" onError={e=>{if(heroAsset.optimized&&e.currentTarget.dataset.fallback!=='used'){e.currentTarget.dataset.fallback='used';e.currentTarget.removeAttribute('srcset');e.currentTarget.src=heroAsset.original;}}}/>}</div>
+  <div className="ot-cinema-shade" aria-hidden="true"/>
+  <div className="ot-cinema-copy"><p className="ot-cinema-location"><MapPin size={17}/> Isla de Ometepe · Nicaragua</p><h1>{L.hero}</h1><p className="ot-cinema-intro">{L.heroSub}</p><a className="ot-cinema-explore" href="#descubre">{tr("Explora Ometepe")}<ChevronDown size={19}/></a></div>
+</section>
+<div className="ot-cinema-search"><HeroSearch L={L} go={go}/></div>
+<div className="ot-cinema-links" aria-label={tr("Explora Ometepe")}>
+  {[[Hotel,L.hotels,'/hoteles'],[Ship,tr("Barcos"),'/horario-barcos'],[Bike,tr("Motos"),'/motos'],[Compass,tr("Qué hacer"),'/actividades']].map(([Icon,label,path])=><button key={path} onClick={()=>go(path)}><Icon size={22}/><span>{label}</span><ArrowUpRight size={16}/></button>)}
+</div>
+<EditorialDiscovery go={go}/>
+<div className="ot-cinema-experiences"><Experiences go={go}/></div>
+<div className="ot-cinema-stays"><HotelsPreview L={L} go={go}/></div>
+<section className="ot-cinema-travel"><div className="ot-cinema-travel-copy"><h2>{tr("Próximas salidas de barcos")}</h2><p>{tr("Planifica tu llegada o regreso de Ometepe. Consulta los horarios, las próximas salidas y el estado del servicio para viajar con tranquilidad.")}</p><button onClick={()=>go('/horario-barcos')} className="btn">{tr("Consultar horarios de barcos")}<ArrowUpRight size={17}/></button></div><div className="dual-next"><NextCard next={nextSJ} weather={wSJ} L={L}/><NextCard next={nextOM} weather={wOM} L={L}/></div></section>
+<div className="ot-cinema-gallery" id="galeria"><Gallery/></div>
+<SubscribePrompt section="home" title={tr("Planifica tu viaje con información actualizada")} text={tr("Recibe novedades de barcos, eventos y promociones para visitar Ometepe.")}/><DonateBanner/><Newsletter L={L}/>
+</div>}
+
 const WEATHER_INFO={unknown:{label:'Estado sin confirmar',cls:'unknown'},normal:{label:'Servicio con normalidad',cls:'normal'},delay:{label:'Pueden haber retrasos por clima',cls:'delay'},cancelled:{label:'Cancelado por clima hasta nuevo aviso',cls:'cancelled'}};
 function NextCard({next,weather,L}){
   const msg=({es:{scheduled:'Próxima salida programada',remaining:'Sale en',unknown:'Estado del servicio sin actualización reciente',empty:'Sin salida programada',today:'Hoy',tomorrow:'Mañana',confirmed:'Reporte del servicio'},en:{scheduled:'Next scheduled departure',remaining:'Departs in',unknown:'No recent service status update',empty:'No scheduled departure',today:'Today',tomorrow:'Tomorrow',confirmed:'Service report'},de:{scheduled:'Nächste geplante Abfahrt',remaining:'Abfahrt in',unknown:'Keine aktuelle Meldung zum Betrieb',empty:'Keine geplante Abfahrt',today:'Heute',tomorrow:'Morgen',confirmed:'Betriebsmeldung'}})[currentLanguage];
