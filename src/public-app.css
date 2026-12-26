@@ -228,3 +228,11 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
 }
 .ot-route.ot-app-public .ot-editorial-home :is(.ot-editorial-heading h2,.head h2,.ot-cinema-travel h2){font-family:'Bricolage Grotesque',Manrope,system-ui,sans-serif;font-weight:680;letter-spacing:-.055em;font-size:clamp(2rem,3.7vw,3.5rem)}
 @media(max-width:767px){.ot-route.ot-app-public .ot-editorial-home :is(.ot-editorial-heading h2,.head h2,.ot-cinema-travel h2){font-size:clamp(1.85rem,7vw,2.65rem)}}
+/* Keep the heart icon independent of the legacy experience illustration sizes. */
+.ot-route.ot-app-public .ot-app-save svg{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;position:static!important;transform:none!important;margin:0!important}
+@media(max-width:1023px){
+ .ot-route.ot-app-public :is(.ot-app-detail,.ro-hotel-detail)>.head{margin-bottom:0!important;padding-bottom:10px!important}
+ .ot-route.ot-app-public :is(.ot-app-detail,.ro-hotel-detail) .detail>div:last-child{margin-top:0!important}
+ .ot-route.ot-app-public .ot-app-booking-bar,.ot-route.ot-app-public .ro-sticky-cta.show{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+ .ot-route.ot-app-public .ot-app-detail .detail>.experience-icon .ot-app-save{overflow:hidden!important}
+}
