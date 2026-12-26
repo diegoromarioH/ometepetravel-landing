@@ -1228,3 +1228,59 @@ body:has(main.ot-route) .ro-cookie .btn.small:not(.ghost){background:#d62232;col
  .ot-route .ot-exp-preview:hover{border-color:#ff8d88}
  .ot-route .ro-hcard:hover{box-shadow:0 18px 34px -22px #24212660}
 }
+
+/* Volcanic Pop — Caribbean turquoise edition.
+   The public UI uses red for booking actions, turquoise for discovery and movement,
+   and neutral charcoal for the cinematic experience areas. */
+.ot-route{
+ --atlas-sage:#d6f7ef;--atlas-aqua:#d6f7ef;--atlas-turquoise:#16c6d2;
+ --atlas-turquoise-ink:#14464a;
+ --atlas-dark:radial-gradient(ellipse at 98% 0%,#3b393e,transparent 68%),linear-gradient(135deg,#242126,#29272c 75%);
+ --atlas-soft:linear-gradient(120deg,#d6f7ef,#e5f9f7);
+}
+.ot-route.ot-home .next.green{
+ background:linear-gradient(115deg,#d6f7ef 0%,#bdf6ef 60%,#93e9ea 100%);
+ border-color:#b6e9e6;color:#242126;
+}
+.ot-route.ot-home .next.green .eyebrow{color:#14464a}
+.ot-route.ot-home .next.green>div:first-child .btn{background:#242126;color:#fff;border-color:#242126}
+.ot-route.ot-home .next.green>div:first-child .btn:hover{background:#403b41}
+.ot-route .ro-next-card.ot-ferry-next{border-color:#b9e5e0}
+.ot-route .ot-ferry-next :is(.ot-ferry-ship,.ot-ferry-next-day,.ot-ferry-next-time b,.ot-ferry-next-wait,.ot-ferry-next-head svg){color:#14464a}
+.ot-route .ro-next-card.ot-ferry-next .ot-ferry-next-wait{background:#d6f7ef;color:#14464a}
+.ot-route.ot-home .section.ot-experiences,.ot-route:not(.ot-home) .ot-experiences-catalog .ot-exp-showcase{background:var(--atlas-dark);border-color:#3b393e}
+.ot-route.ot-home .ot-experiences>.head .eyebrow{color:#ff8d88}
+.ot-route.ot-home .ot-experiences .ot-exp-preview[aria-pressed=true],.ot-route:not(.ot-home) .ot-exp-preview[aria-pressed=true]{
+ background:#16c6d2;border-color:#70e2e7;outline-color:#70e2e7
+}
+.ot-route.ot-home .ot-experiences .ot-exp-preview[aria-pressed=true] span,.ot-route:not(.ot-home) .ot-exp-preview[aria-pressed=true] span{color:#242126;font-weight:800}
+.ot-route .ot-exp-preview:focus-visible{outline-color:#70e2e7}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-controls button,.ot-route:not(.ot-home) .ot-exp-stage-controls button{background:#d6f7ef;border-color:#bdece5;color:#14464a}
+.ot-route.ot-home .ot-destinations-preview{background:linear-gradient(135deg,#fafdff,#e9faf7);border-color:#c9eee9}
+.ot-route.ot-home .ot-clean-destination .ot-destination-kicker,.ot-route:not(.ot-home) .ot-destination-kicker{background:#d6f7ef;color:#14464a;border-color:#bdece5}
+.ot-route.ot-home .ot-clean-destination .ot-destination-detail,.ot-route:not(.ot-home) .ot-destination-detail{background:#16c6d2;border-color:#16c6d2;color:#242126}
+.ot-route.ot-home .ot-clean-destination .ot-destination-detail:hover,.ot-route:not(.ot-home) .ot-destination-detail:hover{background:#5bdce4;border-color:#5bdce4;color:#242126}
+.ot-route.ot-home .ot-clean-destination .ot-destination-scene[aria-pressed=true],.ot-route:not(.ot-home) .ot-destination-scene[aria-pressed=true]{border-color:#16c6d2;outline-color:#16c6d2}
+.ot-route:not(.ot-home) .ot-ferry-page .routefilters button[aria-pressed=true]{background:#16c6d2;border-color:#16c6d2;color:#242126}
+.ot-route:not(.ot-home) .ot-ferry-page .note{background:#d6f7ef;border-color:#bdece5;color:#14464a}
+.ot-route:not(.ot-home) .ot-transport-group,.ot-route:not(.ot-home) .ot-ferry-notice{color:#14464a;border-color:#bdece5}
+.ot-route.ot-home .newsletter{
+ background:linear-gradient(125deg,#d6f7ef 0%,#9becef 45%,#16c6d2 100%);
+ color:#242126;border-color:#a8e6e5
+}
+.ot-route.ot-home .newsletter>div:first-child h2{color:#242126!important}
+.ot-route.ot-home .newsletter>div:first-child .eyebrow{color:#14464a!important}
+.ot-route.ot-home .newsletter>div:first-child p:not(.eyebrow){color:#14464a!important}
+.ot-route.ot-home .newsletter>div:first-child p[style]{color:#a11627!important}
+.ot-route.ot-home .newsletter form{background:#ffffff99;border-color:#fff;box-shadow:none}
+.ot-route.ot-home .newsletter form input{color:#242126;border-color:#c9eee9}
+.ot-route.ot-home .newsletter form button{background:#242126;color:white;border-color:#242126}
+.ot-route.ot-home .newsletter form button:hover{background:#403b41;color:white}
+.ot-route.ot-home .newsletter :is(input,button):focus-visible{outline-color:#242126}
+body:has(main.ot-route) .ot-footer,body:has(main.ot-route:not(.ot-home)) .ot-footer{background:#242126!important;color:#f1efeb}
+body:has(main.ot-route) .ot-footer :is(a,button,p){color:#f1efeb}
+body:has(main.ot-route) .ot-footer>div>b,body:has(main.ot-route) .ot-footer-brand small{color:#70e2e7}
+body:has(main.ot-route) .ot-footer .ot-footer-bottom{color:#c9c5c8}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .ot-route .ot-exp-preview:hover{border-color:#70e2e7}
+}
