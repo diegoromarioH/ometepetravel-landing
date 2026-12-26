@@ -18,10 +18,6 @@ export default defineConfig({
               name: 'supabase-vendor',
               test: /[/\\]node_modules[/\\](?:@supabase|@realtime|@gotrue|@postgrest|@storage)[/\\]/,
             },
-            {
-              name: 'icons-vendor',
-              test: /[/\\]node_modules[/\\]lucide-react[/\\]/,
-            },
           ],
         },
       },

@@ -28,7 +28,7 @@ function categoryOf(photo){
 }
 
 function Filmstrip({photos,index,onSelect,tr}){
-  if(photos.length<2)return null;
+  if(!photos.length)return null;
   return <div className="ot-ig-rail" role="group" aria-label={tr('Seleccionar foto')}>
     {galleryPreviewWindow(index,photos.length).map(({index:photoIndex,offset})=>{
       const preview=photos[photoIndex];
@@ -37,7 +37,7 @@ function Filmstrip({photos,index,onSelect,tr}){
         aria-current={photoIndex===index?'true':undefined}
         aria-label={`${tr('Foto')} ${photoIndex+1}: ${preview.place||'Ometepe'}`}
         onClick={()=>onSelect(photoIndex)}>
-        <img src={preview.img} alt="" loading="lazy" decoding="async" draggable={false}/>
+        <img src={preview.img} alt="" loading="lazy" decoding="async" draggable={false}/><span className="ot-ig-thumb-label">{preview.place||'Ometepe'}</span>
       </button>;
     })}
   </div>;
@@ -62,7 +62,7 @@ function useSwipe(onStep){
   const touch=useRef(null);
   return {
     onTouchStart(event){
-      if(event.target.closest?.('.ot-ig-filters,.ot-ig-navigation,.ot-ig-toolbar'))return;
+      if(event.target.closest?.('.ot-ig-filters,.ot-ig-navigation,.ot-ig-toolbar,.ot-ig-rail'))return;
       const finger=event.touches[0];
       touch.current=finger&&event.touches.length===1?{x:finger.clientX,y:finger.clientY}:null;
     },
@@ -133,23 +133,20 @@ export default function ImmersiveGallery({photos,tr}){
       <div className="ot-ig-shade" aria-hidden="true"/>
       <header className="ot-ig-toolbar">
         <span className="ot-ig-kicker">{tr('Galería')}</span>
-        {categories.length>0&&<div className="ot-ig-filters" role="group" aria-label={tr('Categoría')}>
-          {['',...categories].map(value=><button key={value} type="button"
-            aria-pressed={value===activeCategory} onClick={()=>chooseCategory(value)}>
-            {tr(value||'Todas')}
-          </button>)}
-        </div>}
+        <Controls index={activeIndex} total={visible.length} tr={tr} onSelect={selectPhoto}
+          playing={playing} onPlayToggle={()=>setPlaying(value=>!value)}/>
         <button type="button" className="ot-ig-expand" onClick={openPhoto}>
           {tr('Ampliar foto')} <Maximize2 size={16}/>
         </button>
       </header>
       <div className="ot-ig-content">
         <div className="ot-ig-caption" aria-live={playing?'off':'polite'} aria-atomic="true">
-          <h2>{label}</h2>
-          {photo.credit&&<p>{photo.credit}</p>}
+          <h2>{tr('Galería')} <em>Ometepe</em></h2>
+          <p>{label}{photo.credit?' · '+photo.credit:''}</p>
         </div>
-        <Controls index={activeIndex} total={visible.length} tr={tr} onSelect={selectPhoto}
-          playing={playing} onPlayToggle={()=>setPlaying(value=>!value)}/>
+        {categories.length>0&&<div className="ot-ig-filters" role="group" aria-label={tr('Categoría')}>
+          {['',...categories].map(value=><button key={value} type="button" aria-pressed={value===activeCategory} onClick={()=>chooseCategory(value)}>{tr(value||'Todas')}</button>)}
+        </div>}
         <Filmstrip photos={visible} index={activeIndex} onSelect={selectPhoto} tr={tr}/>
       </div>
     </div>
