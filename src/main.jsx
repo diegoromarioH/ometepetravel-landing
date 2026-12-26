@@ -474,33 +474,12 @@ function HeroSearch({L,go}){
     <button type="submit">{tr("Ver alojamientos")}<ArrowUpRight size={17}/></button>{dateError&&<small className="ot-date-error" role="alert">{dateError}</small>}
   </form>;
 }
-function useEditorialMotion(){
-  useEffect(()=>{
-    const root=document.querySelector('.ot-route.ot-home .ot-route-content');
-    if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const seen=new WeakSet();
-    const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(entry=>{
-      if(entry.isIntersecting){entry.target.classList.add('ot-editorial-visible');observer.unobserve(entry.target)}
-    }),{threshold:.08,rootMargin:'0px 0px -12px 0px'}):null;
-    const selector='.ot-cinema-discovery article,.ot-cinema-discovery .ot-editorial-heading,.ot-cinema-experiences .head,.ot-cinema-experiences .ot-exp-showcase,.ot-cinema-stays .head,.ot-cinema-stays .ot-premium-stays-content,.ot-cinema-travel .dual-next,.ot-cinema-gallery';
-    function scan(){root.querySelectorAll(selector).forEach(el=>{
-      if(seen.has(el))return;seen.add(el);
-      if(observer&&el.getBoundingClientRect().top>innerHeight){el.classList.add('ot-editorial-pending');observer.observe(el)}
-    })}
-    scan();const mutations=new MutationObserver(scan);mutations.observe(root,{childList:true,subtree:true});
-    const hero=root.querySelector('.ot-cinema-hero');let raf=0;
-    function paint(){raf=0;if(hero&&innerWidth>=768){const y=Math.max(0,Math.min(48,-hero.getBoundingClientRect().top*.09));hero.style.setProperty('--hero-drift',y+'px')}}
-    function scroll(){if(!raf)raf=requestAnimationFrame(paint)}
-    window.addEventListener('scroll',scroll,{passive:true});paint();
-    return()=>{observer?.disconnect();mutations.disconnect();window.removeEventListener('scroll',scroll);cancelAnimationFrame(raf);root.querySelectorAll('.ot-editorial-pending').forEach(el=>el.classList.remove('ot-editorial-pending','ot-editorial-visible'))};
-  },[]);
-}
 function EditorialDiscovery({go}){
   useLiveReady();
   if(!DATA.destinations.length)return null;
   return <section className="ref-discovery" id="descubre"><DestinationExplorer destinations={DATA.destinations} go={go} home/></section>
 }
-function Home({L,go}){const[datesOpen,setDatesOpen]=useState(false);useEditorialMotion();useMinuteClock();const [reduceMotion]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);setSeo(DATA.settings.seoTitle || 'Ometepe Travel | Hoteles, horarios de barcos y guía de viaje',DATA.settings.seoDescription || 'Planifica tu viaje a Isla de Ometepe con hoteles, horarios de barcos, motos, transporte, actividades, eventos y guías locales.');useLiveReady();const[heroVideoFailed,setHeroVideoFailed]=useState(false);const toOmetepe=['San Jorge → Moyogalpa','San Jorge → San José del Sur'];const toSanJorge=['Moyogalpa → San Jorge','San José del Sur → San Jorge'];const nextSJ=nextDeparture(toOmetepe);const nextOM=nextDeparture(toSanJorge);const wSJ=routeWeatherSummary(toOmetepe);const wOM=routeWeatherSummary(toSanJorge);const showHeroVideo=DATA.hero.video&&!heroVideoFailed&&!reduceMotion&&!matchMedia("(max-width: 640px)").matches;const heroAsset=heroImageAssets(DATA.hero.fallback);return <div className="reference-home">
+function Home({L,go}){const[datesOpen,setDatesOpen]=useState(false);useMinuteClock();const [reduceMotion]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);setSeo(DATA.settings.seoTitle || 'Ometepe Travel | Hoteles, horarios de barcos y guía de viaje',DATA.settings.seoDescription || 'Planifica tu viaje a Isla de Ometepe con hoteles, horarios de barcos, motos, transporte, actividades, eventos y guías locales.');useLiveReady();const[heroVideoFailed,setHeroVideoFailed]=useState(false);const toOmetepe=['San Jorge → Moyogalpa','San Jorge → San José del Sur'];const toSanJorge=['Moyogalpa → San Jorge','San José del Sur → San Jorge'];const nextSJ=nextDeparture(toOmetepe);const nextOM=nextDeparture(toSanJorge);const wSJ=routeWeatherSummary(toOmetepe);const wOM=routeWeatherSummary(toSanJorge);const showHeroVideo=DATA.hero.video&&!heroVideoFailed&&!reduceMotion&&!matchMedia("(max-width: 640px)").matches;const heroAsset=heroImageAssets(DATA.hero.fallback);return <div className="reference-home">
 <section className="ref-hero">
   <div className="ref-hero-media">{showHeroVideo?<video autoPlay muted loop playsInline preload="metadata" poster={DATA.hero.fallback} onError={()=>setHeroVideoFailed(true)}><source src={DATA.hero.video}/></video>:<img src={heroAsset.src} srcSet={heroAsset.srcSet||undefined} sizes={heroAsset.srcSet?"100vw":undefined} width="1920" height="1080" fetchPriority="high" decoding="async" alt="Isla de Ometepe, Nicaragua" onError={e=>{if(heroAsset.optimized&&e.currentTarget.dataset.fallback!=='used'){e.currentTarget.dataset.fallback='used';e.currentTarget.removeAttribute('srcset');e.currentTarget.src=heroAsset.original;}}}/>}</div>
   <div className="ref-hero-shade" aria-hidden="true"/>
