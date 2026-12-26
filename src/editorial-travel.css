@@ -1,0 +1,154 @@
+/* Ometepe Travel — cinematic editorial homepage. All layout rules scoped to the public home. */
+.ot-route.ot-home .ot-editorial-home{
+ --cinema-paper:#F8F7F4;--cinema-ink:#19201D;--cinema-muted:#555D55;--cinema-red:#B91D2E;--cinema-curve:cubic-bezier(.22,1,.36,1);
+ background:var(--cinema-paper);color:var(--cinema-ink);overflow:clip;
+}
+.ot-route.ot-home .ot-editorial-home :is(h1,h2,h3){font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.045em;text-wrap:balance}
+.ot-route.ot-home .ot-editorial-home h2{font-size:clamp(2.25rem,4.8vw,4.25rem);line-height:1.03;color:var(--cinema-ink)}
+.ot-route.ot-home .ot-editorial-home p{color:var(--cinema-muted)}
+.ot-home .ot-cinema-hero{position:relative;height:clamp(520px,81svh,860px);isolation:isolate;display:flex;align-items:flex-end;overflow:hidden;background:#15251f}
+.ot-home .ot-cinema-media,.ot-home .ot-cinema-shade{position:absolute;inset:0;pointer-events:none}
+.ot-home .ot-cinema-media{z-index:-2;overflow:hidden}
+.ot-home .ot-cinema-media :is(img,video){width:100%;height:100%;object-fit:cover;object-position:center 52%;transform:translate3d(0,var(--hero-drift,0px),0) scale(1.07)}
+.ot-home .ot-cinema-shade{z-index:-1;background:linear-gradient(90deg,rgba(12,20,16,.78),rgba(12,20,16,.38) 54%,transparent 90%),linear-gradient(0deg,rgba(9,20,15,.50),transparent 60%)}
+.ot-home .ot-cinema-copy{width:min(1200px,calc(100% - 112px));margin:0 auto;padding:90px 0 116px;color:white}
+.ot-route.ot-home .ot-cinema-copy .ot-cinema-location{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;color:white;margin:0 0 20px}
+.ot-route.ot-home .ot-cinema-copy h1{font-size:clamp(3.5rem,8.3vw,8rem);line-height:.91;max-width:940px;margin:0;color:white;letter-spacing:-.065em;font-weight:400}
+.ot-route.ot-home .ot-cinema-copy .ot-cinema-intro{max-width:560px;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.65;color:#fff;margin:25px 0}
+.ot-home .ot-cinema-explore{display:inline-flex;gap:14px;align-items:center;color:white;border-bottom:1px solid #ffffff9c;padding:8px 0;font-weight:700;text-decoration:none}
+.ot-home .ot-cinema-explore svg{transition:transform 500ms var(--cinema-curve)}
+.ot-home .ot-cinema-explore:hover svg{transform:translateY(4px)}
+.ot-home .ot-cinema-search{position:relative;z-index:6;margin:-47px auto 0;max-width:1080px;width:calc(100% - 96px)}
+.ot-home .ot-cinema-search .hero-search{margin:0!important;width:100%;max-width:none;display:grid;grid-template-columns:1fr 1fr .8fr 1.2fr;align-items:center;gap:4px;padding:14px!important;background:#fffffff5!important;border:1px solid #fff!important;box-shadow:0 18px 65px #302a2226!important;border-radius:18px!important;backdrop-filter:blur(20px);position:relative;color:#19201d}
+.ot-home .ot-cinema-search .hero-search :is(.hero-search-field,.ot-datefield){margin:0;width:100%;min-width:0}
+.ot-home .ot-cinema-search .hero-search button[type=submit]{background:#B91D2E!important;color:white!important;border:0;min-height:55px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;transition:transform 450ms var(--cinema-curve)}
+.ot-home .ot-cinema-search .hero-search button[type=submit]:hover{transform:translateY(-2px)}
+.ot-home .ot-cinema-links{width:min(1080px,calc(100% - 96px));margin:24px auto 0;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #dadbd4;padding-bottom:24px}
+.ot-home .ot-cinema-links button{display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:0;border-right:1px solid #dadbd4;padding:11px 21px;color:#27382e;font-weight:650;text-align:left;font-size:14px}
+.ot-home .ot-cinema-links button:last-child{border:0}
+.ot-home .ot-cinema-links button svg:first-child{color:#B91D2E}
+.ot-home .ot-cinema-links button svg:last-child{margin-left:auto;transition:transform 450ms var(--cinema-curve)}
+.ot-home .ot-cinema-links button:hover svg:last-child{transform:translate(3px,-3px)}
+.ot-home .ot-cinema-discovery{width:min(1200px,calc(100% - 112px));margin:0 auto;padding:100px 0 110px;scroll-margin-top:100px}
+.ot-home .ot-editorial-heading{display:grid;grid-template-columns:1.5fr 1fr;gap:60px;align-items:end;margin-bottom:35px}
+.ot-home .ot-editorial-heading h2,.ot-home .ot-editorial-heading p{margin:0}
+.ot-home .ot-editorial-heading p{font-size:1rem;line-height:1.75}
+.ot-home .ot-editorial-link{display:inline-flex;align-items:center;gap:14px;color:#A71728;font-weight:700;text-decoration:none;margin-top:14px;border-bottom:1px solid currentColor;padding:5px 0}
+.ot-home .ot-discovery-bento{display:grid;grid-template-columns:1.6fr 1fr;grid-auto-rows:240px;gap:14px}
+.ot-home .ot-discovery-bento article{position:relative;min-width:0;overflow:hidden;border-radius:7px;background:#24392e}
+.ot-home .ot-discovery-bento article:first-child{grid-row:span 2}
+.ot-home .ot-discovery-bento article:only-child{grid-column:1/-1}
+.ot-home .ot-discovery-bento article a{display:block;position:absolute;inset:0;color:#fff;text-decoration:none}
+.ot-home .ot-discovery-photo{position:absolute;inset:0;overflow:hidden}
+.ot-home .ot-discovery-photo img{width:100%;height:100%;object-fit:cover;transition:transform 900ms var(--cinema-curve)}
+.ot-home .ot-discovery-bento a:hover img{transform:scale(1.04)}
+.ot-home .ot-discovery-caption{position:absolute;bottom:0;inset-inline:0;display:flex;align-items:flex-end;justify-content:space-between;gap:15px;padding:65px 24px 23px;background:linear-gradient(0deg,#101b16de,transparent)}
+.ot-home .ot-discovery-caption span:not(.ot-discovery-arrow),.ot-home .ot-discovery-caption small{color:#fff;font-size:12px}
+.ot-route.ot-home .ot-discovery-caption h3{font-size:clamp(1.5rem,3vw,2.6rem);line-height:1.03;color:white;margin:6px 0 0}
+.ot-home .ot-discovery-arrow{background:#fffffff0;color:#232e27;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none;transition:transform 500ms var(--cinema-curve)}
+.ot-home .ot-discovery-bento a:hover .ot-discovery-arrow{transform:translate(3px,-3px)}
+/* The experience viewer: unfiltered imagery, contrasting editorial copy, compact filmstrip. */
+.ot-home .ot-cinema-experiences{background:#efece4;border-block:1px solid #e6e0d6}
+.ot-route.ot-home .ot-cinema-experiences .ot-experiences,.ot-route.ot-home .ot-cinema-stays .ot-premium-stays{max-width:1200px;width:calc(100% - 112px);margin:auto!important;padding:86px 0!important;background:none!important;border:0!important;box-shadow:none!important}
+.ot-route.ot-home .ot-cinema-experiences .head,.ot-route.ot-home .ot-cinema-stays .head{display:grid!important;grid-template-columns:1.5fr 1fr;column-gap:50px;align-items:end;margin-bottom:32px!important}
+.ot-home .ot-cinema-experiences .head .eyebrow,.ot-home .ot-cinema-stays .head .eyebrow{grid-column:1/-1;margin-bottom:12px;color:#a71728!important;font-size:12px}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage.ot-clean-exp-stage{display:grid!important;grid-template-columns:1.5fr 1fr;gap:0!important;border:0!important;border-radius:8px!important;overflow:hidden;background:#17251f!important;min-height:435px;box-shadow:none!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-image-well{height:100%;min-height:435px;aspect-ratio:auto!important;border-radius:0!important;background:#18271e!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage-photo img{object-fit:cover!important;filter:none!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-content{padding:40px 36px!important;margin:0!important;background:#17251f!important;border:0!important;box-shadow:none!important;border-radius:0!important;display:flex;justify-content:center;flex-direction:column;color:white!important;position:relative!important;inset:auto!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-content :is(h3,p,a,span){color:white}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage h3{font-size:clamp(2.1rem,3.5vw,3.3rem);line-height:1.05;margin:16px 0}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-category{background:transparent!important;border:0!important;padding:0!important;color:#efc4bc!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-duration{color:#e0e6df!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-copy p{color:#d5e0d7!important;line-height:1.65;font-size:15px}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-actions{margin-top:20px;gap:10px}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-detail{background:transparent!important;color:white!important;border-color:#ffffff66!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-quote{background:#B91D2E!important;color:white!important;border-color:#B91D2E!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-controls{bottom:14px!important;left:14px!important;right:auto!important;top:auto!important;background:#141e17a8!important;backdrop-filter:blur(8px);padding:5px 8px;border-radius:50px}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage-controls button{background:transparent!important;border:0!important;color:white!important;min-width:33px;min-height:33px}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage-controls span{color:white!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail{display:flex!important;gap:12px!important;padding:14px 0 6px!important;overflow-x:auto!important;scroll-snap-type:x proximity}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview{flex:1 0 142px;min-width:142px;max-width:none;background:transparent!important;padding:0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;scroll-snap-align:start;text-align:left;transition:transform 500ms var(--cinema-curve)}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview[aria-pressed=true]{border-bottom-color:#B91D2E!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-photo{height:96px!important;aspect-ratio:auto!important;border-radius:5px!important;overflow:hidden}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview img{transition:transform 800ms var(--cinema-curve)}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview:hover img{transform:scale(1.04)}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview span{color:#19201d!important;font-size:13px;font-weight:650;display:block;padding:8px 2px}
+.ot-home .ot-cinema-travel{background:#17251f;padding:65px max(56px,calc((100vw - 1200px)/2));display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:44px}
+.ot-route.ot-home .ot-cinema-travel h2{color:#fff;font-size:clamp(2.1rem,3.5vw,3.6rem);margin:0 0 15px}
+.ot-route.ot-home .ot-cinema-travel p{color:#dbe2d9;line-height:1.6}
+.ot-home .ot-cinema-travel .btn{background:#b91d2e!important;color:white!important;padding:14px 20px;border-radius:8px}
+.ot-home .ot-cinema-travel .dual-next{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ot-home .ot-cinema-travel .dual-next article,.ot-home .ot-cinema-travel .dual-next .next-card{background:#fff!important;color:#19201d!important;border-radius:8px!important}
+.ot-home .ot-cinema-gallery{scroll-margin-top:90px}
+.ot-home .ot-editorial-home :is(button,a,select):focus-visible{outline:3px solid #ea7e86!important;outline-offset:4px}
+body:has(.ot-route.ot-home) .nav.ot-premium-nav.ot-home-nav-glass{background:#111e18b5!important;border-color:#ffffff3d!important;box-shadow:none!important;backdrop-filter:blur(16px)}
+body:has(.ot-route.ot-home) .nav.ot-premium-nav.ot-home-nav-glass :is(.ot-premium-wordmark,.ot-premium-wordmark span,nav>a,nav>.nav-group>button,.lang-trigger){color:#fff!important}
+body:has(.ot-route.ot-home) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-current=page]{background:#ffffff26!important}
+@keyframes otEditorialEnter{from{opacity:0;transform:translateY(24px);clip-path:inset(0 0 8% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .ot-home .ot-cinema-copy>*{animation:otEditorialEnter 850ms var(--cinema-curve) both}
+ .ot-home .ot-cinema-copy h1{animation-delay:110ms}.ot-home .ot-cinema-copy .ot-cinema-intro{animation-delay:220ms}.ot-home .ot-cinema-copy .ot-cinema-explore{animation-delay:330ms}
+ .ot-home .ot-editorial-pending{opacity:0;transform:translateY(24px);clip-path:inset(0 0 8% 0)}
+ .ot-home .ot-editorial-pending.ot-editorial-visible{animation:otEditorialEnter 800ms var(--cinema-curve) both}
+ .ot-home .ot-discovery-bento article:nth-child(2){animation-delay:90ms}.ot-home .ot-discovery-bento article:nth-child(3){animation-delay:180ms}
+ .ot-home .ot-cinema-experiences .ot-exp-stage-photo{transition:opacity 850ms var(--cinema-curve)!important}
+ .ot-home .ot-cinema-experiences .ot-exp-stage-copy{animation:otEditorialEnter 650ms var(--cinema-curve) both}
+}
+@media(max-width:767px){
+ .ot-home .ot-cinema-hero{height:clamp(480px,68svh,620px)}
+ .ot-home .ot-cinema-media :is(img,video){object-position:58% 50%;transform:none}
+ .ot-home .ot-cinema-shade{background:linear-gradient(0deg,#101b16dc,rgba(16,27,22,.48) 55%,#101b1630)}
+ .ot-home .ot-cinema-copy{width:calc(100% - 40px);padding:74px 0 104px}
+ .ot-route.ot-home .ot-cinema-copy h1{font-size:clamp(3rem,11vw,4.8rem);line-height:.97}
+ .ot-route.ot-home .ot-cinema-copy .ot-cinema-intro{font-size:15px;line-height:1.5;margin:17px 0 12px}
+ .ot-route.ot-home .ot-cinema-copy .ot-cinema-location{font-size:11px;margin-bottom:14px;letter-spacing:.03em}
+ .ot-home .ot-cinema-search{width:calc(100% - 34px);margin-top:-63px}
+ .ot-home .ot-cinema-search .hero-search{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:10px!important;border-radius:13px!important}
+ .ot-home .ot-cinema-search .hero-search button[type=submit]{min-height:48px;font-size:12px}
+ .ot-home .ot-cinema-search .hero-search button[type=submit] svg{display:none}
+ .ot-home .ot-cinema-links{width:calc(100% - 34px);margin-top:14px;padding-bottom:12px}
+ .ot-home .ot-cinema-links button{padding:8px 4px;flex-direction:column;justify-content:center;gap:5px;font-size:11px;text-align:center}
+ .ot-home .ot-cinema-links button svg:last-child{display:none}
+ .ot-home .ot-cinema-discovery,.ot-route.ot-home .ot-cinema-experiences .ot-experiences,.ot-route.ot-home .ot-cinema-stays .ot-premium-stays{width:calc(100% - 36px);padding:48px 0!important}
+ .ot-home .ot-editorial-heading,.ot-route.ot-home .ot-cinema-experiences .head,.ot-route.ot-home .ot-cinema-stays .head{display:block!important;margin-bottom:23px!important}
+ .ot-home .ot-editorial-heading h2{margin-bottom:13px}
+ .ot-home .ot-editorial-heading p{font-size:14px;line-height:1.6}
+ .ot-home .ot-discovery-bento{grid-template-columns:1fr 1fr;grid-auto-rows:155px;gap:9px}
+ .ot-home .ot-discovery-bento article:first-child{grid-row:span 2;grid-column:span 2}
+ .ot-home .ot-discovery-caption{padding:28px 11px 11px;gap:6px}
+ .ot-home .ot-discovery-caption h3{font-size:1.35rem!important}
+ .ot-home .ot-discovery-bento article:first-child .ot-discovery-caption h3{font-size:2rem!important}
+ .ot-home .ot-discovery-arrow{width:32px;height:32px}.ot-home .ot-discovery-arrow svg{width:17px}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage.ot-clean-exp-stage{display:flex!important;flex-direction:column;min-height:0}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-image-well{min-height:0;height:auto!important;aspect-ratio:4/3!important}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-content{padding:22px 18px!important}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage h3{font-size:2.3rem;margin:12px 0}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-controls{top:12px!important;bottom:auto!important}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-actions{display:flex;flex-wrap:wrap}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-actions a{flex:1;font-size:12px;padding:11px}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-preview{min-width:117px;flex:0 0 117px}
+ .ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-photo{height:82px!important}
+ .ot-home .ot-cinema-travel{padding:45px 18px;display:block}
+ .ot-home .ot-cinema-travel .dual-next{margin-top:22px;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.ot-home .ot-editorial-home *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ot-home .ot-editorial-pending{opacity:1;transform:none;clip-path:none}}
+/* Reset legacy preview layout, so the new composition is a cinematic split plus filmstrip. */
+.ot-route.ot-home .ot-cinema-experiences .ot-experiences .ot-exp-showcase{display:block!important;grid-template-columns:none!important;background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage.ot-clean-exp-stage{grid-template-rows:1fr;position:relative}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-image-well{grid-column:1;grid-row:1;min-width:0;position:relative}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-content{grid-column:2;grid-row:1;min-width:0;min-height:435px}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-controls{position:absolute!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail{max-height:none!important;max-width:none!important;grid-template-columns:none!important;align-items:start!important;width:100%;overflow-y:hidden!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail .ot-exp-preview{display:block!important;min-height:0!important;height:auto!important;position:relative!important;outline:none!important;border:0!important;box-shadow:none!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail .ot-exp-preview[aria-pressed=true]{box-shadow:inset 0 -2px #B91D2E!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail .ot-exp-preview-photo{width:100%!important;max-width:none!important}
+.ot-home .ot-cinema-search .ot-datefield{position:relative!important}
+.ot-home .ot-cinema-search .ot-datefield input[type=text]{padding-inline:10px 31px!important;font-size:14px!important}
+.ot-home .ot-cinema-search .ot-datefield .ot-datefield-calendar{position:absolute!important;top:50%!important;right:6px!important;left:auto!important;transform:translateY(-50%)!important;width:27px!important;height:30px!important;min-height:0!important;display:grid!important;place-items:center;padding:0!important;background:transparent!important;border:none!important;color:#555D55!important}
+@media(max-width:767px){.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage .ot-exp-stage-content{min-height:0}.ot-home .ot-cinema-search .ot-datefield input[type=text]{font-size:12px!important;padding-inline:8px 28px!important}}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail{flex-flow:row nowrap!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail .ot-exp-preview{flex:1 0 142px!important;width:auto!important;max-width:none!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-stage-controls{transform:none!important}
+.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail .ot-exp-preview:focus-visible{outline:2px solid #B91D2E!important;outline-offset:-2px}
+@media(max-width:767px){.ot-route.ot-home .ot-cinema-experiences .ot-exp-preview-rail .ot-exp-preview{flex:0 0 117px!important}}

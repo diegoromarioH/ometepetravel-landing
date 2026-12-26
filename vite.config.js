@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
+import tailwindcss from "@tailwindcss/vite";
 
 // Vite 8 uses Rolldown's codeSplitting.groups rather than Rollup manualChunks.
 // Stable third-party modules are cached independently of the rapidly changing catalog UI.
 export default defineConfig({
+  plugins: [tailwindcss()],
   build: {
     rolldownOptions: {
       output: {
