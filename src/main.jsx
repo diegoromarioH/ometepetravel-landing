@@ -325,7 +325,7 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
   rewrite();const obs=new MutationObserver(rewrite);obs.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
   return()=>obs.disconnect();
  },[lang,clean]);
- return <><Nav home={clean==='inicio'||clean==='destinos'} lang={lang} onLanguage={switchLanguage} L={L} go={nav} menu={menu} setMenu={setMenu} session={guestSession}/><MobileIsland lang={lang} onLanguage={switchLanguage} L={L} go={nav} session={guestSession}/><main className={'ot-route ot-app-public ot-app-'+clean.split('/')[0]+(clean==='inicio'?' ot-home':'')}><div className="ot-route-content" key={clean}><Router clean={clean} L={L} go={nav} session={guestSession} authReady={authReady}/><EditorialFaq route={clean==='inicio'?'':clean} lang={lang}/></div></main><Footer L={L} go={nav} session={guestSession}/></>}
+ return <><Nav home={clean==='inicio'||clean==='destinos'} lang={lang} onLanguage={switchLanguage} L={L} go={nav} menu={menu} setMenu={setMenu} session={guestSession}/><MobileIsland routeKey={path} lang={lang} onLanguage={switchLanguage} L={L} go={nav} session={guestSession}/><main className={'ot-route ot-app-public ot-app-'+clean.split('/')[0]+(clean==='inicio'?' ot-home':'')}><div className="ot-route-content" key={clean}><Router clean={clean} L={L} go={nav} session={guestSession} authReady={authReady}/><EditorialFaq route={clean==='inicio'?'':clean} lang={lang}/></div></main><Footer L={L} go={nav} session={guestSession}/></>}
 function Router({clean,L,go,session,authReady}){
   if(!publicRouteVisible(clean==='inicio'?'':clean))return <StatusPage title="Página no publicada"/>;
   const [section,slug] = clean.split('/');
@@ -398,11 +398,12 @@ function Nav({session,lang,onLanguage,home=false}){
         {open===name&&<div className="nav-submenu">{destination.map(([label,url])=><a href={url} key={url} aria-current={navActive(url)?"page":undefined}>{tr(label)}</a>)}</div>}</div>)}<a href={localizedPath(lang,"/")+"#galeria"}>{tr("Galería")}</a></nav>
   <a className="ot-global-plan" href={localizedPath(lang,"/reservar")}>{tr("Planificar viaje")}</a><button type="button" className="ot-app-nav-save" aria-label={({es:"Guardados",en:"Saved",de:"Gespeichert"})[lang]} onClick={()=>setSavedOpen(true)}><Heart size={21}/></button><LanguagePicker lang={lang} onLanguage={onLanguage}/><SavedSheet lang={lang} open={savedOpen} onClose={()=>setSavedOpen(false)}/></header>;
 }
-function MobileIsland({session,lang,onLanguage}){
+function MobileIsland({session,lang,onLanguage,routeKey}){
   const [open,setOpen]=useState(false);
   const [savedOpen,setSavedOpen]=useState(false);
   const reduce=useReducedMotion();
   const trigger=React.useRef(null);
+  useEffect(()=>setOpen(false),[routeKey]);
   useEffect(()=>{
     document.body.classList.toggle('mobile-menu-open',open);
     function escape(e){if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}
@@ -419,7 +420,7 @@ function MobileIsland({session,lang,onLanguage}){
       <motion.button whileTap={reduce?undefined:{scale:.96}} type="button" className="ot-app-saved-trigger" onClick={()=>{setOpen(false);setSavedOpen(true)}}><span className="ot-premium-tab-icon"><Heart size={21}/></span><span>{savedLabel}</span></motion.button>
       <button ref={trigger} type="button" className="island-trigger" aria-expanded={open} aria-controls="mobile-navigation" onClick={()=>setOpen(v=>!v)}><span className="ot-premium-tab-icon">{open?<X size={21}/>:<Menu size={21}/>}</span><span>{open?names.close:names.more}</span></button>
     </div>
-    {open&&<><div className="island-backdrop" onClick={()=>setOpen(false)}></div><nav id="mobile-navigation" className="island-panel" aria-label={tr("Navegación móvil")}>{[...links,...(GUEST_ACCESS_ENABLED?[session?['Mis viajes','/mis-viajes']:['Iniciar sesión','/iniciar-sesion']]:[])].map(([name,url])=><a href={localizedPath(lang,url)} key={url} aria-current={navActive(url)?'page':undefined} onClick={()=>setOpen(false)}>{tr(name)}</a>)}<LanguagePicker lang={lang} onLanguage={onLanguage}/></nav></>}
+    {open&&<><div className="island-backdrop" onClick={()=>setOpen(false)}></div><nav id="mobile-navigation" className="island-panel" aria-label={tr("Navegación móvil")}>{[...links,...(GUEST_ACCESS_ENABLED?[session?['Mis viajes','/mis-viajes']:['Iniciar sesión','/iniciar-sesion']]:[])].map(([name,url])=><a href={localizedPath(lang,url)} key={url} aria-current={navActive(url)?'page':undefined} onClick={()=>setOpen(false)}>{tr(name)}</a>)}<a href={localizedPath(lang,"/")+"#galeria"}>{tr("Galería")}</a><a href={localizedPath(lang,"/reservar")}>{tr("Planificar viaje")}</a><LanguagePicker lang={lang} onLanguage={onLanguage}/></nav></>}
     <SavedSheet lang={lang} open={savedOpen} onClose={()=>setSavedOpen(false)}/>
   </div>;
 }
