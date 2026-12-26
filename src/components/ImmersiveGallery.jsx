@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Maximize2,Play,Pause,X} from 'lucide-react';
-import './immersive-gallery.css';
+
 
 const wrap=(index,total)=>((index%total)+total)%total;
 const number=value=>String(value).padStart(2,'0');
@@ -29,30 +29,30 @@ function categoryOf(photo){
 
 function Filmstrip({photos,index,onSelect,tr}){
   if(!photos.length)return null;
-  return <div className="ot-ig-rail" role="group" aria-label={tr('Seleccionar foto')}>
+  return <div className="ref-gal-rail" role="group" aria-label={tr('Seleccionar foto')}>
     {galleryPreviewWindow(index,photos.length).map(({index:photoIndex,offset})=>{
       const preview=photos[photoIndex];
-      return <button type="button" key={photoIndex} className="ot-ig-thumb" data-offset={offset}
+      return <button type="button" key={photoIndex} className="ref-gal-thumb" data-offset={offset}
         style={{'--ig-offset':offset,'--ig-distance':Math.abs(offset)}}
         aria-current={photoIndex===index?'true':undefined}
         aria-label={`${tr('Foto')} ${photoIndex+1}: ${preview.place||'Ometepe'}`}
         onClick={()=>onSelect(photoIndex)}>
-        <img src={preview.img} alt="" loading="lazy" decoding="async" draggable={false}/><span className="ot-ig-thumb-label">{preview.place||'Ometepe'}</span>
+        <img src={preview.img} alt="" loading="lazy" decoding="async" draggable={false}/><span className="ref-gal-thumb-label">{preview.place||'Ometepe'}</span>
       </button>;
     })}
   </div>;
 }
 
 function Controls({index,total,tr,onSelect,playing,onPlayToggle}){
-  return <div className="ot-ig-control-row">
-    <span className="ot-ig-count" aria-label={`${tr('Foto')} ${index+1} / ${total}`}>{number(index+1)} / {number(total)}</span>
-    {total>1&&<div className="ot-ig-navigation">
-      <button type="button" className="ot-ig-control" aria-label={tr('Foto anterior')}
+  return <div className="ref-gal-control-row">
+    <span className="ref-gal-count" aria-label={`${tr('Foto')} ${index+1} / ${total}`}>{number(index+1)} / {number(total)}</span>
+    {total>1&&<div className="ref-gal-navigation">
+      <button type="button" className="ref-gal-control" aria-label={tr('Foto anterior')}
         onClick={()=>onSelect(wrap(index-1,total))}><ArrowLeft size={22}/></button>
-      {onPlayToggle&&<button type="button" className="ot-ig-control ot-ig-play"
+      {onPlayToggle&&<button type="button" className="ref-gal-control ref-gal-play"
         aria-label={tr(playing?'Pausar galería':'Reproducir galería')} aria-pressed={playing}
         onClick={onPlayToggle}>{playing?<Pause size={18} fill="currentColor"/>:<Play size={18} fill="currentColor"/>}</button>}
-      <button type="button" className="ot-ig-control" aria-label={tr('Siguiente foto')}
+      <button type="button" className="ref-gal-control" aria-label={tr('Siguiente foto')}
         onClick={()=>onSelect(wrap(index+1,total))}><ArrowRight size={22}/></button>
     </div>}
   </div>;
@@ -62,7 +62,7 @@ function useSwipe(onStep){
   const touch=useRef(null);
   return {
     onTouchStart(event){
-      if(event.target.closest?.('.ot-ig-filters,.ot-ig-navigation,.ot-ig-toolbar,.ot-ig-rail'))return;
+      if(event.target.closest?.('.ref-gal-filters,.ref-gal-navigation,.ref-gal-toolbar,.ref-gal-rail'))return;
       const finger=event.touches[0];
       touch.current=finger&&event.touches.length===1?{x:finger.clientX,y:finger.clientY}:null;
     },
@@ -82,9 +82,9 @@ function ExpandedViewer({photos,index,onSelect,tr}){
   const photo=photos[index];
   const label=photo.place||'Ometepe';
   const swipe=useSwipe(step=>onSelect(wrap(index+step,photos.length)));
-  return <div className="ot-ig-viewer-expanded" {...swipe}>
-    <img key={photo.img} className="ot-ig-expanded-image" src={photo.img} alt={photo.alt||label} decoding="async" draggable={false}/>
-    <div className="ot-ig-expanded-caption" aria-live="polite">
+  return <div className="ref-gal-viewer-expanded" {...swipe}>
+    <img key={photo.img} className="ref-gal-expanded-image" src={photo.img} alt={photo.alt||label} decoding="async" draggable={false}/>
+    <div className="ref-gal-expanded-caption" aria-live="polite">
       <strong>{label}</strong>
       {photo.credit&&<span>{photo.credit}</span>}
     </div>
@@ -126,36 +126,36 @@ export default function ImmersiveGallery({photos,tr}){
   function openPhoto(){setPlaying(false);setIsOpen(true)}
   const label=photo.place||'Ometepe';
 
-  return <section className="ot-photo-gallery ot-immersive-gallery" aria-label={tr('Galería')} onKeyDown={handleKeys}>
-    <div className="ot-ig-stage" {...swipe}>
-      <img key={photo.img} className="ot-ig-image" src={photo.img} alt={photo.alt||label}
+  return <section className="ref-photo-gallery" aria-label={tr('Galería')} onKeyDown={handleKeys}>
+    <div className="ref-gal-stage" {...swipe}>
+      <img key={photo.img} className="ref-gal-image" src={photo.img} alt={photo.alt||label}
         loading="lazy" decoding="async" draggable={false}/>
-      <div className="ot-ig-shade" aria-hidden="true"/>
-      <header className="ot-ig-toolbar">
-        <span className="ot-ig-kicker">{tr('Galería')}</span>
+      <div className="ref-gal-shade" aria-hidden="true"/>
+      <header className="ref-gal-toolbar">
+        <span className="ref-gal-kicker">{tr('Galería')}</span>
         <Controls index={activeIndex} total={visible.length} tr={tr} onSelect={selectPhoto}
           playing={playing} onPlayToggle={()=>setPlaying(value=>!value)}/>
-        <button type="button" className="ot-ig-expand" onClick={openPhoto}>
+        <button type="button" className="ref-gal-expand" onClick={openPhoto}>
           {tr('Ampliar foto')} <Maximize2 size={16}/>
         </button>
       </header>
-      <div className="ot-ig-content">
-        <div className="ot-ig-caption" aria-live={playing?'off':'polite'} aria-atomic="true">
+      <div className="ref-gal-content">
+        <div className="ref-gal-caption" aria-live={playing?'off':'polite'} aria-atomic="true">
           <h2>{tr('Galería')} <em>Ometepe</em></h2>
           <p>{label}{photo.credit?' · '+photo.credit:''}</p>
         </div>
-        {categories.length>0&&<div className="ot-ig-filters" role="group" aria-label={tr('Categoría')}>
+        {categories.length>0&&<div className="ref-gal-filters" role="group" aria-label={tr('Categoría')}>
           {['',...categories].map(value=><button key={value} type="button" aria-pressed={value===activeCategory} onClick={()=>chooseCategory(value)}>{tr(value||'Todas')}</button>)}
         </div>}
         <Filmstrip photos={visible} index={activeIndex} onSelect={selectPhoto} tr={tr}/>
       </div>
     </div>
-    <dialog ref={dialog} className="ot-ig-dialog" aria-label={tr('Galería')}
+    <dialog ref={dialog} className="ref-gal-dialog" aria-label={tr('Galería')}
       onClose={()=>setIsOpen(false)} onKeyDown={handleKeys}>
       {isOpen&&<>
-        <div className="ot-ig-dialog-header">
+        <div className="ref-gal-dialog-header">
           <strong>{tr('Ometepe en imágenes')}</strong>
-          <button type="button" className="ot-ig-control ot-ig-close" aria-label={tr('Cerrar')}
+          <button type="button" className="ref-gal-control ref-gal-close" aria-label={tr('Cerrar')}
             onClick={()=>dialog.current.close()}><X size={24}/></button>
         </div>
         <ExpandedViewer photos={visible} index={activeIndex} onSelect={selectPhoto} tr={tr}/>
