@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {motion,AnimatePresence,useReducedMotion} from 'framer-motion';
+import {AnimatePresence,useReducedMotion} from 'framer-motion';
+import * as motion from 'framer-motion/m';
 import {Heart,X,Search,ArrowUpRight,ChevronLeft,ChevronRight,SlidersHorizontal} from 'lucide-react';
 export const spring={type:'spring',stiffness:380,damping:32};
 export const curve=[.22,1,.36,1];
