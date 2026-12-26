@@ -1,20 +1,20 @@
 @import "tailwindcss/utilities";
 /* Premium app system: public routes only. No shared admin selectors. */
-body:has(.ot-app-public){--app-bg:#F8F9FA;--app-ink:#121417;--app-sub:#535960;--app-red:#BC1B2D;--app-line:#e2e5e8;--app-dark:#0B0D0E;--app-curve:cubic-bezier(.22,1,.36,1);--app-radius:26px;--brand:#BC1B2D;--brand-deep:#BC1B2D;--brand-dark:#121417;--brand-soft:#fbecef;--ink:#121417;--muted:#535960;--line:#e2e5e8;--ot-action:#BC1B2D;--ot-action-hover:#a11727;--ot-charcoal:#121417;--ot-text-secondary:#535960;--ot-border:#e2e5e8;--ot-blush:#fbecef;background:#F8F9FA}
-.ot-route.ot-app-public{background:var(--app-bg)!important;color:var(--app-ink);font-family:Manrope,system-ui,sans-serif}
-.ot-route.ot-app-public :is(h1,h2,h3,h4){font-family:'Bricolage Grotesque',Manrope,system-ui,sans-serif;letter-spacing:-.045em;font-weight:680;text-wrap:balance;color:var(--app-ink)}
+body:has(.ot-app-public){--app-bg:#F6F7F5;--app-ink:#111312;--app-sub:#505750;--app-red:#C8F135;--app-line:#E8EAE6;--app-dark:#0D0F0E;--app-curve:cubic-bezier(.22,1,.36,1);--app-radius:26px;--brand:#111312;--brand-deep:#0D0F0E;--brand-dark:#111312;--brand-soft:#EDF4D4;--ink:#111312;--muted:#505750;--line:#E8EAE6;--ot-action:#C8F135;--ot-action-hover:#B7E024;--ot-charcoal:#111312;--ot-text-secondary:#505750;--ot-border:#E8EAE6;--ot-blush:#EDF4D4;background:#F6F7F5}
+.ot-route.ot-app-public{background:var(--app-bg)!important;color:var(--app-ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.ot-route.ot-app-public :is(h1,h2,h3,h4){font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.045em;font-weight:680;text-wrap:balance;color:var(--app-ink)}
 .ot-route.ot-app-public .page{max-width:1240px!important;width:100%;margin:0 auto!important;background:transparent!important;padding:128px 32px 76px!important;min-height:60vh}
 .ot-route.ot-app-public .page>.head,.ot-route.ot-app-public .ot-blog-hero{padding:0 0 24px!important;border:0!important;margin:0 0 24px!important;max-width:100%!important;background:transparent!important;box-shadow:none!important}
 .ot-route.ot-app-public .page>.head h1,.ot-route.ot-app-public .ot-blog-hero h1{font-size:clamp(2.35rem,5vw,4.65rem)!important;line-height:1.02;max-width:990px;margin:9px 0 14px;color:var(--app-ink)!important}
 .ot-route.ot-app-public .page>.head p:not(.eyebrow),.ot-route.ot-app-public .ot-blog-hero p:not(.eyebrow){color:var(--app-sub)!important;font-size:clamp(.95rem,1.35vw,1.12rem);line-height:1.65;max-width:780px}
-.ot-route.ot-app-public .eyebrow{color:var(--app-red)!important;font-size:11px;letter-spacing:.09em;font-weight:800}
-.ot-route.ot-app-public :is(.btn:not(.ghost),button[type=submit]:not(.ro-cookie-link)){background:var(--app-red)!important;color:#fff!important;border-color:var(--app-red)!important;border-radius:999px!important;min-height:44px}
+.ot-route.ot-app-public .eyebrow{color:#555e35!important;font-size:11px;letter-spacing:.09em;font-weight:800}
+.ot-route.ot-app-public :is(.btn:not(.ghost),button[type=submit]:not(.ro-cookie-link)){background:var(--app-red)!important;color:#111312!important;border-color:var(--app-red)!important;border-radius:999px!important;min-height:44px}
 .ot-route.ot-app-public .btn.ghost{color:var(--app-ink)!important;background:white!important;border:1px solid var(--app-line)!important;border-radius:999px!important;min-height:44px}
 .ot-route.ot-app-public :is(.btn,.ot-app-save,.ot-app-pills button,.ot-cinema-links button){transition:transform .42s var(--app-curve)}
 .ot-route.ot-app-public :is(.btn,.ot-app-save,.ot-cinema-links button):active{transform:scale(.96)}
-.ot-route.ot-app-public :is(a,button,input,select,textarea):focus-visible{outline:3px solid #b91b2d!important;outline-offset:3px}
+.ot-route.ot-app-public :is(a,button,input,select,textarea):focus-visible{outline:3px solid #111312!important;outline-offset:3px}
 .ot-route.ot-app-public :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:15px!important;border-color:var(--app-line)!important;background:white;color:var(--app-ink);min-width:0}
-.ot-route.ot-app-public :is(.ro-hcard,.motogrid>article,.guidegrid>article,.ot-blog-grid>article,.ro-exp-card,.destination-card,.transportcard,.seo-faq-grid>article,.policygrid>article,.roomgrid>article,.ot-ferry-next,.ro-wizard,.contact-card,.hotel-section,.article,.ro-detail-media-wrap){border-radius:var(--app-radius)!important;border-color:var(--app-line)!important;box-shadow:0 10px 38px -30px #12141755!important}
+.ot-route.ot-app-public :is(.ro-hcard,.motogrid>article,.guidegrid>article,.ot-blog-grid>article,.ro-exp-card,.destination-card,.transportcard,.seo-faq-grid>article,.policygrid>article,.roomgrid>article,.ot-ferry-next,.ro-wizard,.contact-card,.hotel-section,.article,.ro-detail-media-wrap){border-radius:var(--app-radius)!important;border-color:var(--app-line)!important;box-shadow:0 10px 38px -30px #11131255!important}
 .ot-route.ot-app-public :is(.ro-hcard,.motogrid>article,.guidegrid>article,.ot-blog-grid>article,.ro-exp-card,.destination-card,.transportcard,.seo-faq-grid>article,.policygrid>article,.roomgrid>article,.ro-wizard,.article){background:#fff!important;color:var(--app-ink)!important}
 .ot-route.ot-app-public :is(.ro-hcard-media-wrap,.ro-hcard-media,.ro-hcard-carousel,.ro-exp-media,.motogrid>article>img){overflow:hidden;border-radius:22px!important}
 .ot-route.ot-app-public :is(.ro-hcard,.motogrid>article,.ro-exp-card,.destination-card) img{transition:transform .8s var(--app-curve)}
@@ -25,7 +25,7 @@ body:has(.ot-app-public){--app-bg:#F8F9FA;--app-ink:#121417;--app-sub:#535960;--
 .ot-route.ot-app-public .ro-hcard-media{position:relative!important}
 .ot-route.ot-app-public .ro-hcard-carousel{aspect-ratio:4/3!important}
 .ot-route.ot-app-public .ro-hcard-body{padding:12px 10px 10px!important}
-.ot-route.ot-app-public .ro-hcard-type{background:#121417b0!important;color:white!important;border:1px solid #ffffff60!important;backdrop-filter:blur(12px);border-radius:999px!important}
+.ot-route.ot-app-public .ro-hcard-type{background:#111312b0!important;color:white!important;border:1px solid #ffffff60!important;backdrop-filter:blur(12px);border-radius:999px!important}
 .ot-route.ot-app-public .ro-hcard-rating{right:58px!important}
 .ot-route.ot-app-public .ro-hcard-bottom{gap:8px!important}
 .ot-route.ot-app-public .ro-hcard-price strong{color:var(--app-ink)!important}
@@ -36,7 +36,7 @@ body:has(.ot-app-public){--app-bg:#F8F9FA;--app-ink:#121417;--app-sub:#535960;--
 .ot-route.ot-app-public .ot-app-pills{display:flex;gap:8px;overflow-x:auto;padding:4px 0 18px;scrollbar-width:none;max-width:100%;margin-bottom:8px}
 .ot-route.ot-app-public .ot-app-pills button{position:relative;isolation:isolate;flex:none;min-height:44px;padding:10px 19px;color:var(--app-ink);font-weight:700;font-size:13px;background:white;border:1px solid var(--app-line);border-radius:999px}
 .ot-route.ot-app-public .ot-app-pills button[aria-pressed=true]{color:white;background:transparent;border-color:transparent}
-.ot-app-pill-bg{position:absolute;inset:0;z-index:-1;background:#121417;border-radius:999px}
+.ot-app-pill-bg{position:absolute;inset:0;z-index:-1;background:#111312;border-radius:999px}
 .ot-route.ot-app-public .ot-app-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .ot-route.ot-app-public .ot-app-photo-card{position:relative;min-width:0;aspect-ratio:4/4.25;overflow:hidden;border-radius:28px;background:#30343b;box-shadow:0 13px 30px -24px #0009}
 .ot-route.ot-app-public .ot-app-photo-card:nth-child(3n+1){aspect-ratio:4/4.25}
@@ -48,9 +48,9 @@ body:has(.ot-app-public){--app-bg:#F8F9FA;--app-ink:#121417;--app-sub:#535960;--
 .ot-app-photo-info span{display:inline-block;background:#ffffff26;border:1px solid #ffffff44;border-radius:999px;padding:6px 11px;backdrop-filter:blur(10px);font-size:11px;font-weight:700}
 .ot-route.ot-app-public .ot-app-photo-info h3{font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.08;margin:10px 0 7px;color:#fff!important}
 .ot-app-photo-info small{display:flex;align-items:center;gap:5px;font-size:12px;color:#f1f3f5}
-.ot-app-photo-arrow{position:absolute;right:17px;bottom:19px;z-index:1;border-radius:50%;background:#fff;color:#121417;width:40px;height:40px;display:grid;place-items:center}
-.ot-app-save{position:absolute!important;z-index:5;top:12px!important;right:12px!important;width:43px!important;height:43px!important;min-height:43px!important;display:grid!important;place-items:center;background:#12141770!important;color:#fff!important;border:1px solid #ffffff80!important;backdrop-filter:blur(13px);border-radius:50%!important;padding:0!important;box-shadow:none!important}
-.ot-app-save[aria-pressed=true]{background:#fff!important;color:#b91b2d!important;border-color:#fff!important}
+.ot-app-photo-arrow{position:absolute;right:17px;bottom:19px;z-index:1;border-radius:50%;background:#fff;color:#111312;width:40px;height:40px;display:grid;place-items:center}
+.ot-app-save{position:absolute!important;z-index:5;top:12px!important;right:12px!important;width:43px!important;height:43px!important;min-height:43px!important;display:grid!important;place-items:center;background:#11131270!important;color:#fff!important;border:1px solid #ffffff80!important;backdrop-filter:blur(13px);border-radius:50%!important;padding:0!important;box-shadow:none!important}
+.ot-app-save[aria-pressed=true]{background:#C8F135!important;color:#111312!important;border-color:#C8F135!important}
 .ot-route.ot-app-public .destination-card{position:relative;overflow:hidden;max-width:420px;min-height:275px}
 .ot-route.ot-app-public .destination-card button:not(.ot-app-save){height:100%;border-radius:26px!important}
 .ot-route.ot-app-public .destination-card .destination-copy h3{color:white!important}
@@ -65,17 +65,17 @@ body:has(.ot-app-public){--app-bg:#F8F9FA;--app-ink:#121417;--app-sub:#535960;--
 .ot-route.ot-app-public .hotel-section h2{font-size:clamp(1.55rem,2.8vw,2.25rem)}
 .ot-app-booking-bar{display:none}
 .ot-route.ot-app-public .ro-wizard{max-width:840px!important;margin:0 auto!important;padding:24px!important}
-.ot-route.ot-app-public .ro-wizard-progress{background:#f4f5f6!important;border-radius:22px!important;padding:14px!important}
-.ot-route.ot-app-public .ro-wizard-dot.active span,.ot-route.ot-app-public .ro-wizard-dot.done span,.ot-route.ot-app-public .ro-choice.active{background:var(--app-red)!important;color:white!important;border-color:var(--app-red)!important}
-.ot-app-calendar{background:#fff;border:1px solid #e2e5e8;border-radius:24px;padding:16px;max-width:440px;margin:12px auto 24px}
+.ot-route.ot-app-public .ro-wizard-progress{background:#F6F7F5!important;border-radius:22px!important;padding:14px!important}
+.ot-route.ot-app-public .ro-wizard-dot.active span,.ot-route.ot-app-public .ro-wizard-dot.done span,.ot-route.ot-app-public .ro-choice.active{background:var(--app-red)!important;color:#111312!important;border-color:var(--app-red)!important}
+.ot-app-calendar{background:#fff;border:1px solid #E8EAE6;border-radius:24px;padding:16px;max-width:440px;margin:12px auto 24px}
 .ot-app-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;text-transform:capitalize}
-.ot-app-cal-head button{display:grid;place-items:center;border:0;background:#f2f3f5;border-radius:50%;width:40px;height:40px;color:#121417}
-.ot-app-cal-head button:disabled{opacity:.3}.ot-app-calendar p{font-size:12px;text-align:center;color:#535960;margin:8px 0 14px}
+.ot-app-cal-head button{display:grid;place-items:center;border:0;background:#F6F7F5;border-radius:50%;width:40px;height:40px;color:#111312}
+.ot-app-cal-head button:disabled{opacity:.3}.ot-app-calendar p{font-size:12px;text-align:center;color:#505750;margin:8px 0 14px}
 .ot-app-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;align-items:center;text-align:center}
 .ot-app-cal-grid small{font-size:11px;color:#686d74;padding:7px;text-transform:uppercase}
-.ot-app-cal-grid button{min-height:39px;min-width:0;background:transparent;border:none;border-radius:12px;color:#121417;font-weight:650}
-.ot-app-cal-grid button:disabled{color:#9da1a6}.ot-app-cal-grid button.inside{background:#fbe5e9;border-radius:0;color:#801626}
-.ot-app-cal-grid button.start,.ot-app-cal-grid button.end{background:#BC1B2D;color:white}
+.ot-app-cal-grid button{min-height:39px;min-width:0;background:transparent;border:none;border-radius:12px;color:#111312;font-weight:650}
+.ot-app-cal-grid button:disabled{color:#9da1a6}.ot-app-cal-grid button.inside{background:#E9F5BC;border-radius:0;color:#111312}
+.ot-app-cal-grid button.start,.ot-app-cal-grid button.end{background:#C8F135;color:#111312}
 .ot-app-cal-grid button.start{border-radius:12px 0 0 12px}.ot-app-cal-grid button.end{border-radius:0 12px 12px 0}
 .ot-route.ot-app-public .ot-ferry-next,.ot-route.ot-app-public .transportcard{padding:20px!important}
 .ot-route.ot-app-public .ot-ferry-next-time b,.ot-route.ot-app-public .ot-ferry-next-wait{color:var(--app-ink)!important}
@@ -83,66 +83,66 @@ body:has(.ot-app-public){--app-bg:#F8F9FA;--app-ink:#121417;--app-sub:#535960;--
 .ot-route.ot-app-public .ot-blog-grid .ro-exp-body{padding:18px!important}
 .ot-route.ot-app-public .seo-faq-grid{gap:12px}
 .ot-route.ot-app-public .seo-faq-grid>article{padding:18px!important}
-body:has(.ot-app-public) .ot-footer{background:#121417!important;color:white!important}
-body:has(.ot-app-public) .nav.ot-premium-nav{border-radius:999px!important;background:#fffffff2!important;border-color:#e3e5e7!important;backdrop-filter:blur(18px);box-shadow:0 8px 32px #1214170d!important}
-body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass{background:#121417a8!important;border:1px solid #ffffff38!important}
-body:has(.ot-app-public) .nav.ot-premium-nav .ot-nav-active,body:has(.ot-app-public) .nav.ot-premium-nav nav>a[aria-current=page]{border-radius:999px!important;color:#fff!important;background:#121417!important}
+body:has(.ot-app-public) .ot-footer{background:#111312!important;color:white!important}
+body:has(.ot-app-public) .nav.ot-premium-nav{border-radius:999px!important;background:#fffffff2!important;border-color:#e3e5e7!important;backdrop-filter:blur(18px);box-shadow:0 8px 32px #1113120d!important}
+body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass{background:#111312a8!important;border:1px solid #ffffff38!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-nav-active,body:has(.ot-app-public) .nav.ot-premium-nav nav>a[aria-current=page]{border-radius:999px!important;color:#fff!important;background:#111312!important}
 body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-current=page]{background:#ffffff30!important}
-.ot-app-nav-save{display:grid;place-items:center;background:#f0f1f2!important;border:0!important;border-radius:50%;color:#121417!important;width:40px;height:40px;flex:none}
-.ot-app-dialog{position:fixed!important;margin:auto!important;padding:0!important;border:0!important;border-radius:30px!important;background:transparent!important;width:min(520px,calc(100vw - 28px));max-height:80dvh;overflow:auto;color:#121417;box-shadow:0 28px 90px #0005;z-index:10000}
+.ot-app-nav-save{display:grid;place-items:center;background:#f0f1f2!important;border:0!important;border-radius:50%;color:#111312!important;width:40px;height:40px;flex:none}
+.ot-app-dialog{position:fixed!important;margin:auto!important;padding:0!important;border:0!important;border-radius:30px!important;background:transparent!important;width:min(520px,calc(100vw - 28px));max-height:80dvh;overflow:auto;color:#111312;box-shadow:0 28px 90px #0005;z-index:10000}
 .ot-app-dialog::backdrop{background:#0b0d0e80;backdrop-filter:blur(5px)}
 .ot-app-sheet{padding:23px;background:white;border-radius:30px;min-height:200px}
 .ot-app-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-.ot-app-sheet header h2{margin:0;font-size:1.5rem;color:#121417}
-.ot-app-sheet header button{display:grid;place-items:center;border:0;background:#f0f1f2;border-radius:50%;width:40px;height:40px;color:#121417}
-.ot-app-saved-list>div{position:relative;border-bottom:1px solid #e2e5e8}
-.ot-app-saved-list a{display:flex;gap:12px;align-items:center;padding:12px 50px 12px 0;color:#121417;text-decoration:none;font-weight:700}
+.ot-app-sheet header h2{margin:0;font-size:1.5rem;color:#111312}
+.ot-app-sheet header button{display:grid;place-items:center;border:0;background:#f0f1f2;border-radius:50%;width:40px;height:40px;color:#111312}
+.ot-app-saved-list>div{position:relative;border-bottom:1px solid #E8EAE6}
+.ot-app-saved-list a{display:flex;gap:12px;align-items:center;padding:12px 50px 12px 0;color:#111312;text-decoration:none;font-weight:700}
 .ot-app-saved-list a img{height:64px;width:70px;object-fit:cover;border-radius:14px}
 .ot-app-saved-list a svg{margin-left:auto}
 .ot-app-saved-list .ot-app-save{top:22px!important;right:0!important;width:36px!important;height:36px!important;min-height:36px!important}
 .ot-route.ot-app-public .ot-editorial-home{background:var(--app-bg)!important;--cinema-paper:var(--app-bg);--cinema-ink:var(--app-ink);--cinema-red:var(--app-red);--cinema-muted:var(--app-sub)}
 .ot-route.ot-app-public .ot-cinema-hero{margin:90px auto 0;width:calc(100% - 56px);max-width:1440px;border-radius:32px!important;height:clamp(480px,68svh,730px)}
 .ot-route.ot-app-public .ot-cinema-copy{padding-bottom:82px}
-.ot-route.ot-app-public .ot-cinema-copy h1{font-family:'Bricolage Grotesque',Manrope,system-ui,sans-serif;font-size:clamp(3.2rem,7vw,6.9rem);font-weight:700;letter-spacing:-.07em;line-height:.96;color:white!important}
+.ot-route.ot-app-public .ot-cinema-copy h1{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(3.2rem,7vw,6.9rem);font-weight:700;letter-spacing:-.07em;line-height:.96;color:white!important}
 .ot-route.ot-app-public .ot-cinema-copy .ot-cinema-intro{color:white!important}
 .ot-route.ot-app-public .ot-app-home-search{max-width:720px;margin-top:-32px;z-index:20}
 .ot-app-search{position:relative;width:100%}
-.ot-app-search-field{height:64px;border-radius:999px;border:1px solid #e2e5e8;background:white;padding:8px 9px 8px 20px;box-shadow:0 16px 50px #12141724;color:#121417}
+.ot-app-search-field{height:64px;border-radius:999px;border:1px solid #E8EAE6;background:white;padding:8px 9px 8px 20px;box-shadow:0 16px 50px #11131224;color:#111312}
 .ot-route.ot-app-public .ot-app-search-field input{border:0!important;background:transparent!important;box-shadow:none!important;flex:1;min-width:0;padding:6px!important;height:42px;font-size:16px}
-.ot-app-search-field>button{display:grid;place-items:center;border:0;background:#121417;color:white;border-radius:50%;height:46px;width:46px;flex:none}
-.ot-app-search-results{position:absolute;z-index:22;top:73px;inset-inline:0;background:white;padding:10px;border:1px solid #e2e5e8;border-radius:24px;box-shadow:0 20px 60px #12141729;max-height:320px;overflow:auto}
-.ot-app-search-results a{display:flex;align-items:center;gap:12px;font-weight:700;color:#121417;padding:10px;text-decoration:none;border-radius:15px}
-.ot-app-search-results a:hover{background:#f2f3f5}.ot-app-search-results small{display:block;font-weight:400;color:#535960}.ot-app-search-results a>img{width:48px;height:48px;border-radius:12px;object-fit:cover}.ot-app-search-results a>svg{margin-left:auto}.ot-app-search-results p{padding:12px}
+.ot-app-search-field>button{display:grid;place-items:center;border:0;background:#111312;color:white;border-radius:50%;height:46px;width:46px;flex:none}
+.ot-app-search-results{position:absolute;z-index:22;top:73px;inset-inline:0;background:white;padding:10px;border:1px solid #E8EAE6;border-radius:24px;box-shadow:0 20px 60px #11131229;max-height:320px;overflow:auto}
+.ot-app-search-results a{display:flex;align-items:center;gap:12px;font-weight:700;color:#111312;padding:10px;text-decoration:none;border-radius:15px}
+.ot-app-search-results a:hover{background:#F6F7F5}.ot-app-search-results small{display:block;font-weight:400;color:#505750}.ot-app-search-results a>img{width:48px;height:48px;border-radius:12px;object-fit:cover}.ot-app-search-results a>svg{margin-left:auto}.ot-app-search-results p{padding:12px}
 .ot-app-date-panel{padding-top:12px}.ot-app-date-panel[hidden]{display:none!important}
 .ot-route.ot-app-public .ot-app-home-search .hero-search{border-radius:26px!important;grid-template-columns:1fr 1fr .8fr 1.3fr}
 .ot-route.ot-app-public .ot-cinema-links{border:0!important;gap:10px!important;margin-top:20px;max-width:720px;padding:0}
-.ot-route.ot-app-public .ot-cinema-links button{background:#fff;border:1px solid var(--app-line)!important;border-radius:999px!important;padding:14px 16px;justify-content:center;color:#121417}
+.ot-route.ot-app-public .ot-cinema-links button{background:#fff;border:1px solid var(--app-line)!important;border-radius:999px!important;padding:14px 16px;justify-content:center;color:#111312}
 .ot-route.ot-app-public .ot-cinema-links button svg:last-child{display:none}
 .ot-route.ot-app-public .ot-cinema-discovery{padding-top:70px;padding-bottom:70px}
 .ot-route.ot-app-public .ot-discovery-bento article,.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage,.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-preview-photo{border-radius:28px!important}
 .ot-route.ot-app-public .ot-cinema-experiences{background:#eef0f2!important;border:none!important}
-.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage,.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage-content{background:#121417!important}
+.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage,.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage-content{background:#111312!important}
 .ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage h3{color:white!important}
 .ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage-copy p{color:#e0e2e5!important}
-.ot-route.ot-app-public .ot-cinema-travel{background:#121417!important}
+.ot-route.ot-app-public .ot-cinema-travel{background:#111312!important}
 .ot-route.ot-app-public .ot-cinema-travel h2{color:white!important}
 .ot-route.ot-app-public .ot-immersive-gallery,.ot-route.ot-app-public .ot-ig-stage{background:#0b0d0e!important;--ig-accent:#fff}
 .ot-route.ot-app-public .ot-ig-stage{min-height:88svh}
 .ot-route.ot-app-public .ot-ig-shade{background:linear-gradient(#0b0d0e75,transparent 35%,#0b0d0edc)!important}
-.ot-route.ot-app-public :is(.ot-ig-control,.ot-ig-expand,.ot-ig-filters){background:#12141766!important;backdrop-filter:blur(12px)}
-.ot-route.ot-app-public .ot-ig-filters button[aria-pressed=true]{background:white!important;color:#121417!important}
+.ot-route.ot-app-public :is(.ot-ig-control,.ot-ig-expand,.ot-ig-filters){background:#11131266!important;backdrop-filter:blur(12px)}
+.ot-route.ot-app-public .ot-ig-filters button[aria-pressed=true]{background:white!important;color:#111312!important}
 .ot-route.ot-app-public .ot-ig-caption h2{color:white!important}
 .ot-route.ot-app-public .ot-ig-thumb{border-radius:20px!important}
 @media(min-width:1024px){.ot-route.ot-app-public .ot-ig-content{align-items:flex-start;margin-top:30vh}.ot-route.ot-app-public .ot-ig-caption{text-align:left}.ot-route.ot-app-public .ot-ig-stage .ot-ig-rail{position:absolute;right:24px;top:20%;bottom:12%;width:110px;flex-direction:column;gap:9px;justify-content:center}.ot-route.ot-app-public .ot-ig-stage .ot-ig-thumb{width:90px;flex:0 0 95px}}
 @media(max-width:1023px){
  body:has(.ot-app-public) .nav.ot-premium-nav{top:10px!important;width:calc(100% - 26px)!important;min-height:52px!important;padding:6px 12px!important;border-radius:999px!important}
  .ot-app-nav-save{display:none}
- body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar{position:fixed!important;bottom:max(12px,env(safe-area-inset-bottom))!important;left:50%!important;transform:translateX(-50%)!important;width:min(460px,calc(100% - 26px))!important;border-radius:999px!important;padding:7px 9px!important;background:#121417f2!important;border:1px solid #ffffff22!important;box-shadow:0 14px 40px #12141742!important;display:flex!important;gap:4px;backdrop-filter:blur(18px)}
+ body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar{position:fixed!important;bottom:max(12px,env(safe-area-inset-bottom))!important;left:50%!important;transform:translateX(-50%)!important;width:min(460px,calc(100% - 26px))!important;border-radius:999px!important;padding:7px 9px!important;background:#111312f2!important;border:1px solid #ffffff22!important;box-shadow:0 14px 40px #11131242!important;display:flex!important;gap:4px;backdrop-filter:blur(18px)}
  body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar :is(a,button){position:relative!important;flex:1!important;min-width:0!important;background:transparent!important;color:#e9eaed!important;border:0!important;border-radius:999px!important;padding:5px 2px!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:10px!important;font-weight:650}
  body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar .ot-premium-tab-icon{position:relative;isolation:isolate;background:transparent!important;color:inherit!important;border-radius:999px!important;display:grid;place-items:center;width:42px;height:34px;box-shadow:none!important}
  .ot-app-dock-active{position:absolute;inset:0;background:#fff;border-radius:999px;z-index:-1}
- body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar a[aria-current=page] .ot-premium-tab-icon:has(.ot-app-dock-active){color:#121417!important}
- body:has(.ot-app-public) .ot-app-dock .island-panel{border-radius:28px!important;background:#fff!important;color:#121417!important;bottom:92px!important;padding:16px!important}
+ body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar a[aria-current=page] .ot-premium-tab-icon:has(.ot-app-dock-active){color:#111312!important}
+ body:has(.ot-app-public) .ot-app-dock .island-panel{border-radius:28px!important;background:#fff!important;color:#111312!important;bottom:92px!important;padding:16px!important}
  .ot-app-dialog{margin:auto auto 10px!important;max-height:75dvh}
  .ot-route.ot-app-public .page{padding:85px 17px 48px!important}
  .ot-route.ot-app-public .page>.head h1,.ot-route.ot-app-public .ot-blog-hero h1{font-size:clamp(2rem,8vw,3rem)!important}
@@ -172,14 +172,14 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
  .ot-route.ot-app-public .ot-app-detail,.ot-route.ot-app-public .ro-hotel-detail{padding:74px 0 150px!important;display:flex;flex-direction:column}
  .ot-route.ot-app-public :is(.ot-app-detail,.ro-hotel-detail)>.head{padding:21px 20px 0!important;order:2;background:white!important;border-radius:32px 32px 0 0!important;margin:-28px 0 0!important;z-index:2;position:relative}
  .ot-route.ot-app-public :is(.ot-app-detail,.ro-hotel-detail)>.detail{display:contents!important}
- .ot-route.ot-app-public .ot-app-detail .detail>.experience-icon,.ot-route.ot-app-public .ot-app-detail .detail>img,.ot-route.ot-app-public .ro-hotel-detail .detail>.ro-detail-media-wrap{order:1;width:100%;min-height:0;max-height:390px;aspect-ratio:1.16;overflow:hidden;background:#121417;border-radius:0!important}
+ .ot-route.ot-app-public .ot-app-detail .detail>.experience-icon,.ot-route.ot-app-public .ot-app-detail .detail>img,.ot-route.ot-app-public .ro-hotel-detail .detail>.ro-detail-media-wrap{order:1;width:100%;min-height:0;max-height:390px;aspect-ratio:1.16;overflow:hidden;background:#111312;border-radius:0!important}
  .ot-route.ot-app-public :is(.ot-app-detail,.ro-hotel-detail) .detail>div:last-child{order:3;padding:20px!important;background:#fff!important}
  .ot-route.ot-app-public :is(.ot-app-detail,.ro-hotel-detail)>.hotel-section{order:4;margin:12px 15px!important;padding:18px!important}
  .ot-route.ot-app-public .ro-hotel-detail>.ro-back-link{order:0;margin:0 15px 10px!important}
  .ot-route.ot-app-public .ot-app-detail .detail .experience-icon img{height:100%!important;object-fit:cover!important}
- .ot-route.ot-app-public .ot-app-booking-bar,.ot-route.ot-app-public .ro-sticky-cta.show{position:fixed!important;z-index:60!important;bottom:88px!important;left:13px!important;right:13px!important;width:auto!important;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:12px!important;background:#fffffff5!important;border:1px solid #e2e5e8;border-radius:24px!important;box-shadow:0 10px 40px #12141720!important;backdrop-filter:blur(14px);transform:none!important}
- .ot-route.ot-app-public :is(.ot-app-booking-bar,.ro-sticky-cta) small{display:block;font-size:10px;color:#535960}
- .ot-route.ot-app-public :is(.ot-app-booking-bar,.ro-sticky-cta) strong{display:block;color:#121417;font-size:17px}
+ .ot-route.ot-app-public .ot-app-booking-bar,.ot-route.ot-app-public .ro-sticky-cta.show{position:fixed!important;z-index:60!important;bottom:88px!important;left:13px!important;right:13px!important;width:auto!important;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:12px!important;background:#fffffff5!important;border:1px solid #E8EAE6;border-radius:24px!important;box-shadow:0 10px 40px #11131220!important;backdrop-filter:blur(14px);transform:none!important}
+ .ot-route.ot-app-public :is(.ot-app-booking-bar,.ro-sticky-cta) small{display:block;font-size:10px;color:#505750}
+ .ot-route.ot-app-public :is(.ot-app-booking-bar,.ro-sticky-cta) strong{display:block;color:#111312;font-size:17px}
  .ot-route.ot-app-public :is(.ot-app-booking-bar,.ro-sticky-cta) .btn{flex:1;max-width:67%;font-size:12px!important;padding:12px!important;white-space:normal}
  .ot-route.ot-app-public .ro-wizard{padding:13px!important;border-radius:24px!important}
  .ot-route.ot-app-public .ro-wizard-progress{padding:12px 6px!important}
@@ -210,7 +210,7 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
 .ot-route.ot-app-public .detail>div:last-child{border:0!important;box-shadow:none!important;border-radius:0!important}
 .ot-route.ot-app-public .detail .experience-icon img{display:block!important;position:absolute!important;inset:0;object-fit:cover!important;width:100%!important;height:100%!important;opacity:1!important}
 .ot-route.ot-app-public .detail .tags small{display:inline-flex;align-items:center;gap:6px}
-.ot-route.ot-app-public .ot-app-hotel-filter-toggle{display:inline-flex!important;align-items:center;gap:8px;border:1px solid var(--app-line)!important;background:white!important;border-radius:999px!important;padding:11px 18px!important;color:#121417!important;margin:0 0 12px!important;min-height:44px}
+.ot-route.ot-app-public .ot-app-hotel-filter-toggle{display:inline-flex!important;align-items:center;gap:8px;border:1px solid var(--app-line)!important;background:white!important;border-radius:999px!important;padding:11px 18px!important;color:#111312!important;margin:0 0 12px!important;min-height:44px}
 .ot-route.ot-app-public .ot-app-hotel-filter-body[hidden]{display:none!important}
 .ot-route.ot-app-public .ot-app-hotel-filter-body:not([hidden]){display:block!important}
 .ot-route.ot-app-public .ot-map-toggle-row{margin:8px 0!important}
@@ -226,7 +226,7 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
  .ot-route.ot-app-public .ot-app-detail .detail>div:last-child,.ot-route.ot-app-public .ro-hotel-detail .detail>div:last-child{border-radius:0!important;box-shadow:none!important}
  .ot-route.ot-app-public .ot-app-booking-bar,.ot-route.ot-app-public .ro-sticky-cta.show{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 }
-.ot-route.ot-app-public .ot-editorial-home :is(.ot-editorial-heading h2,.head h2,.ot-cinema-travel h2){font-family:'Bricolage Grotesque',Manrope,system-ui,sans-serif;font-weight:680;letter-spacing:-.055em;font-size:clamp(2rem,3.7vw,3.5rem)}
+.ot-route.ot-app-public .ot-editorial-home :is(.ot-editorial-heading h2,.head h2,.ot-cinema-travel h2){font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:680;letter-spacing:-.055em;font-size:clamp(2rem,3.7vw,3.5rem)}
 @media(max-width:767px){.ot-route.ot-app-public .ot-editorial-home :is(.ot-editorial-heading h2,.head h2,.ot-cinema-travel h2){font-size:clamp(1.85rem,7vw,2.65rem)}}
 /* Keep the heart icon independent of the legacy experience illustration sizes. */
 .ot-route.ot-app-public .ot-app-save svg{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;position:static!important;transform:none!important;margin:0!important}
@@ -239,8 +239,8 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
 /* A transformed route wrapper traps position:fixed. Keep navigation and CTAs anchored to the viewport. */
 @keyframes otAppRouteFade{from{opacity:.7}to{opacity:1}}
 .ot-route.ot-app-public .ot-route-content{animation:otAppRouteFade .28s var(--app-curve) both!important;transform:none!important}
-.ot-route.ot-app-public .ot-ig-caption p{color:#f4f5f6!important;text-shadow:0 2px 8px #000}
-.ot-route.ot-app-public .ot-ig-control.ot-ig-play{background:white!important;color:#121417!important}
+.ot-route.ot-app-public .ot-ig-caption p{color:#F6F7F5!important;text-shadow:0 2px 8px #000}
+.ot-route.ot-app-public .ot-ig-control.ot-ig-play{background:white!important;color:#111312!important}
 @media(prefers-reduced-motion:reduce){.ot-route.ot-app-public .ot-route-content{animation:none!important}}
 
 /* Destination cinema & photographic gallery — public surfaces only */
@@ -293,3 +293,169 @@ body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-curren
 .ot-route.ot-app-public .ot-ig-content{flex:1}
 .ot-route.ot-app-public .ot-ig-caption{margin-top:auto;margin-bottom:auto;padding-block:24px}
 .ot-route.ot-app-public .ot-ig-stage .ot-ig-rail{justify-content:safe center}
+
+/* Obsidiana · Piedra · Selva eléctrica — cohesive public system */
+body:has(.ot-app-public){--mineral:#F6F7F5;--obsidian:#0D0F0E;--limevolc:#C8F135;--limehover:#B7E024;--live:#10B981;--amberstar:#F59E0B;--app-bg:var(--mineral);--app-ink:#111312;--app-line:#E8EAE6;--app-dark:var(--obsidian);--app-red:var(--limevolc);--brand:#111312;--brand-soft:#EDF4D4;--ot-action:#111312;--ot-action-hover:#303631;--ot-blush:#EDF4D4;--cinema-red:#C8F135;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body:has(.ot-app-public) :is(.nav,.ot-footer,.mobile-island,.ro-cookie,.ot-app-dialog){font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.ot-route.ot-app-public :is(h1,h2,h3,h4){font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:750}
+.ot-route.ot-app-public :is(h1,h2) em{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.02em}
+.ot-route.ot-app-public :is(a,button,input,select,textarea):focus-visible,body:has(.ot-app-public) :is(.nav,.ot-footer,.ro-cookie,.ot-app-dialog,.mobile-island) :is(a,button,select):focus-visible{outline:3px solid #748d1b!important;outline-offset:3px}
+.ot-route.ot-app-public :is(.btn:not(.ghost),button[type=submit]:not(.ro-cookie-link)),body:has(.ot-app-public) :is(.ro-cookie,.ot-footer,.ot-app-dialog) .btn:not(.ghost){background:#C8F135!important;color:#111312!important;border-color:#C8F135!important;font-weight:800;border-radius:999px!important}
+@media(hover:hover){.ot-route.ot-app-public :is(.btn:not(.ghost),button[type=submit]):hover,.ot-global-plan:hover{background:#B7E024!important}}
+.ot-route.ot-app-public :is(.btn,.ro-choice,.ot-app-search-field>button,.ot-dc-cta,.ot-ig-control):active{transform:scale(.97)}
+.ot-route.ot-app-public :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff!important;color:#111312!important;border:1px solid #E8EAE6!important;border-radius:16px!important}
+.ot-route.ot-app-public :is(input,select,textarea):focus{border-color:#748d1b!important}
+.ot-route.ot-app-public :is(input[type=checkbox],input[type=radio]){accent-color:#718c1b}
+.ot-route.ot-app-public .ot-app-search-field input{border:0!important;background:transparent!important}
+.ot-route.ot-app-public :is(.eyebrow,.ro-trust,.ro-chip,.ot-ferry-special-notice small){color:#525b48!important}
+.ot-app-save[aria-pressed=true]{background:#C8F135!important;border-color:#C8F135!important;color:#111312!important}
+.ot-route.ot-app-public .ro-hcard-rating svg{color:#F59E0B!important;fill:#F59E0B}
+.ot-route.ot-app-public .ro-hcard-price{background:#EDF4D4!important;border-radius:15px;padding:7px 10px}
+.ot-route.ot-app-public .ro-hcard-price strong{color:#111312!important}
+.ot-route.ot-app-public .ot-app-cal-grid button.start,.ot-route.ot-app-public .ot-app-cal-grid button.end{background:#C8F135!important;color:#111312!important}
+.ot-route.ot-app-public .ot-app-cal-grid button.inside{background:#E9F5BC!important;color:#111312!important}
+.ot-route.ot-app-public :is(.ro-wizard-dot.active span,.ro-wizard-dot.done span,.ro-choice.active){background:#C8F135!important;color:#111312!important;border-color:#C8F135!important}
+.ot-route.ot-app-public :is(.ro-wizard-locked,.ro-wizard-progress,.ot-rental-estimate){background:#F6F7F5;border:1px solid #E8EAE6;border-radius:20px;padding:15px}
+.ot-route.ot-app-public :is(.ro-wizard-done,.guest-error-box,.ro-contact-card,.trip-card,.ro-contact-location,.guest-card,.ot-global-status,.ro-legal .article,.ro-contact-grid>article){background:#fff!important;border:1px solid #E8EAE6!important;border-radius:28px!important;box-shadow:0 14px 44px -38px #0D0F0E33}
+.ot-route.ot-app-public .ot-global-status{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;max-width:760px!important;margin:135px auto 65px!important;padding:50px 22px!important;min-height:46vh}
+.ot-route.ot-app-public .ot-global-status>svg{color:#657b1b}
+.ot-route.ot-app-public .ot-global-status>a{color:#111312;font-weight:750;text-decoration:underline}
+.ot-route.ot-app-public .ro-legal{max-width:920px!important}.ot-route.ot-app-public .ro-legal .article{padding:clamp(22px,5vw,48px)!important;line-height:1.75}
+.ot-route.ot-app-public :is(.ot-loading-card,.ro-hcard.skeleton){border-radius:24px;background:#fff;border-color:#E8EAE6;overflow:hidden}
+.ot-route.ot-app-public :is(.ot-loading-card>div,.ot-loading-card>span,.skeleton-line){background:#E8EAE6!important;border-radius:14px!important}
+.ot-route.ot-app-public .seo-faq-grid{display:grid;grid-template-columns:1fr!important;max-width:900px;margin:auto}
+.ot-route.ot-app-public .seo-faq-grid details{padding:18px 22px;background:#fff;border:1px solid #E8EAE6;border-radius:24px}
+.ot-route.ot-app-public .seo-faq-grid summary{display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;font-weight:750;color:#111312;list-style:none}
+.ot-route.ot-app-public .seo-faq-grid summary::-webkit-details-marker{display:none}.ot-route.ot-app-public .seo-faq-grid details[open] summary svg{transform:rotate(180deg)}
+.ot-route.ot-app-public .seo-faq-grid details p{color:#505750;line-height:1.65;margin:15px 0 0}
+.ot-route.ot-app-public .ot-faq-section{background:#F6F7F5!important}
+body:has(.ot-app-public) .nav.ot-premium-nav{background:#0D0F0Edf!important;border:1px solid #ffffff29!important;backdrop-filter:blur(22px);color:#fff!important;gap:7px;box-shadow:0 12px 34px -24px #000!important}
+body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass{background:#0D0F0Eb3!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .brand img{filter:brightness(0)!important;background:#C8F135!important;border-radius:50%;padding:5px}
+body:has(.ot-app-public) .nav.ot-premium-nav .brand{min-width:fit-content}
+body:has(.ot-app-public) .nav.ot-premium-nav .brand img{filter:none!important;background:#C8F135!important}
+body:has(.ot-app-public) .nav.ot-premium-nav :is(.ot-premium-wordmark,.ot-premium-wordmark span,nav>a,.nav-group>button,.ot-language,.ot-language select){color:#fff!important}
+body:has(.ot-app-public) .nav.ot-premium-nav :is(nav>a[aria-current=page],.nav-group>button.ot-nav-active){background:#C8F135!important;color:#111312!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .nav-submenu{background:white!important;border:1px solid #E8EAE6!important;border-radius:20px}
+body:has(.ot-app-public) .nav.ot-premium-nav .nav-submenu a{color:#111312!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-language select{background:#ffffff12!important;border:1px solid #ffffff30!important;border-radius:999px}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-language option{color:#111312;background:#fff}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-app-nav-save{background:#ffffff15!important;color:white!important;border:1px solid #ffffff25!important}
+.ot-global-plan{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:#C8F135;color:#111312!important;border-radius:999px;padding:11px 14px;font-size:.78rem;font-weight:800;text-decoration:none}
+body:has(.ot-app-public) .nav.ot-premium-nav>nav{gap:0!important}
+body:has(.ot-app-public) .nav.ot-premium-nav :is(nav>a,.nav-group>button){font-size:clamp(.67rem,.85vw,.83rem);padding:9px 7px}
+body:has(.ot-app-public) .ot-app-dock .ot-premium-tabbar{background:#0D0F0Ef2!important}
+body:has(.ot-app-public) .ot-app-dock .ot-app-dock-active{background:#C8F135}
+body:has(.ot-app-public) .ot-app-dock .island-panel{background:#fff!important}
+body:has(.ot-app-public) .ot-footer{background:#0D0F0E!important;color:white!important;border-top:1px solid #ffffff16}
+body:has(.ot-app-public) .ot-footer a{color:#e2e5e2!important}
+body:has(.ot-app-public) .ot-footer a:hover{color:#C8F135!important}
+body:has(.ot-app-public) .ro-cookie{border:1px solid #E8EAE6!important;border-radius:28px!important;background:#fff!important;color:#111312!important}
+body:has(.ot-app-public) .ro-cookie .btn.ghost{background:#F6F7F5!important;color:#111312!important;border-color:#E8EAE6!important}
+.ot-route.ot-app-public .ro-donate{background:#0D0F0E!important;color:white!important;border:1px solid #ffffff19;border-radius:28px!important;margin-inline:auto}
+.ot-route.ot-app-public .ro-donate :is(b,p){color:white!important}
+.ot-route.ot-app-public .ro-donate-icon{color:#C8F135!important;background:#ffffff13!important}
+.ot-route.ot-app-public .ot-editorial-home{background:#F6F7F5!important}
+.ot-route.ot-app-public .ot-cinema-hero{margin:0!important;width:100%!important;max-width:none!important;height:clamp(550px,83svh,850px);border-radius:0!important}
+.ot-route.ot-app-public .ot-cinema-shade{background:linear-gradient(90deg,#0D0F0Ec7,#0D0F0E42 60%,transparent),linear-gradient(0deg,#0D0F0E,transparent 56%,#0D0F0E55)!important}
+.ot-route.ot-app-public .ot-cinema-copy{padding-bottom:100px!important}
+.ot-route.ot-app-public .ot-cinema-copy h1{font-size:clamp(3.5rem,7.8vw,7.5rem)!important;max-width:900px;line-height:.97}
+.ot-route.ot-app-public .ot-cinema-copy h1 em{display:block;color:#C8F135;font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.ot-route.ot-app-public .ot-cinema-copy .ot-cinema-explore{color:#fff!important}
+.ot-route.ot-app-public .ot-app-home-search{margin:-54px auto 0!important;max-width:850px}
+.ot-route.ot-app-public .ot-app-home-search .ot-app-date-panel{display:block;background:transparent!important;box-shadow:none;margin:0}
+.ot-route.ot-app-public .ot-app-home-search .hero-search{border-radius:999px!important;background:#fff!important;padding:10px!important;box-shadow:0 14px 40px -16px #0009}
+.ot-route.ot-app-public .ot-app-search-field>button{background:#C8F135!important;color:#111312!important}
+.ot-route.ot-app-public .ot-cinema-links{position:relative;width:100%!important;max-width:none!important;margin:0!important;padding:24px max(18px,calc((100% - 850px)/2)) 20px!important;background:#0D0F0E!important;display:flex!important;gap:8px!important;overflow-x:auto;scrollbar-width:none}
+.ot-route.ot-app-public .ot-cinema-links button{flex:none;white-space:nowrap;background:#ffffff0f!important;color:#fff!important;border:1px solid #ffffff25!important;border-radius:999px!important;padding:11px 15px!important;min-height:44px;flex-direction:row;font-size:.8rem}
+.ot-route.ot-app-public .ot-cinema-links button svg:first-child{color:#C8F135!important;width:19px}
+.ot-route.ot-app-public .ot-cinema-gallery{background:#0D0F0E;margin-top:-1px!important;padding:0!important}
+.ot-route.ot-app-public .ot-ig-stage{background:#0D0F0E!important}
+.ot-route.ot-app-public .ot-ig-stage .ot-ig-thumb[aria-current=true]{outline-color:#C8F135!important}
+.ot-route.ot-app-public .ot-cinema-experiences{background:#0D0F0E!important;padding:clamp(38px,5vw,78px) 0!important}
+.ot-route.ot-app-public .ot-cinema-experiences .ot-experiences{background:transparent!important;margin:0 auto!important;padding:0!important}
+.ot-route.ot-app-public .ot-cinema-experiences .head :is(h2,p),.ot-route.ot-app-public :is(.ot-app-actividades,.ot-app-experiencias) .head :is(h1,p){color:#F6F7F5!important}
+.ot-route.ot-app-public .ot-cinema-experiences .eyebrow,.ot-route.ot-app-public :is(.ot-app-actividades,.ot-app-experiencias) .eyebrow{color:#C8F135!important}
+.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage{background:#141815!important;border:1px solid #ffffff1c;border-radius:32px!important}
+.ot-route.ot-app-public .ot-cinema-experiences .ot-exp-stage-content{background:#141815!important}
+.ot-route.ot-app-public .ot-exp-stage-copy h3{color:#fff!important}
+.ot-route.ot-app-public .ot-exp-stage-category{color:#C8F135!important}
+.ot-route.ot-app-public .ot-exp-stage-quote{background:#C8F135!important;color:#111312!important;border-color:#C8F135!important;border-radius:999px!important}
+.ot-route.ot-app-public .ot-exp-stage-detail{color:#fff!important;border-color:#ffffff40!important;border-radius:999px!important}
+.ot-route.ot-app-public .ot-exp-preview-rail{perspective:1400px;gap:12px!important}
+.ot-route.ot-app-public .ot-exp-preview{color:#e8eae6!important;transition:transform .5s var(--app-curve);opacity:.72}
+.ot-route.ot-app-public .ot-exp-preview[aria-pressed=true]{transform:translateY(-5px) scale(1.035);opacity:1}
+.ot-route.ot-app-public .ot-exp-preview[aria-pressed=true] .ot-exp-preview-photo{outline:2px solid #C8F135;outline-offset:2px}
+.ot-route.ot-app-public :is(.ot-app-actividades,.ot-app-experiencias){background:#0D0F0E!important}
+.ot-route.ot-app-public:is(.ot-app-actividades,.ot-app-experiencias) .head :is(h1,p),.ot-route.ot-app-public:is(.ot-app-actividades,.ot-app-experiencias) .eyebrow{color:#fff!important}
+.ot-route.ot-app-public:is(.ot-app-actividades,.ot-app-experiencias) .page{color:#fff}
+.ot-route.ot-app-public:is(.ot-app-actividades,.ot-app-experiencias) .ot-app-pills button{background:#ffffff10;color:#fff;border-color:#ffffff30}
+.ot-route.ot-app-public:is(.ot-app-actividades,.ot-app-experiencias) .ot-app-pill-bg{background:#C8F135}
+.ot-route.ot-app-public:is(.ot-app-actividades,.ot-app-experiencias) .ot-app-pills button[aria-pressed=true]{color:#111312}
+.ot-route.ot-app-public .ot-cinema-travel{background:#F6F7F5!important;color:#111312!important}
+.ot-route.ot-app-public .ot-cinema-travel :is(h2,p){color:#111312!important}
+.ot-route.ot-app-public .ot-ferry-page .dual-next{grid-template-columns:1fr!important}
+.ot-route.ot-app-public .ot-ferry-next-body{display:grid;grid-template-columns:1fr auto;gap:15px}
+.ot-ferry-port-line{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 1fr minmax(0,1fr);align-items:center;gap:10px}
+.ot-ferry-port-line b{font-size:clamp(.8rem,1.45vw,1.25rem);overflow-wrap:anywhere}.ot-ferry-port-line b:last-child{text-align:right}
+.ot-ferry-port-line span{display:grid;place-items:center;border-bottom:2px dashed #a7c433;color:#8ba721}
+.ot-route.ot-app-public .ot-ferry-status.normal{color:#087c57!important}.ot-route.ot-app-public .ot-ferry-status.normal i{background:#10B981!important}
+@media(prefers-reduced-motion:no-preference){.ot-ferry-status.normal i{animation:otLivePulse 1.9s cubic-bezier(.22,1,.36,1) infinite}@keyframes otLivePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.55}}}
+.ot-route.ot-app-public .ot-global-motos{background:#F6F7F5!important}
+.ot-route.ot-app-public .ot-editorial-home>.ot-global-motos{max-width:1240px;width:calc(100% - 48px);margin:auto;padding:64px 0}
+.ot-moto-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ot-moto-heading :is(h1,h2){margin:8px 0!important}
+.ot-day-stepper{display:flex;align-items:center;gap:12px;padding:5px;background:white;border:1px solid #E8EAE6;border-radius:999px;flex:none}
+.ot-day-stepper button{border:none;background:#111312;color:#fff;border-radius:50%;width:38px;height:38px;font-size:1.15rem;display:grid;place-items:center}.ot-day-stepper button:disabled{opacity:.35}
+.ot-route.ot-app-public .motogrid>article>a{display:block;overflow:hidden;border-radius:22px;margin:8px}.ot-route.ot-app-public .motogrid>article>a img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ot-route.ot-app-public .motogrid>article h3 a{color:#111312;text-decoration:none}
+.ot-route.ot-app-public .motogrid>article strong{display:inline-block;background:#EDF4D4;color:#111312!important;border-radius:12px;padding:8px 13px;margin:6px 0}
+.ot-route.ot-app-public .motogrid>article small{color:#505750}
+@media(min-width:1024px){
+ .ot-global-mobile-search{display:none}
+ .ot-route.ot-app-public .ot-ferry-next{background:#0D0F0E!important;color:#fff!important;border-color:#ffffff1c!important}
+ .ot-route.ot-app-public .ot-ferry-next :is(.ot-ferry-next-head b,.ot-ferry-next-head small,.ot-ferry-next-time b,.ot-ferry-next-time span,.ot-ferry-next-footer small,.ro-next-note,.ot-ferry-no-departure){color:#F6F7F5!important}
+ .ot-route.ot-app-public .ot-ferry-next-wait{background:#ffffff15!important;color:#fff!important}
+ .ot-route.ot-app-public .ot-ferry-next-day,.ot-route.ot-app-public .ot-ferry-ship{background:#ffffff15!important;color:#C8F135!important}
+ .ot-route.ot-app-public .ot-ferry-next-footer{border-color:#ffffff26}
+ .ot-route.ot-app-public .ot-ferry-status{color:#d0d6d0!important}
+ .ot-route.ot-app-public .ot-ferry-status.normal{color:#64e8b6!important}
+ .ot-route.ot-app-public .ot-ferry-status.delay{color:#ffd38a!important}
+ .ot-route.ot-app-public .ot-ferry-status.cancelled{color:#ff9c94!important}
+}
+@media(max-width:1023px){
+ .ot-global-plan{display:none}
+ .ot-route.ot-app-public .ot-global-status{margin:95px 16px 45px!important}
+ .ot-route.ot-app-public .ot-cinema-hero{height:clamp(500px,72svh,680px)!important}
+ .ot-route.ot-app-public .ot-cinema-copy{padding-bottom:78px!important}
+ .ot-route.ot-app-public .ot-cinema-copy h1{font-size:clamp(2.8rem,11.5vw,5.2rem)!important;max-width:100%}
+ .ot-route.ot-app-public .ot-app-home-search{width:calc(100% - 32px)!important;margin-top:-35px!important}
+ .ot-route.ot-app-public .ot-app-home-search .ot-app-date-panel[data-open=false]{display:none}
+ .ot-route.ot-app-public .ot-app-home-search .ot-app-date-panel[data-open=true]{margin-top:9px}
+ .ot-route.ot-app-public .ot-app-home-search .hero-search{border-radius:24px!important}
+ .ot-route.ot-app-public .ot-cinema-links{padding-top:19px!important;padding-bottom:16px!important}
+ .ot-route.ot-app-public .ot-cinema-links button{min-height:44px!important;padding:10px 14px!important}
+ .ot-route.ot-app-public .ot-ferry-next{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0 16px!important;border-bottom:1px solid #E8EAE6!important;border-radius:0!important}
+ .ot-route.ot-app-public .ot-ferry-next-wait{background:#EDF4D4!important}
+ .ot-route.ot-app-public .ot-ferry-next-time b{font-size:2.15rem!important}
+ .ot-route.ot-app-public .ot-exp-preview-rail{margin-inline:-18px!important;padding:10px 18px!important;scroll-snap-type:x proximity}
+ .ot-route.ot-app-public .ot-exp-preview{flex:0 0 142px!important;scroll-snap-align:start}
+ .ot-route.ot-app-public .ot-editorial-home>.ot-global-motos{width:calc(100% - 34px);padding:45px 0}
+ .ot-moto-heading :is(h1,h2){font-size:clamp(1.45rem,6.3vw,2.25rem)!important}
+ .ot-day-stepper{gap:7px}.ot-day-stepper button{width:34px;height:34px}
+}
+@media(max-width:360px){.ot-moto-heading{gap:6px}.ot-day-stepper button{width:30px;height:30px}.ot-day-stepper{gap:5px}.ot-route.ot-app-public .ot-ferry-port-line{gap:6px}}
+@media(prefers-reduced-motion:reduce){.ot-route.ot-app-public .ot-exp-preview,.ot-route.ot-app-public .ot-ferry-status i{animation:none!important;transition:none!important}}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-brand-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;background:#C8F135;border-radius:50%;overflow:hidden}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-brand-icon img{filter:brightness(0)!important;background:transparent!important;padding:4px;width:35px!important;height:35px!important}
+@media(max-width:1023px){body:has(.ot-app-public) .nav.ot-premium-nav .ot-brand-icon{width:34px;height:34px}body:has(.ot-app-public) .nav.ot-premium-nav .ot-brand-icon img{width:30px!important;height:30px!important}}
+body:has(.ot-app-public) .ot-footer-newsletter{grid-column:1/-1;border-bottom:1px solid #ffffff20;padding-bottom:24px;margin-bottom:8px}
+body:has(.ot-app-public) .ot-footer-newsletter .newsletter{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:transparent!important;color:#fff!important;box-shadow:none!important;display:flex;align-items:center;justify-content:space-between;gap:22px}
+body:has(.ot-app-public) .ot-footer-newsletter .newsletter :is(h2,p){color:#fff!important}
+body:has(.ot-app-public) .ot-footer-newsletter .newsletter .eyebrow{color:#C8F135!important}
+body:has(.ot-app-public) .ot-footer-newsletter .newsletter form{background:#ffffff0d!important;border:1px solid #ffffff22!important;border-radius:24px;padding:10px!important}
+body:has(.ot-app-public) .ot-footer-newsletter .newsletter input{background:#fff!important;color:#111312!important;border:1px solid #E8EAE6!important;border-radius:16px!important;min-width:0}
+body:has(.ot-app-public) .ot-footer-newsletter .newsletter button{background:#C8F135!important;color:#111312!important;border-radius:999px!important;font-weight:800;min-height:44px}
+.ot-route.ot-app-public .ot-exp-showcase{isolation:isolate;position:relative}
+.ot-route.ot-app-public .ot-exp-showcase::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--exp-backdrop);background-position:center;background-size:cover;filter:blur(30px);opacity:.16;pointer-events:none}
+@media(max-width:1023px){body:has(.ot-app-public) .ot-footer-newsletter .newsletter{display:grid;grid-template-columns:1fr;gap:14px}body:has(.ot-app-public) .ot-footer-newsletter .newsletter form{width:100%!important;max-width:100%}.ot-route.ot-app-public .ot-exp-preview{flex-basis:164px!important}}
