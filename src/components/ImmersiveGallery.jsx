@@ -6,7 +6,7 @@ const wrap=(index,total)=>((index%total)+total)%total;
 const number=value=>String(value).padStart(2,'0');
 
 export function galleryPreviewWindow(index,total){
-  const count=Math.min(total,7);
+  const count=Math.min(total,9);
   const first=-Math.floor((count-1)/2);
   return Array.from({length:count},(_,slot)=>{
     const offset=first+slot;
@@ -131,23 +131,20 @@ export default function ImmersiveGallery({photos,tr}){
       <img key={photo.img} className="ref-gal-image" src={photo.img} alt={photo.alt||label}
         loading="lazy" decoding="async" draggable={false}/>
       <div className="ref-gal-shade" aria-hidden="true"/>
-      <header className="ref-gal-toolbar">
-        <span className="ref-gal-kicker">{tr('Galería')}</span>
+      <div className="ref-gal-caption" aria-live={playing?'off':'polite'} aria-atomic="true" key={photo.img}>
+        <span className="ref-gal-kicker">{tr('Galería')} Ometepe</span>
+        <h2>{label}</h2>
+        {photo.description&&photo.description!==label&&<p>{photo.description}</p>}
+        {photo.credit&&<small>{photo.credit}</small>}
+      </div>
+      <div className="ref-gal-content">
+        <button type="button" className="ref-gal-expand" onClick={openPhoto}><Maximize2 size={16}/> {tr('Ampliar foto')}</button>
+        <div className="ref-gal-filters" role="group" aria-label={tr('Categoría')}>
+          {['',...categories].map(value=><button key={value} type="button" aria-pressed={value===activeCategory} onClick={()=>chooseCategory(value)}>{tr(value||'Todas')}</button>)}
+        </div>
+        <Filmstrip photos={visible} index={activeIndex} onSelect={selectPhoto} tr={tr}/>
         <Controls index={activeIndex} total={visible.length} tr={tr} onSelect={selectPhoto}
           playing={playing} onPlayToggle={()=>setPlaying(value=>!value)}/>
-        <button type="button" className="ref-gal-expand" onClick={openPhoto}>
-          {tr('Ampliar foto')} <Maximize2 size={16}/>
-        </button>
-      </header>
-      <div className="ref-gal-content">
-        <div className="ref-gal-caption" aria-live={playing?'off':'polite'} aria-atomic="true">
-          <h2>{tr('Galería')} <em>Ometepe</em></h2>
-          <p>{label}{photo.credit?' · '+photo.credit:''}</p>
-        </div>
-        {categories.length>0&&<div className="ref-gal-filters" role="group" aria-label={tr('Categoría')}>
-          {['',...categories].map(value=><button key={value} type="button" aria-pressed={value===activeCategory} onClick={()=>chooseCategory(value)}>{tr(value||'Todas')}</button>)}
-        </div>}
-        <Filmstrip photos={visible} index={activeIndex} onSelect={selectPhoto} tr={tr}/>
       </div>
     </div>
     <dialog ref={dialog} className="ref-gal-dialog" aria-label={tr('Galería')}
