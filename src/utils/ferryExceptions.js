@@ -39,3 +39,15 @@ export function findNextFerry(regular,exceptions,routes,now=new Date()){
     if(next){const wait=offset*1440+minutes(next.time)-minutes(clock);return {...next,departureDate:ferryDateOffset(date,offset),wait,h:Math.floor(wait/60),m:wait%60}}
   }
 }
+
+// A check means the scheduled local time has passed, never a confirmed sailing.
+export function ferryRowState(row,todayRows,next,now=new Date()){
+  const same=(a,b)=>a?.route===b?.route&&a?.boat===b?.boat&&a?.time===b?.time;
+  const todayRow=todayRows.find(entry=>same(entry,row));
+  if(!todayRow)return 'other';
+  if(todayRow.weatherStatus==='cancelled')return 'cancelled';
+  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+  if(row.time<clock)return 'past';
+  if(next?.departureDate===localFerryDate(now)&&same(next,row))return 'next';
+  return 'scheduled';
+}

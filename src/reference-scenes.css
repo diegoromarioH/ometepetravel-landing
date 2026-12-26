@@ -346,3 +346,36 @@ body:has(main.ot-app-public) .sub-alert svg{color:#111312!important}
 .ref-hotel-action strong small{font-weight:500;font-size:11px}
 .ref-hotel-action .btn{display:flex;align-items:center;gap:8px;justify-content:center}
 @media(max-width:600px){.ot-route.ot-app-public .ref-hotel-detail .ref-hotel-hero>.ro-detail-media-wrap{height:280px}.ref-hotel-action{align-items:stretch;flex-direction:column;gap:10px}.ref-hotel-action .btn{width:100%}}
+
+/* Public navigation: one consistent charcoal/lime system, including hover and dropdowns. */
+body:has(.ot-app-public) .nav.ot-premium-nav :is(nav>a,.nav-group>button){background:transparent!important;color:#f5f6f2!important;border-radius:999px!important}
+body:has(.ot-app-public) .nav.ot-premium-nav.ot-home-nav-glass nav>a[aria-current=page],
+body:has(.ot-app-public) .nav.ot-premium-nav :is(nav>a[aria-current=page],.nav-group>button.ot-nav-active){background:var(--ref-lime)!important;color:var(--ref-ink)!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .nav-group>button[aria-expanded=true]:not(.ot-nav-active){background:#343a34!important;color:#fff!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .ot-global-plan{background:var(--ref-lime)!important;color:var(--ref-ink)!important}
+body:has(.ot-app-public) .nav.ot-premium-nav .nav-submenu>a[aria-current=page]{background:var(--ref-lime)!important;color:var(--ref-ink)!important}
+body:has(.ot-app-public) .ot-app-dock .island-panel .ot-language{color:var(--ref-ink)!important}
+body:has(.ot-app-public) .ot-app-dock .island-panel .ot-language select{background:#f2f4f0!important;color:var(--ref-ink)!important;border:1px solid #d9ded6!important}
+body:has(.ot-app-public) .ot-app-dock .island-panel>a[href$="/reservar"]{background:var(--ref-lime)!important;color:var(--ref-ink)!important}
+@media(hover:hover){
+ body:has(.ot-app-public) .nav.ot-premium-nav :is(nav>a:not([aria-current=page]),.nav-group>button:not(.ot-nav-active)):hover{background:#ffffff20!important;color:#fff!important}
+ body:has(.ot-app-public) .nav.ot-premium-nav .nav-submenu>a:not([aria-current=page]):hover{background:#eef1e9!important;color:var(--ref-ink)!important}
+ body:has(.ot-app-public) .nav.ot-premium-nav .ot-global-plan:hover{background:#b7df28!important;color:var(--ref-ink)!important}
+}
+.ref-spatial-card{text-decoration:none;display:block}
+.ref-spatial-open{position:absolute;z-index:2;right:12px;top:12px;width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:#111312bc;border:1px solid #ffffff50;color:white}
+.ref-spatial-card[data-active=true] .ref-spatial-open{background:var(--ref-lime);color:var(--ref-ink);border-color:var(--ref-lime)}
+/* Flat, compact departure rows; no inherited nested schedule-card panel. */
+.ot-route .ref-ferry-schedule .ref-ferry-row{padding:12px 15px;min-height:74px}
+.ot-route .ref-ferry-schedule .ref-ferry-row-info{display:flex;gap:4px;border:0;background:transparent;padding:0}
+.ot-route .ref-ferry-schedule .ref-ferry-row-icon{display:grid}
+.ref-ferry-row[data-status=past] .ref-ferry-row-icon{background:#e8f1e7;color:#20582c}
+.ref-ferry-row[data-status=past] .ref-ferry-row-status{background:#e8f1e7;color:#20582c;font-weight:750}
+.ref-ferry-row[data-status=past] .ref-ferry-row-info time{color:#535b53}
+.ref-ferry-row[data-status=cancelled] .ref-ferry-row-status{background:#fde9e7;color:#9a241a}
+.ref-ferry-past-note{font-size:12px;color:#535c53;margin:12px 2px 0;line-height:1.5}
+@media(max-width:600px){
+ .ot-route .ref-ferry-schedule .ref-ferry-row{padding:9px;min-height:65px}
+ .ref-ferry-row-status{white-space:normal;text-align:center;max-width:90px;overflow-wrap:anywhere}
+ .ref-spatial-open{width:32px;height:32px;right:9px;top:9px}
+}
