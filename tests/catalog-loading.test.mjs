@@ -41,3 +41,26 @@ test('route mapping refers exclusively to registered catalog datasets',()=>{
  for(const route of ['inicio','hoteles','motos','actividades','guias','horario-barcos','reservar'])
   for(const key of catalogKeysForRoute(route))assert.ok(CATALOG_KEYS.includes(key),key);
 });
+
+
+import {ferryRowState,departuresForDate,findNextFerry} from '../src/utils/ferryExceptions.js';
+test('ferry checks mean elapsed local schedule time, never a verified departure',()=>{
+ const route='San Jorge → Moyogalpa', days=['lun','mar','mie','jue','vie','sab','dom'];
+ const now=new Date('2026-12-26T18:00:00Z');
+ const rows=[
+  {route,boat:'A',time:'07:00',days},
+  {route,boat:'B',time:'12:00',days},
+  {route,boat:'C',time:'14:00',days},
+  {route,boat:'D',time:'15:00',days:['lun']},
+  {route,boat:'E',time:'11:00',days,weatherStatus:'cancelled'}
+ ];
+ const today=departuresForDate(rows,[],'2026-12-26');
+ const next=findNextFerry(rows,[],[route],now);
+ assert.deepEqual(rows.map(row=>ferryRowState(row,today,next,now)),['past','next','scheduled','other','cancelled']);
+ const later=new Date('2026-12-27T02:00:00Z');
+ assert.equal(ferryRowState(rows[0],today,findNextFerry(rows,[],[route],later),later),'past');
+ const overrides=[{date:'2026-12-26',vesselGroup:'A',departures:[{route,boat:'A',time:'10:00'}]}];
+ const special=departuresForDate(rows,overrides,'2026-12-26');
+ assert.equal(ferryRowState(rows[0],special,next,now),'other');
+ assert.equal(ferryRowState(special.find(r=>r.boat==='A'),special,next,now),'past');
+});
