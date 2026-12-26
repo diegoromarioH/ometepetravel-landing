@@ -532,7 +532,7 @@ function ExperienceImg({src,Icon,alt=''}){
   if(broken)return <div className="ro-exp-noimg"><Icon size={30}/></div>;
   return <img src={src} alt={alt||'Imagen de experiencia en Ometepe'} loading="lazy" decoding="async" width="960" height="720" onError={()=>setBroken(true)}/>;
 }
-function ExperienceShowcase({experiences,clean=false}){
+function ExperienceShowcase({experiences,go,clean=false}){
   const [selected,setSelected]=useState('');
   const [playing,setPlaying]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [hovered,setHovered]=useState(false);
@@ -540,13 +540,40 @@ function ExperienceShowcase({experiences,clean=false}){
   const [visible,setVisible]=useState(false);
   const [tabVisible,setTabVisible]=useState(()=>!document.hidden);
   const [timerToken,setTimerToken]=useState(0);
-  const viewer=useRef(null);
+  const viewer=useRef(null),gesture=useRef(null),suppressClick=useRef(false);
+  const [dragging,setDragging]=useState(false);
   const index=Math.max(0,experiences.findIndex(e=>e.slug===selected));
   const e=experiences[index];
   const Icon=e?.icon||Compass;
   const select=slug=>{setSelected(slug);setTimerToken(v=>v+1)};
   const step=delta=>{if(experiences.length>1)select(experiences[(index+delta+experiences.length)%experiences.length].slug)};
-  const running=playing&&!hovered&&!focused&&visible&&tabVisible&&experiences.length>1;
+  const running=playing&&!hovered&&!focused&&!dragging&&visible&&tabVisible&&experiences.length>1;
+  const cancelGesture=()=>{gesture.current=null;setDragging(false)};
+  const startGesture=event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    suppressClick.current=false;
+    gesture.current={id:event.pointerId,x:event.clientX,y:event.clientY};
+    setDragging(true);
+  };
+  const moveGesture=event=>{
+    const start=gesture.current;
+    if(!start||start.id!==event.pointerId)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){
+      suppressClick.current=true;
+      if(!event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+  const finishGesture=event=>{
+    const start=gesture.current;
+    if(!start||start.id!==event.pointerId)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){
+      suppressClick.current=true;
+      if(Math.abs(dx)>=35)step(dx<0?1:-1);
+    }
+    cancelGesture();
+  };
   useEffect(()=>{
     const element=viewer.current;
     if(!element)return;
@@ -568,14 +595,14 @@ function ExperienceShowcase({experiences,clean=false}){
   if(!e)return null;
   const labels=currentLanguage==='de'?['Vorheriges Erlebnis','Nächstes Erlebnis']:currentLanguage==='en'?['Previous experience','Next experience']:['Experiencia anterior','Siguiente experiencia'];
   return <div className="ref-spatial" ref={viewer} onPointerEnter={event=>{if(event.pointerType==='mouse')setHovered(true)}} onPointerLeave={()=>setHovered(false)} onFocusCapture={event=>setFocused(event.target.matches(':focus-visible'))} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false)}}>
-    <div className="ref-spatial-stage" aria-label={tr('Experiencias en Ometepe')}>
+    <div className="ref-spatial-stage" aria-label={tr('Experiencias en Ometepe')} onPointerDown={startGesture} onPointerMove={moveGesture} onPointerUp={finishGesture} onPointerCancel={cancelGesture} onLostPointerCapture={cancelGesture} onPointerLeave={event=>{if(event.pointerType==='mouse'&&!event.currentTarget.hasPointerCapture(event.pointerId))cancelGesture()}} onDragStart={event=>event.preventDefault()} onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressClick.current=false}}}>
       {experiences.map((item,i)=>{
         const raw=(i-index+experiences.length)%experiences.length;
         const offset=raw>experiences.length/2?raw-experiences.length:raw;
-        return <a href={localizedPath(currentLanguage,"experiencia/"+item.slug)} key={item.slug} className="ref-spatial-card" data-active={offset===0} data-visible={Math.abs(offset)<=2} aria-label={item.name+" · "+tr("Ver detalles")} tabIndex={Math.abs(offset)<=2?0:-1} style={{'--offset':offset,'--distance':Math.abs(offset)}}>
+        return <article key={item.slug} className="ref-spatial-card" data-active={offset===0} data-visible={Math.abs(offset)<=2} aria-hidden={Math.abs(offset)>2} style={{'--offset':offset,'--distance':Math.abs(offset)}}>
           <ExperienceImg src={item.img} Icon={item.icon||Compass} alt={item.name}/>
           <span className="ref-spatial-name"><small>{item.type}</small><strong>{item.name}</strong>{item.duration&&<span><Clock size={14}/>{item.duration}</span>}</span>
-        <span className="ref-spatial-open" aria-hidden="true"><ArrowUpRight size={20}/></span></a>
+        <button type="button" className="ref-spatial-select" aria-label={item.name} aria-pressed={offset===0} tabIndex={Math.abs(offset)<=2?0:-1} onClick={()=>select(item.slug)}/><button type="button" className="ref-spatial-open" aria-label={tr("Ver detalles")+" · "+item.name} title={tr("Ver detalles")} tabIndex={Math.abs(offset)<=2?0:-1} onClick={()=>go('/experiencia/'+encodeURIComponent(item.slug))}><ArrowUpRight size={17}/></button></article>
       })}
     </div>
     <div className="ref-spatial-controls">
@@ -589,7 +616,7 @@ function ExperienceShowcase({experiences,clean=false}){
   </div>;
 }
 
-function Experiences({go,catalog=false}){useLiveReady();const[category,setCategory]=useState('');const reduce=useReducedMotion();const all=DATA.experiences;const types=[...new Set(all.map(e=>e.type).filter(Boolean))];const visible=all.filter(e=>!category||e.type===category);return <section className={"section white ot-experiences"+(catalog?" ot-experiences-catalog":"")}>{!catalog&&<div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h2>{tr("No solo visites Ometepe. Vívela.")}</h2><p>{tr("Recorre senderos, navega en kayak y descubre la cocina y las tradiciones de Ometepe. Consulta cada experiencia según tus fechas y el número de viajeros.")}</p></div>}{catalog?<><ActivePills options={[{value:'',label:tr("Todos")},...types.map(t=>({value:t,label:t}))]} ariaLabel={tr("Experiencias en Ometepe")} value={category} onChange={setCategory} id="experience-pill"/><div className="ot-app-photo-grid">{visible.map((e,i)=><motion.article key={e.slug} initial={reduce?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:{duration:.42,delay:Math.min(i,5)*.055,ease:[.22,1,.36,1]}} className="ot-app-photo-card"><a href={localizedPath(currentLanguage,'experiencia/'+e.slug)}><ExperienceImg src={e.img} Icon={e.icon||Compass} alt={e.name}/><div className="ot-app-photo-info"><span>{e.type}</span><h3>{e.name}</h3>{e.duration&&<small><Clock size={14}/>{e.duration}</small>}</div><span className="ot-app-photo-arrow"><ArrowUpRight size={20}/></span></a><SaveButton label={({es:"Guardar",en:"Save",de:"Speichern"})[currentLanguage]} item={{name:e.name,img:e.img,href:localizedPath(currentLanguage,'experiencia/'+e.slug)}}/></motion.article>)}</div></>:<ExperienceShowcase experiences={all} clean/>}</section>}
+function Experiences({go,catalog=false}){useLiveReady();const[category,setCategory]=useState('');const reduce=useReducedMotion();const all=DATA.experiences;const types=[...new Set(all.map(e=>e.type).filter(Boolean))];const visible=all.filter(e=>!category||e.type===category);return <section className={"section white ot-experiences"+(catalog?" ot-experiences-catalog":"")}>{!catalog&&<div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h2>{tr("No solo visites Ometepe. Vívela.")}</h2><p>{tr("Recorre senderos, navega en kayak y descubre la cocina y las tradiciones de Ometepe. Consulta cada experiencia según tus fechas y el número de viajeros.")}</p></div>}{catalog?<><ActivePills options={[{value:'',label:tr("Todos")},...types.map(t=>({value:t,label:t}))]} ariaLabel={tr("Experiencias en Ometepe")} value={category} onChange={setCategory} id="experience-pill"/><div className="ot-app-photo-grid">{visible.map((e,i)=><motion.article key={e.slug} initial={reduce?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:{duration:.42,delay:Math.min(i,5)*.055,ease:[.22,1,.36,1]}} className="ot-app-photo-card"><a href={localizedPath(currentLanguage,'experiencia/'+e.slug)}><ExperienceImg src={e.img} Icon={e.icon||Compass} alt={e.name}/><div className="ot-app-photo-info"><span>{e.type}</span><h3>{e.name}</h3>{e.duration&&<small><Clock size={14}/>{e.duration}</small>}</div><span className="ot-app-photo-arrow"><ArrowUpRight size={20}/></span></a><SaveButton label={({es:"Guardar",en:"Save",de:"Speichern"})[currentLanguage]} item={{name:e.name,img:e.img,href:localizedPath(currentLanguage,'experiencia/'+e.slug)}}/></motion.article>)}</div></>:<ExperienceShowcase experiences={all} go={go} clean/>}</section>}
 function HotelsPreview({L,go}){return <section className={"section white compact ot-premium-stays"+(DATA.hotels.length===1?" ot-premium-stays-single":"")}><div className="head"><p className="eyebrow">{tr("Alojamientos en Ometepe")}</p><h2>{tr("Encuentra tu lugar en la isla")}</h2><p>{tr("Desde cabañas rodeadas de naturaleza hasta alojamientos frente al lago, descubre opciones para tu viaje y consulta disponibilidad.")}</p></div><div className="ot-premium-stays-content"><HotelGrid L={L} go={go} homePreview/><button onClick={()=>go('/hoteles')} className="btn">{tr("Ver alojamientos")}</button></div></section>}
 function Hotels({L,go}){setSeo('Alojamientos en Ometepe | Hoteles, cabañas y eco lodges','Encuentra alojamientos en Ometepe por zona, tipo, precio, comodidades, vistas y disponibilidad. Solicita una propuesta de reserva sin contacto directo del alojamiento.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Alojamientos en Ometepe")}</p><h1>{tr("Encuentra tu próximo alojamiento en Ometepe")}</h1><p>{tr("Explora hoteles, cabañas y alojamientos frente al lago. Conoce sus habitaciones, servicios y condiciones antes de consultar disponibilidad.")}</p></div><HotelGrid L={L} go={go}/><SubscribePrompt section="alojamientos" title={tr("Recibe ofertas de alojamientos")} text="Te avisamos cuando haya nuevas opciones, promociones y disponibilidad para viajar a Ometepe."/></section>}
 function pluralize(n,singular,plural){return `${n} ${n===1?singular:plural}`}
