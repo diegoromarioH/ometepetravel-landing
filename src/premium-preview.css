@@ -1131,3 +1131,100 @@ body:has(main.ot-route) .nav.ot-premium-nav .ot-language :is(svg,select){color:#
  .ot-route.ot-home .ot-premium-hero-visual>.shade{background:linear-gradient(0deg,#102d33ed,#102d3375 54%,transparent 90%)}
  .ot-route.ot-home .ot-premium-hero-visual .hero-inner>.eyebrow{color:#fff;text-shadow:0 1px 5px #102d33}
 }
+
+/* Volcanic pop — brand vermilion with volcanic charcoal and lake blue.
+   Public-only color and composition experiment, does not alter operations assets. */
+body:has(main.ot-route){
+ --brand:#d62232;--brand-deep:#b91928;--brand-dark:#242126;--brand-soft:#fff0ec;
+ --black:#242126;--green:#d62232;--red:#d62232;--ink:#242126;--muted:#62616a;--line:#e4dfdc;
+ background:#faf8f4;color:#242126;
+}
+.ot-route{
+ --atlas-paper:#faf8f4;--atlas-surface:#fff;--atlas-ink:#242126;--atlas-muted:#62616a;
+ --atlas-green:#d62232;--atlas-deep:#25242a;--atlas-lime:#ff2b2e;--atlas-sage:#e0eeeb;--atlas-line:#e5ded9;
+ --atlas-dark:radial-gradient(ellipse at 100% 0%,#354c51,transparent 68%),linear-gradient(140deg,#25242a,#1f2529 75%);
+ --atlas-soft:linear-gradient(125deg,#e0eeeb,#f5f8f6);
+ --atlas-shadow:0 18px 45px -33px #24212665;
+ background:var(--atlas-paper);color:var(--atlas-ink);
+}
+.ot-route.ot-home{
+ --premium-forest:#25242a;--premium-forest-panel:#31383d;--premium-on-forest:#fff;
+ --premium-on-forest-muted:#e5edeb;--premium-sage:#e0eeeb;--premium-warm-white:#fff;
+ --premium-gradient-forest:var(--atlas-dark);--premium-gradient-sage:var(--atlas-soft);
+}
+body:has(main.ot-route) .nav.ot-premium-nav{background:#fffefaf5;border-color:#e9e4df;box-shadow:0 12px 36px -28px #25242a55}
+body:has(main.ot-route) .nav.ot-premium-nav .brand img{filter:brightness(0) saturate(100%) invert(29%) sepia(88%) saturate(5925%) hue-rotate(342deg) brightness(105%) contrast(106%)}
+body:has(main.ot-route) .nav.ot-premium-nav .ot-premium-wordmark{color:#242126}
+body:has(main.ot-route) .nav.ot-premium-nav .ot-premium-wordmark span{color:#62616a}
+body:has(main.ot-route) .nav.ot-premium-nav :is(nav>a,.nav-group>button,.hamb,.lang,.nav-submenu a){color:#242126}
+body:has(main.ot-route) .nav.ot-premium-nav nav>a[aria-current=page],
+body:has(main.ot-route) .nav.ot-premium-nav .ot-nav-active{background:#ffede9!important;color:#b71c2b!important}
+body:has(main.ot-route) .nav.ot-premium-nav .nav-submenu{border-color:#e5ded9}
+body:has(main.ot-route) .nav.ot-premium-nav .ot-language{color:#242126;background:#fff;border-color:#e5ded9}
+body:has(main.ot-route) .nav.ot-premium-nav .ot-language :is(svg,select){color:#242126}
+body:has(main.ot-route) .ot-premium-tabbar{border-color:#e5ded9;box-shadow:0 5px 28px #24212619}
+body:has(main.ot-route) .ot-premium-tabbar a{color:#62616a}
+body:has(main.ot-route) .ot-premium-tabbar a[aria-current=page]{background:#fff0ec;color:#b91928}
+body:has(main.ot-route) .ot-premium-tabbar a[aria-current=page] .ot-premium-tab-icon{background:#d62232;color:#fff}
+.ot-route :is(a,button,input,select,textarea):focus-visible{outline-color:#d62232}
+.ot-route .eyebrow,.ot-route:not(.ot-home) .page>.head .eyebrow{color:#b91928}
+.ot-route .btn:not(.ghost):not(:disabled),.ot-route:not(.ot-home) .btn:not(.ghost):not(:disabled){background:#d62232;border-color:#d62232;color:white}
+.ot-route .btn:not(.ghost):not(:disabled):hover,.ot-route:not(.ot-home) .btn:not(.ghost):not(:disabled):hover{background:#b91928;border-color:#b91928}
+.ot-route .btn.ghost,.ot-route:not(.ot-home) .btn.ghost{color:#242126;background:#fff;border-color:#e5ded9}
+.ot-route .btn.ghost:hover,.ot-route:not(.ot-home) .btn.ghost:hover{background:#f6f2ef}
+.ot-route.ot-home .ot-premium-hero-visual{background:linear-gradient(135deg,#b61428 0%,#dc2331 50%,#ff2b2e 88%);}
+.ot-route.ot-home .ot-premium-hero-visual>.shade{background:linear-gradient(90deg,#b61428 0%,#d62232 33%,#d62232 42%,transparent 42.5%)}
+.ot-route.ot-home .ot-premium-hero-visual .hero-inner>.eyebrow{color:#fff;letter-spacing:.14em}
+.ot-route.ot-home .ot-premium-hero-visual h1{color:white;text-shadow:none}
+.ot-route.ot-home .ot-premium-hero-visual .hero-inner>p:not(.eyebrow){color:#fff}
+.ot-route.ot-home .ot-premium-hero .hero-search{border-color:#fff;background:#fffffff7;box-shadow:0 18px 42px -25px #24212675}
+.ot-route.ot-home .ot-premium-hero .hero-search .hero-search-field>span{color:#6c6264}
+.ot-route.ot-home .ot-premium-hero .hero-search .hero-search-field :is(input[type=text],select){background:#f4f1ef;border-color:#eee8e4;color:#242126}
+.ot-route.ot-home .ot-premium-hero .hero-search>button[type=submit]{background:#d62232;color:white;box-shadow:0 7px 22px -12px #d62232}
+.ot-route.ot-home .ot-premium-hero .hero-search>button[type=submit]:hover{background:#b91928}
+.ot-route.ot-home .ot-premium-hero .ot-hero-glass-cards button>svg:first-child{background:#ffede9;color:#c62131}
+.ot-route.ot-home .ot-premium-hero .ot-hero-glass-copy b{color:#242126}
+.ot-route.ot-home .ot-premium-hero .ot-hero-glass-copy small{color:#62616a}
+.ot-route.ot-home .next.green{border-color:#d1e4e0}
+.ot-route.ot-home .next.green .eyebrow{color:#315c62}
+.ot-route .ro-next-card.ot-ferry-next{color:#242126;border-color:#d8e8e4}
+.ot-route .ot-ferry-next :is(.ot-ferry-ship,.ot-ferry-next-day,.ot-ferry-next-time b,.ot-ferry-next-wait,.ot-ferry-next-head svg){color:#23545b}
+.ot-route .ro-next-card.ot-ferry-next .ot-ferry-next-wait{background:#e0eeeb;color:#23545b}
+.ot-route.ot-home .section.ot-experiences,.ot-route:not(.ot-home) .ot-experiences-catalog .ot-exp-showcase{border-color:#343c41;background:var(--atlas-dark)}
+.ot-route.ot-home .ot-experiences>.head .eyebrow,.ot-route.ot-home .newsletter .eyebrow{color:#ff8d88}
+.ot-route.ot-home .ot-experiences>.head p:not(.eyebrow){color:#e5edeb}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-category,.ot-route:not(.ot-home) .ot-exp-stage-category{background:#ffede9;border-color:#ffe2dd;color:#b91928}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-duration,.ot-route:not(.ot-home) .ot-exp-stage-duration{color:#62616a}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-detail,.ot-route:not(.ot-home) .ot-exp-stage-detail{background:white;color:#242126;border-color:#e5ded9}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-quote,.ot-route:not(.ot-home) .ot-exp-stage-quote{background:#d62232;color:white;border-color:#d62232}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-quote:hover,.ot-route:not(.ot-home) .ot-exp-stage-quote:hover{background:#b91928}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-controls button,.ot-route:not(.ot-home) .ot-exp-stage-controls button{background:#f5f1ef;border-color:#e5ded9;color:#242126}
+.ot-route.ot-home .ot-clean-exp-stage .ot-exp-stage-controls span,.ot-route:not(.ot-home) .ot-exp-stage-controls span{color:#62616a}
+.ot-route.ot-home .ot-experiences .ot-exp-preview[aria-pressed=true],.ot-route:not(.ot-home) .ot-exp-preview[aria-pressed=true]{background:#d62232;border-color:#ff6967;outline-color:#ff8d88}
+.ot-route.ot-home .ot-experiences .ot-exp-preview[aria-pressed=true] span,.ot-route:not(.ot-home) .ot-exp-preview[aria-pressed=true] span{color:#fff;font-weight:800}
+.ot-route .ot-exp-preview:focus-visible{outline-color:#ff8d88}
+.ot-route .ro-hcard-grid .ro-hcard-actions .btn.small:not(.ghost){background:#d62232;border-color:#d62232;color:#fff}
+.ot-route .ro-hcard-grid .ro-hcard-actions .btn.ghost{background:#f6f2ef;border-color:#e5ded9;color:#242126}
+.ot-route :is(.ot-destination-kicker,.ot-destination-detail){color:#242126}
+.ot-route .ot-destination-kicker{background:#ffede9;border-color:#ffe2dd;color:#b91928}
+.ot-route.ot-home .ot-clean-destination,.ot-route:not(.ot-home) .ot-destination-explorer{background:#fff;border-color:#e5ded9}
+.ot-route.ot-home .ot-clean-destination .ot-destination-detail,.ot-route:not(.ot-home) .ot-destination-detail{color:#b91928;border-color:#e5ded9;background:white}
+.ot-route:not(.ot-home) .ro-amenity-chip{color:#242126;border-color:#e5ded9}
+.ot-route:not(.ot-home) .ro-amenity-chip.active,.ot-route:not(.ot-home) .ot-ferry-page .routefilters button[aria-pressed=true]{background:#d62232;color:white}
+.ot-route:not(.ot-home) .ot-destination-scene[aria-pressed=true]{border-color:#d62232;outline-color:#d62232}
+.ot-route.ot-home .newsletter{border-color:#343c41}
+.ot-route.ot-home .newsletter form button{background:#d62232;color:white}
+body:has(main.ot-route) .ot-footer,body:has(main.ot-route:not(.ot-home)) .ot-footer{background:linear-gradient(145deg,#25242a,#20292e)!important;color:#e5edeb}
+body:has(main.ot-route) .ot-footer :is(a,button,p){color:#e5edeb}
+body:has(main.ot-route) .ot-footer>div>b,body:has(main.ot-route) .ot-footer-brand small{color:#ff8d88}
+body:has(main.ot-route) .ot-footer .ot-footer-bottom{color:#bec9ca}
+body:has(main.ot-route) .ro-cookie .btn.small:not(.ghost){background:#d62232;color:white}
+@media(max-width:850px){
+ .ot-route.ot-home .ot-premium-hero-visual{background:#25242a}
+ .ot-route.ot-home .ot-premium-hero-visual>.shade{background:linear-gradient(0deg,#21191eef,#21191e80 53%,transparent 90%)}
+ .ot-route.ot-home .ot-premium-hero-visual .hero-inner>.eyebrow{color:white;text-shadow:0 1px 5px #21191e;display:inline-block;border-left:3px solid #ff2b2e;padding-left:9px}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .ot-route .ot-exp-preview:hover{border-color:#ff8d88}
+ .ot-route .ro-hcard:hover{box-shadow:0 18px 34px -22px #24212660}
+}
