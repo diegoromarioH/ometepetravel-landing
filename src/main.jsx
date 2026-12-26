@@ -325,7 +325,7 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
   rewrite();const obs=new MutationObserver(rewrite);obs.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
   return()=>obs.disconnect();
  },[lang,clean]);
- return <><Nav home={clean==='inicio'} lang={lang} onLanguage={switchLanguage} L={L} go={nav} menu={menu} setMenu={setMenu} session={guestSession}/><MobileIsland lang={lang} onLanguage={switchLanguage} L={L} go={nav} session={guestSession}/><main className={'ot-route ot-app-public ot-app-'+clean.split('/')[0]+(clean==='inicio'?' ot-home':'')}><div className="ot-route-content" key={clean}><Router clean={clean} L={L} go={nav} session={guestSession} authReady={authReady}/><EditorialFaq route={clean==='inicio'?'':clean} lang={lang}/></div></main><Footer L={L} go={nav} session={guestSession}/></>}
+ return <><Nav home={clean==='inicio'||clean==='destinos'} lang={lang} onLanguage={switchLanguage} L={L} go={nav} menu={menu} setMenu={setMenu} session={guestSession}/><MobileIsland lang={lang} onLanguage={switchLanguage} L={L} go={nav} session={guestSession}/><main className={'ot-route ot-app-public ot-app-'+clean.split('/')[0]+(clean==='inicio'?' ot-home':'')}><div className="ot-route-content" key={clean}><Router clean={clean} L={L} go={nav} session={guestSession} authReady={authReady}/><EditorialFaq route={clean==='inicio'?'':clean} lang={lang}/></div></main><Footer L={L} go={nav} session={guestSession}/></>}
 function Router({clean,L,go,session,authReady}){
   if(!publicRouteVisible(clean==='inicio'?'':clean))return <StatusPage title="Página no publicada"/>;
   const [section,slug] = clean.split('/');
@@ -494,16 +494,8 @@ function useEditorialMotion(){
 }
 function EditorialDiscovery({go}){
   useLiveReady();
-  const places=DATA.destinations.filter(d=>d.img&&d.slug).slice(0,3);
-  const photos=DATA.gallery.filter(p=>p.img).slice(0,2);
-  if(!places.length&&!photos.length)return null;
-  return <section className="ot-cinema-discovery" id="descubre">
-    <div className="ot-editorial-heading"><h2>{tr("Lugares para descubrir en Ometepe")}</h2><div><p>{tr("Playas, reservas naturales, miradores, pueblos y puntos históricos para organizar tu recorrido.")}</p><a className="ot-editorial-link" href={localizedPath(currentLanguage,'destinos')}>{tr('Destinos')}<ArrowUpRight size={18}/></a></div></div>
-    <div className="ot-discovery-bento">
-      {places.map(d=><article key={d.slug} className="ot-discovery-place"><a href={localizedPath(currentLanguage,'destino/'+d.slug)}><div className="ot-discovery-photo"><img src={d.img} alt={d.name} loading="lazy" decoding="async"/></div><div className="ot-discovery-caption"><div>{d.type&&<span>{d.type}</span>}<h3>{d.name}</h3></div><span className="ot-discovery-arrow"><ArrowUpRight size={22}/></span></div></a><SaveButton label={({es:"Guardar",en:"Save",de:"Speichern"})[currentLanguage]} item={{name:d.name,img:d.img,href:localizedPath(currentLanguage,"destino/"+d.slug)}}/></article>)}
-      {photos.map((p,i)=><article key={p.img} className="ot-discovery-photo-card"><a href="#galeria"><div className="ot-discovery-photo"><img src={p.img} alt={p.alt||p.place||'Ometepe'} loading="lazy" decoding="async"/></div><div className="ot-discovery-caption"><div><h3>{p.place||'Ometepe'}</h3>{p.credit&&<small>{p.credit}</small>}</div><span className="ot-discovery-arrow"><Camera size={18}/></span></div></a></article>)}
-    </div>
-  </section>
+  if(!DATA.destinations.length)return null;
+  return <section className="ot-cinema-discovery ot-cinema-destinations" id="descubre"><DestinationExplorer destinations={DATA.destinations} go={go} home/></section>
 }
 function Home({L,go}){const[datesOpen,setDatesOpen]=useState(false);useEditorialMotion();useMinuteClock();const [reduceMotion]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);setSeo(DATA.settings.seoTitle || 'Ometepe Travel | Hoteles, horarios de barcos y guía de viaje',DATA.settings.seoDescription || 'Planifica tu viaje a Isla de Ometepe con hoteles, horarios de barcos, motos, transporte, actividades, eventos y guías locales.');useLiveReady();const[heroVideoFailed,setHeroVideoFailed]=useState(false);const toOmetepe=['San Jorge → Moyogalpa','San Jorge → San José del Sur'];const toSanJorge=['Moyogalpa → San Jorge','San José del Sur → San Jorge'];const nextSJ=nextDeparture(toOmetepe);const nextOM=nextDeparture(toSanJorge);const wSJ=routeWeatherSummary(toOmetepe);const wOM=routeWeatherSummary(toSanJorge);const showHeroVideo=DATA.hero.video&&!heroVideoFailed&&!reduceMotion&&!matchMedia("(max-width: 640px)").matches;const heroAsset=heroImageAssets(DATA.hero.fallback);return <div className="ot-editorial-home">
 <section className="ot-cinema-hero">
@@ -824,34 +816,34 @@ function Guides({go}){useLiveReady();setSeo('Guías de viaje para Ometepe | Omet
 
 function DestinationCard({d,go}){const icons={Naturaleza:TreePine,Playa:Waves,Cultura:Landmark,Aventura:Mountain,Mirador:Camera,Atardecer:Sun};const Icon=icons[d.type]||Compass;return <article className="destination-card"><button type="button" onClick={()=>{trackEvent('ViewDestination',{slug:d.slug});go('/destino/'+d.slug)}}>{d.img?<img src={d.img} alt={d.name} loading="lazy" decoding="async" width="960" height="720" onError={e=>{e.currentTarget.hidden=true;e.currentTarget.nextElementSibling.hidden=false}}/>:null}<div className="destination-placeholder" hidden={!!d.img}><Icon/></div><div className="destination-copy"><h3>{d.name}</h3><div className="destination-type"><Icon aria-hidden="true"/><span>{d.type}</span></div><span className="destination-arrow" aria-hidden="true"><ArrowUpRight size={16}/></span></div></button><SaveButton label={({es:"Guardar",en:"Save",de:"Speichern"})[currentLanguage]} item={{name:d.name,img:d.img,href:localizedPath(currentLanguage,"destino/"+d.slug)}}/></article>}
 // The immersive explorer belongs to the destinations section, never the main hero.
-function DestinationExplorer({destinations,go,clean=false}){
+function DestinationExplorer({destinations,go,home=false}){
   const [selected,setSelected]=useState('');
-  const [failed,setFailed]=useState([]);
-  const scenes=destinations.filter(d=>d.img&&d.slug&&!failed.includes(d.img)).slice(0,4);
-  const active=scenes.find(d=>d.slug===selected)||scenes[0];
-  const rest=destinations.filter(d=>!scenes.some(scene=>scene.slug===d.slug));
+  const [category,setCategory]=useState('');
+  const types=[...new Set(destinations.map(d=>d.type).filter(Boolean))];
+  const scenes=destinations.filter(d=>!category||d.type===category);
+  const active=scenes.find(d=>d.slug===selected);
+  const Title=home?'h2':'h1';
+  const image=active?.img||'/optimized/ometepe-hero-1920.webp';
   const open=d=>{trackEvent('ViewDestination',{slug:d.slug});go('/destino/'+d.slug)};
-  return <>
-    {active&&<div className={'ot-destination-explorer'+(scenes.length===1?' ot-destination-single':'')+(clean?' ot-clean-destination':'')}>
-      <div className="ot-destination-photo-well"><img key={active.slug} className="ot-destination-landscape" src={active.img} alt="" loading="lazy" decoding="async" onError={()=>setFailed(v=>[...v,active.img])}/></div>
-      <div className="ot-destination-explorer-content" aria-live="polite">
-        <span className="ot-destination-kicker"><MapPin size={15}/>{active.type}</span>
-        <h3>{active.name}</h3>
-        {active.desc&&<p>{active.desc}</p>}
-        <button type="button" className="ot-destination-detail" onClick={()=>open(active)}>{tr("Ver detalles")}<ArrowUpRight size={16}/></button>
-      </div>
-      {scenes.length>1&&<div className="ot-destination-scenes" role="group" aria-label={tr("Destinos")}>
-        {scenes.map(d=><button type="button" key={d.slug} className="ot-destination-scene" aria-pressed={active.slug===d.slug} onClick={()=>setSelected(d.slug)}>
-          <img src={d.img} alt="" loading="lazy" decoding="async" onError={()=>setFailed(v=>[...v,d.img])}/>
-          <span>{d.name}</span>
+  return <div className="ot-destination-cinema">
+    <img key={image} className="ot-dc-backdrop" src={image} alt="" decoding="async" onError={e=>{if(!e.currentTarget.src.endsWith('/optimized/ometepe-hero-1920.webp'))e.currentTarget.src='/optimized/ometepe-hero-1920.webp'}}/>
+    <div className="ot-dc-copy" aria-live="polite">
+      <span className="ot-dc-eyebrow"><MapPin size={16}/>{active?.type||tr('Destinos en Ometepe')}</span>
+      <Title>{active?.name||'Ometepe'}</Title>
+      <p>{active?.desc||tr('Playas, reservas naturales, miradores, pueblos y puntos históricos para organizar tu recorrido.')}</p>
+      <div className="ot-dc-actions">{active?<><button type="button" className="ot-dc-cta" onClick={()=>open(active)}>{tr('Ver detalles')}<ArrowUpRight size={18}/></button><SaveButton label={({es:'Guardar',en:'Save',de:'Speichern'})[currentLanguage]} item={{name:active.name,img:active.img,href:localizedPath(currentLanguage,'destino/'+active.slug)}}/></>:home?<a className="ot-dc-cta" href={localizedPath(currentLanguage,'destinos')}>{tr('Destinos')}<ArrowUpRight size={18}/></a>:<span className="ot-dc-country">Nicaragua</span>}</div>
+    </div>
+    <div className="ot-dc-bottom">
+      {!home&&types.length>1&&<ActivePills options={[{value:'',label:tr('Todos')},...types.map(t=>({value:t,label:t}))]} ariaLabel={tr('Destinos')} value={category} onChange={v=>{setCategory(v);setSelected('')}} id="destination-cinema-pill"/>}
+      <div className="ot-dc-rail" role="group" aria-label={tr('Destinos')}>
+        {scenes.map(d=><button type="button" key={d.slug} className="ot-dc-card" aria-pressed={active?.slug===d.slug} onClick={()=>setSelected(d.slug)}>
+          {d.img?<img src={d.img} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>:<Compass/>}<span>{d.type&&<small>{d.type}</small>}<strong>{d.name}</strong></span><ArrowUpRight size={19}/>
         </button>)}
-      </div>}
-    </div>}
-    {rest.length>0&&<div className="destination-grid">{rest.map(d=><DestinationCard key={d.slug} d={d} go={go}/>)}</div>}
-  </>;
+      </div>
+    </div>
+  </div>;
 }
-function DestinationsPreview({go}){useLiveReady();if(!DATA.destinations?.length)return null;return <section className={"section white ot-destinations-preview"+(DATA.destinations.length===1?" ot-premium-destination-single-list":"")}><div className="head"><p className="eyebrow">{tr("Destinos")}</p><h2>{tr("Lugares para descubrir en Ometepe")}</h2><p>{tr("Playas, reservas naturales, miradores, pueblos y puntos históricos para organizar tu recorrido.")}</p></div><DestinationExplorer destinations={DATA.destinations.slice(0,4)} go={go} clean/></section>}
-function Destinations({go}){useLiveReady();const[category,setCategory]=useState("");const types=[...new Set(DATA.destinations.map(d=>d.type).filter(Boolean))];setSeo('Destinos en Ometepe | Ometepe Travel','Explora destinos en Ometepe como Punta Jesús María, Ojo de Agua, Charco Verde y Playa Santo Domingo.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Destinos en Ometepe")}</p><h1>{tr("Lugares que vale la pena visitar")}</h1><p>{tr("Una selección inicial de puntos naturales, playas y reservas para planificar tu ruta por la isla.")}</p></div><ActivePills options={[{value:"",label:tr("Todos")},...types.map(t=>({value:t,label:t}))]} ariaLabel={tr("Destinos")} value={category} onChange={setCategory} id="destination-pill"/><div className="destination-grid ot-app-destination-grid">{DATA.destinations.filter(d=>!category||d.type===category).map(d=><DestinationCard key={d.slug} d={d} go={go}/>)}</div></section>}
+function Destinations({go}){useLiveReady();setSeo('Destinos en Ometepe | Ometepe Travel','Explora destinos en Ometepe como Punta Jesús María, Ojo de Agua, Charco Verde y Playa Santo Domingo.');return <section className="ot-cinema-destinations ot-destination-page"><DestinationExplorer destinations={DATA.destinations} go={go}/></section>}
 function Activities({go}){setSeo('Experiencias en Ometepe | Cocina, kayak, senderismo, museos y volcanes','Cotiza experiencias auténticas en Ometepe: cocinar comida nicaragüense, kayak, senderismo, danza nicaragüense, visitas a museos, escalar volcanes y recorrer mercados locales.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Experiencias en Ometepe")}</p><h1>{tr("Vive la isla desde su cultura, naturaleza y comunidad")}</h1><p>{tr("Descubre Ometepe a través de su gente, sus paisajes y sus tradiciones. Elige una actividad y consulta disponibilidad para tu grupo.")}</p></div><Experiences go={go} catalog/></section>}
 function ExperienceDetail({slug,go}){useLiveReady();const e=DATA.experiences.find(x=>String(x.slug).toLowerCase()===String(slug).toLowerCase());const Icon=e.icon;setSeo(detailSeoMeta('experiencia',{name:e.name,description:e.desc},currentLanguage).title,detailSeoMeta('experiencia',{name:e.name,description:e.desc},currentLanguage).description,{'@type':'TouristTrip',name:e.name,description:e.desc},e.img);return <section className="page white ot-app-detail"><div className="head"><p className="eyebrow">{tr("Experiencia local")}</p><h1>{e.name}</h1><p>{e.desc}</p></div><article className="detail experience-detail"><div className="experience-icon"><ExperienceImg src={e.img} Icon={Icon}/><span className="ro-exp-badge large"><Icon size={22}/></span><SaveButton label={({es:"Guardar",en:"Save",de:"Speichern"})[currentLanguage]} item={{name:e.name,img:e.img,href:localizedPath(currentLanguage,"experiencia/"+e.slug)}}/></div><div><span className="eyebrow">{e.type}</span><h2>{tr("Una experiencia para vivir Ometepe de forma auténtica")}</h2><p>{tr("Esta actividad se coordina con aliados locales. Consulta las condiciones para tu fecha y grupo.")}</p><div className="tags">{e.duration&&<small><Clock size={15}/>{e.duration}</small>}{e.ideal&&<small><Users size={15}/>{e.ideal}</small>}{e.zone&&<small>{e.zone}</small>}{e.includes?.length>0&&<small>Incluye: {e.includes.join(", ")}</small>}<small>{tr("Cotización personalizada")}</small></div><button onClick={()=>go('/reservar?experience='+e.slug)} className="btn">{tr("Cotizar experiencia")}</button></div></article><section className="hotel-section"><h2>{tr("Antes de cotizar")}</h2><div className="policygrid"><article><b>{tr("Punto de encuentro")}</b><p>{e.meetingPoint||"Se confirma con la propuesta"}</p><b>{tr("Qué indicar")}</b><p>{tr("Fecha deseada, número de personas, horario preferido y si necesitas transporte.")}</p></article><article><b>{tr("Confirmación")}</b>{e.operator&&<p>Operador: {e.operator}</p>}<p>{tr("Ometepe Travel revisará disponibilidad con el aliado local y te enviará una propuesta por correo y WhatsApp.")}</p></article><article><b>{tr("Recomendación")}</b><p>{tr("Solicita con anticipación, especialmente en temporada alta o si viajas en grupo.")}</p></article><article><b>{tr("Precio")}</b><p>{tariff(e.price,e.currency)} {e.unit}. El total se confirma en la propuesta.</p></article></div></section><AppBookingBar price={tariff(e.price,e.currency)} label={tr("Cotizar experiencia")} onClick={()=>go("/reservar?experience="+e.slug)}/></section>}
 function SouvenirSoon(){return <section className="souvenir"><div><p className="eyebrow">{tr("Próximamente")}</p><h2>{tr("Tienda de souvenirs de Ometepe")}</h2><p>{tr("Estamos preparando un espacio para descubrir recuerdos elaborados por artesanos locales: café, cacao, miel, cerámica, textiles, piezas inspiradas en petroglifos y productos con identidad de la isla.")}</p></div><button className="btn soon" disabled>{tr("Próximamente")}</button></section>}
