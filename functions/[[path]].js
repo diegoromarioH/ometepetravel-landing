@@ -1,3 +1,4 @@
+import {publicCatalogConfig} from '../src/content/publicCatalogConfig.js';
 import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, pageFaq, faqTitle, localizedPath, splitLanguage } from '../src/content/seoContent.js';
 import {catalogListHtml} from '../src/server/catalogListing.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
@@ -50,7 +51,7 @@ function issue(status,message,lang='es') {
  return new Response('<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>'+esc(message)+'</title></head><body><main><h1>'+esc(message)+'</h1><a href="/">Ometepe Travel</a></main></body></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',...(status===503?{'Retry-After':'300'}:{})}});
 }
 async function catalogGet(env,table,query){
- const base=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_ANON_KEY;
+ const {url:base,key}=publicCatalogConfig(env);
  if(!base||!key)throw Error('Catalog unavailable');
  const url=new URL('/rest/v1/'+table,base);
  for(const [k,v] of Object.entries(query))url.searchParams.set(k,v);
