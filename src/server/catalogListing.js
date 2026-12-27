@@ -2,7 +2,7 @@
 import {SITE,localizedPath} from '../content/seoContent.js';
 const CONFIG={
  hoteles:['accommodations','hotel','name','description'],
- motos:['motorcycles','moto','name','description'],
+ alquiler:['motorcycles','moto','name','description'],
  actividades:['experiences','experiencia','name','description'],
  destinos:['destinations','destino','name','short_description'],
  guias:['travel_guides','guia','title','description'],

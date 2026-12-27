@@ -156,6 +156,9 @@ export async function onRequestGet(context){
 }
 async function renderPublicRequest({request,env,next}){
  const raw=new URL(request.url);
+ // One-hop permanent migration, including www, locale aliases and trailing slashes.
+ const legacy=splitLanguage(raw.pathname);
+ if(legacy.route.toLowerCase()==='motos')return Response.redirect(SITE+localizedPath(legacy.lang,'alquiler')+raw.search,301);
  if(raw.hostname==='www.ometepetravel.com'){
   raw.protocol='https:';
   raw.hostname='ometepetravel.com';
@@ -213,7 +216,7 @@ async function renderPublicRequest({request,env,next}){
    if(listing.schema)structured.push(listing.schema);
    if(items.length)structured.push({'@type':'FAQPage','@id':url+'#faq',inLanguage:lang,mainEntity:items.map(x=>({'@type':'Question',name:x.question,acceptedAnswer:{'@type':'Answer',text:x.answer}}))});
    const faqHTML=items.length?'<section aria-labelledby="seo-faq" class="seo-faq"><h2 id="seo-faq">'+esc(faqTitle(lang))+'</h2>'+items.map(x=>'<article><h3>'+esc(x.question)+'</h3><p>'+esc(x.answer)+'</p></article>').join('')+'</section>':'';
-   const discovery=route===''?'<section class="seo-catalog"><h2>'+esc(({es:'Organiza tu visita',en:'Plan your visit',de:'Plane deinen Besuch'})[lang])+'</h2><ul>'+['hoteles','actividades','destinos','motos','horario-barcos','transporte-terrestre','guias'].map(key=>{const page=pageInfo(key,lang);return '<li><h3><a href="'+esc(SITE+localizedPath(lang,key))+'">'+esc(page.heading)+'</a></h3><p>'+esc(page.intro)+'</p></li>'}).join('')+'</ul></section>':'';
+   const discovery=route===''?'<section class="seo-catalog"><h2>'+esc(({es:'Organiza tu visita',en:'Plan your visit',de:'Plane deinen Besuch'})[lang])+'</h2><ul>'+['hoteles','actividades','destinos','alquiler','horario-barcos','transporte-terrestre','guias'].map(key=>{const page=pageInfo(key,lang);return '<li><h3><a href="'+esc(SITE+localizedPath(lang,key))+'">'+esc(page.heading)+'</a></h3><p>'+esc(page.intro)+'</p></li>'}).join('')+'</ul></section>':'';
    const body='<main class="page white seo-static"><div class="head"><h1>'+esc(info.heading)+'</h1><p>'+esc(info.intro)+'</p></div>'+discovery+listing.markup+timetable+faqHTML+
     '<nav aria-label="Ometepe Travel"><a href="'+esc(SITE+localizedPath(lang,'hoteles'))+'">'+esc(pageInfo('hoteles',lang).heading)+'</a> · <a href="'+esc(SITE+localizedPath(lang,'horario-barcos'))+'">'+esc(pageInfo('horario-barcos',lang).heading)+'</a></nav></main>';
    const head=documentHead({url,lang,...meta,alternate,structured});

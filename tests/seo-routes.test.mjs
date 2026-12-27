@@ -72,6 +72,7 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
   await t.test('language 301 redirects, canonical aliases, and trailing slashes are permanent',async()=>{
    const scenarios=[
     ['/es/hoteles','/hoteles'],
+    ['/motos','/alquiler'],['/en/motos','/en/alquiler'],['/de/motos/','/de/alquiler'],['/es/motos','/alquiler'],
     ['/en/hoteles/','/en/hoteles'],
     ['/de/inicio','/de'],
     ['/experiencias','/actividades'],
@@ -82,6 +83,22 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
     assert.equal(r.status,301,path);
     assert.equal(r.headers.get('location'),SITE+destination,path);
    }
+  });
+  await t.test('rental migration preserves queries, canonical alternates, sitemap and legacy SEO editor records',async()=>{
+   const redirect=await routeHandler({request:new Request('https://www.ometepetravel.com/en/motos/?utm_source=legacy'),env,next:()=>new Response('unexpected')});
+   assert.equal(redirect.status,301);
+   assert.equal(redirect.headers.get('location'),SITE+'/en/alquiler?utm_source=legacy');
+   for(const lang of LANGS){
+    const route=localizedPath(lang,'alquiler');
+    const response=await invoke(route);
+    assert.equal(response.status,200,route);
+    const html=await response.text();
+    assert.ok(html.includes('rel="canonical" href="'+SITE+route+'"'));
+    assert.ok(html.includes('href="'+SITE+localizedPath('en','alquiler')+'"'));
+    assert.deepEqual(seoTarget('alquiler',lang),{target_type:'page',target_slug:'/motos',language:lang});
+   }
+   const xml=await (await sitemapHandler({env})).text();
+   for(const lang of LANGS){assert.ok(xml.includes('<loc>'+SITE+localizedPath(lang,'alquiler')+'</loc>'));assert.ok(!xml.includes('<loc>'+SITE+localizedPath(lang,'motos')+'</loc>'));}
   });
   await t.test('booking and account pages are accessible but noindex',async()=>{
    for(const route of ['/reservar','/en/reservar','/mis-viajes','/de/privacidad']){

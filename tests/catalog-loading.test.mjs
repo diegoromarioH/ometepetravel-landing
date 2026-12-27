@@ -11,7 +11,7 @@ test('homepage loads only datasets displayed before/near first viewport',()=>{
 test('every published catalog route loads the correct dataset',()=>{
  const examples={
   'hoteles':['hotels'], 'hotel/congos-lodge':['hotelDetails'], 'favoritos':['hotels'],
-  'motos':['motos'], 'moto/scooter':['motos'],
+  'alquiler':['motos'], 'motos':['motos'], 'moto/scooter':['motos'],
   'actividades':['experiences'], 'experiencia/kayak':['experiences'],
   'destinos':['destinations'], 'destino/centro-puma':['destinations'],
   'guias':['guides','tourGuides'], 'guia/travel':['guides'],
@@ -38,7 +38,7 @@ test('translation payload is deferred for Spanish lists and required for detail 
  assert.equal(shouldFetchCatalogTranslations('blog/guia','de'),true);
 });
 test('route mapping refers exclusively to registered catalog datasets',()=>{
- for(const route of ['inicio','hoteles','motos','actividades','guias','horario-barcos','reservar'])
+ for(const route of ['inicio','hoteles','alquiler','actividades','guias','horario-barcos','reservar'])
   for(const key of catalogKeysForRoute(route))assert.ok(CATALOG_KEYS.includes(key),key);
 });
 
@@ -64,3 +64,4 @@ test('ferry checks mean elapsed local schedule time, never a verified departure'
  assert.equal(ferryRowState(rows[0],special,next,now),'other');
  assert.equal(ferryRowState(special.find(r=>r.boat==='A'),special,next,now),'past');
 });
+

@@ -7,7 +7,7 @@ export const CATALOG_KEYS = Object.freeze([
 ]);
 const single = {
   hoteles:['hotels'],favoritos:['hotels'],hotel:['hotelDetails'],
-  motos:['motos'],moto:['motos'],
+  alquiler:['motos'],motos:['motos'],moto:['motos'],
   actividades:['experiences'],experiencias:['experiences'],
   actividad:['experiences'],experiencia:['experiences'],
   destinos:['destinations'],destino:['destinations'],

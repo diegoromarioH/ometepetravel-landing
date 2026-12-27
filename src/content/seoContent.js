@@ -2,13 +2,13 @@
 // No timetable, fare, availability or third-party rating is asserted without live confirmation.
 export const SITE = 'https://ometepetravel.com';
 export const LANGS = ['es', 'en', 'de'];
-export const STATIC_ROUTES = ['', 'hoteles', 'horario-barcos', 'motos', 'transporte-terrestre', 'actividades', 'guias', 'destinos', 'eventos-y-promociones', 'blog', 'contacto'];
+export const STATIC_ROUTES = ['', 'hoteles', 'horario-barcos', 'alquiler', 'transporte-terrestre', 'actividades', 'guias', 'destinos', 'eventos-y-promociones', 'blog', 'contacto'];
 export const DETAIL_ROUTES = {
   hotel:'accommodations',moto:'motorcycles',experiencia:'experiences',destino:'destinations',
   guia:'travel_guides',blog:'blog_posts',evento:'events'
 };
 export const PARENT_ROUTE = {
-  hotel:'hoteles',moto:'motos',experiencia:'actividades',destino:'destinos',
+  hotel:'hoteles',moto:'alquiler',experiencia:'actividades',destino:'destinos',
   guia:'guias',blog:'blog',evento:'eventos-y-promociones'
 };
 export function splitLanguage(pathname) {
@@ -36,10 +36,10 @@ const pages={
   ['Ometepe ferry schedule | San Jorge crossings','Check listed ferry routes between San Jorge and Ometepe. Confirm departures and possible weather changes with operators.','Ferry schedules to Ometepe','Departure times and operations may change. Always confirm directly with the ferry operator before traveling.'],
   ['Ometepe Fähren | Fahrpläne ab San Jorge','Finde Fährverbindungen zwischen San Jorge und Ometepe. Bestätige Abfahrten und mögliche wetterbedingte Änderungen beim Betreiber.','Fährfahrpläne nach Ometepe','Fahrzeiten und Betrieb können sich ändern. Bitte bestätige die Abfahrt vor der Reise direkt beim Betreiber.']
  ],
- motos:[
-  ['Alquiler de motos en Ometepe | Consulta disponibilidad','Encuentra alquiler de motos, scooters y cuatrimotos en Ometepe. Consulta requisitos, precios y disponibilidad con cada proveedor.','Alquiler de motos en Ometepe','Revisa el tipo de vehículo, requisitos y condiciones antes de solicitar una cotización.'],
-  ['Motorbike and scooter rental on Ometepe Island','Find motorbike, scooter and ATV rental options on Ometepe. Confirm requirements, pricing and availability with providers.','Motorbike rental on Ometepe','Review vehicle types, rental requirements and terms before making an enquiry.'],
-  ['Motorräder und Roller auf Ometepe mieten','Finde Motorrad-, Roller- und Quad-Verleih auf Ometepe. Kläre Anforderungen, Preise und Verfügbarkeit mit dem Anbieter.','Motorradverleih auf Ometepe','Prüfe Fahrzeugtyp, Mietbedingungen und Anforderungen, bevor du anfragst.']
+ alquiler:[
+  ['Alquiler de vehículos en Ometepe | Motos, scooters y ATV','Encuentra alquiler de motos, scooters y cuatrimotos en Ometepe. Consulta requisitos, precios y disponibilidad con cada proveedor.','Alquiler de vehículos en Ometepe','Revisa el tipo de vehículo, requisitos y condiciones antes de solicitar una cotización.'],
+  ['Vehicle rentals on Ometepe Island | Motorbikes and ATVs','Find motorbike, scooter and ATV rental options on Ometepe. Confirm requirements, pricing and availability with providers.','Vehicle rentals on Ometepe','Review vehicle types, rental requirements and terms before making an enquiry.'],
+  ['Fahrzeugverleih auf Ometepe | Motorräder, Roller und Quads','Finde Motorrad-, Roller- und Quad-Verleih auf Ometepe. Kläre Anforderungen, Preise und Verfügbarkeit mit dem Anbieter.','Fahrzeugverleih auf Ometepe','Prüfe Fahrzeugtyp, Mietbedingungen und Anforderungen, bevor du anfragst.']
  ],
  'transporte-terrestre':[
   ['Transporte terrestre en Ometepe | Rutas y buses','Explora conexiones terrestres en Ometepe, rutas, horarios publicados y opciones de traslado; confirma la información localmente.','Cómo moverse por Ometepe','Consulta las rutas disponibles y verifica los horarios y tarifas con los operadores.'],
@@ -90,7 +90,7 @@ const faq={
   ['¿Dónde se toma el barco hacia Ometepe?','Hay conexiones desde San Jorge hacia puertos de Ometepe, como Moyogalpa y San José del Sur. Confirma ruta y punto de embarque con el operador.','Where do ferries to Ometepe depart?','Crossings operate from San Jorge to Ometepe ports such as Moyogalpa and San José del Sur. Confirm your route and terminal with the operator.','Wo fahren die Fähren nach Ometepe ab?','Überfahrten starten in San Jorge zu Häfen auf Ometepe wie Moyogalpa und San José del Sur. Bestätige Route und Terminal beim Betreiber.'],
   ['¿Los horarios pueden cambiar por clima?','Sí. Las condiciones del lago y las decisiones operativas pueden modificar o suspender las salidas. Consulta el estado directamente antes de viajar.','Can weather affect the ferry schedule?','Yes. Lake conditions and operator decisions may change or suspend services. Check directly before traveling.','Können Wetterbedingungen den Fahrplan ändern?','Ja. Seebedingungen und Betriebsentscheidungen können Fahrten ändern oder aussetzen. Informiere dich vor der Abfahrt.']
  ],
- motos:[
+ alquiler:[
   ['¿Necesito confirmar requisitos para rentar moto?','Sí. Documentos, depósito, cobertura y condiciones dependen del proveedor y del vehículo. Pregunta antes de contratar.','Should I check rental requirements?','Yes. Documents, deposit, coverage and rental terms vary by provider and vehicle. Confirm before booking.','Muss ich Mietbedingungen prüfen?','Ja. Dokumente, Kaution, Versicherungsschutz und Bedingungen variieren je nach Anbieter und Fahrzeug.'],
   ['¿El precio final aparece en la ficha?','Los importes publicados son orientativos cuando así se indiquen. Solicita el total y las condiciones por escrito.','Is the listed price final?','Listed prices may be indicative. Request the final total and terms in writing.','Ist der angezeigte Preis endgültig?','Angezeigte Preise können Richtwerte sein. Frage nach dem Endpreis und den Bedingungen.']
  ],

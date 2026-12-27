@@ -1,9 +1,9 @@
 import {SITE,STATIC_ROUTES,DETAIL_ROUTES} from './seoContent.js';
 
-// A single canonical identifier is shared by the operations editor and the public renderer.
+// Keep the stored SEO editor key stable across public URL migrations. /alquiler uses the existing /motos record.
 export function seoTarget(route,lang='es'){
  const clean=String(route||'').replace(/^\/+|\/+$/g,'');
- if(STATIC_ROUTES.includes(clean))return {target_type:'page',target_slug:'/'+clean,language:lang};
+ if(STATIC_ROUTES.includes(clean))return {target_type:'page',target_slug:clean==='alquiler'?'/motos':'/'+clean,language:lang};
  const parts=clean.split('/');
  if(parts.length===2 && DETAIL_ROUTES[parts[0]]){
   try {
