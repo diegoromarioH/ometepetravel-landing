@@ -398,7 +398,7 @@ function Nav({session,lang,onLanguage,home=false}){
     }}>{visibleNavigation().map(([name,destination])=>typeof destination==='string'
       ? <a href={destination} key={name} aria-current={navActive(destination)?"page":undefined}>{tr(name)}</a>
       : <div className="nav-group" key={name}><button className={destination.some(([,url])=>navActive(url))?"ot-nav-active":undefined} aria-expanded={open===name} onClick={()=>setOpen(open===name?'':name)}>{tr(name)}<ChevronDown size={15}/></button>
-        {open===name&&<div className="nav-submenu">{destination.map(([label,url])=><a href={url} key={url} aria-current={navActive(url)?"page":undefined}>{tr(label)}</a>)}</div>}</div>)}<a href={localizedPath(lang,"/")+"#galeria"}>{tr("Galería")}</a></nav>
+        {open===name&&<div className="nav-submenu">{destination.map(([label,url])=><a href={url} key={url} aria-current={navActive(url)?"page":undefined}>{tr(label)}</a>)}</div>}</div>)}</nav>
   <a className="ot-global-plan" href={localizedPath(lang,"/reservar")}>{tr("Planificar viaje")}</a><button type="button" className="ot-app-nav-save" aria-label={({es:"Guardados",en:"Saved",de:"Gespeichert"})[lang]} onClick={()=>setSavedOpen(true)}><Heart size={21}/></button><LanguagePicker lang={lang} onLanguage={onLanguage}/><SavedSheet lang={lang} open={savedOpen} onClose={()=>setSavedOpen(false)}/></header>;
 }
 function MobileIsland({session,lang,onLanguage,routeKey}){
