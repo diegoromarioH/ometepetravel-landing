@@ -86,7 +86,7 @@ function ExpandedViewer({photos,index,onSelect,tr}){
     <img key={photo.img} className="ref-gal-expanded-image" src={photo.img} alt={photo.alt||label} decoding="async" draggable={false}/>
     <div className="ref-gal-expanded-caption" aria-live="polite">
       <strong>{label}</strong>
-      {photo.credit&&<span>{photo.credit}</span>}
+      {photo.credit&&!/^cortes[ií]a$/i.test(photo.credit.trim())&&<span>{photo.credit}</span>}
     </div>
     <Controls index={index} total={photos.length} tr={tr} onSelect={onSelect}/>
     <Filmstrip photos={photos} index={index} onSelect={onSelect} tr={tr}/>
@@ -135,13 +135,13 @@ export default function ImmersiveGallery({photos,tr}){
         <span className="ref-gal-kicker">{tr('Galería')} Ometepe</span>
         <h2>{label}</h2>
         {photo.description&&photo.description!==label&&<p>{photo.description}</p>}
-        {photo.credit&&<small>{photo.credit}</small>}
+        {photo.credit&&!/^cortes[ií]a$/i.test(photo.credit.trim())&&<small>{photo.credit}</small>}
       </div>
       <div className="ref-gal-content">
         <button type="button" className="ref-gal-expand" onClick={openPhoto}><Maximize2 size={16}/> {tr('Ampliar foto')}</button>
-        <div className="ref-gal-filters" role="group" aria-label={tr('Categoría')}>
+        {categories.length>1&&<div className="ref-gal-filters" role="group" aria-label={tr('Categoría')}>
           {['',...categories].map(value=><button key={value} type="button" aria-pressed={value===activeCategory} onClick={()=>chooseCategory(value)}>{tr(value||'Todas')}</button>)}
-        </div>
+        </div>}
         <Filmstrip photos={visible} index={activeIndex} onSelect={selectPhoto} tr={tr}/>
         <Controls index={activeIndex} total={visible.length} tr={tr} onSelect={selectPhoto}
           playing={playing} onPlayToggle={()=>setPlaying(value=>!value)}/>

@@ -1,9 +1,10 @@
 import { SITE, LANGS, STATIC_ROUTES, DETAIL_ROUTES, PARENT_ROUTE, pageInfo, pageFaq, faqTitle, localizedPath, splitLanguage } from '../src/content/seoContent.js';
 import {catalogListHtml} from '../src/server/catalogListing.js';
 import {renderEditorialHTML} from '../src/content/editorial.js';
-import {seoTarget,seoMetadata} from '../src/content/seoOverrides.js';
+import {seoTarget,seoMetadata,seoImage,DEFAULT_SOCIAL_IMAGE} from '../src/content/seoOverrides.js';
 import {PAGE_SLUG_BY_ROUTE,normalizePublicRoute} from '../src/content/publicPageVisibility.js';
 import {detailSeoMeta} from '../src/content/detailSeoMeta.js';
+import {localFerryDate,departuresForDate} from '../src/utils/ferryExceptions.js';
 
 // Public assets and endpoint routes are handled by their own Cloudflare functions/assets.
 // All other unknown paths must return an actual 404, not the SPA shell with a 200.
@@ -84,6 +85,23 @@ function breadcrumb(route,locale,title) {
  parents.push({'@type':'ListItem',position:parents.length+1,name:title,item:SITE+localizedPath(locale,route)});
  return {'@type':'BreadcrumbList',itemListElement:parents};
 }
+async function timetableHtml(env,lang){
+ try{
+  const [routes,schedules,vessels,settings]=await Promise.all([
+   catalogGet(env,'boat_routes',{select:'id,name',active:'eq.true'}),
+   catalogGet(env,'boat_schedules',{select:'route_id,vessel_id,vessel_name,departure_time,days',active:'eq.true'}),
+   catalogGet(env,'boat_vessels',{select:'id,name',active:'eq.true'}),
+   catalogGet(env,'site_settings',{select:'metadata',id:'eq.main',limit:'1'})
+  ]);
+  const routeById=new Map(routes.map(r=>[r.id,r.name])),vesselById=new Map(vessels.map(r=>[r.id,r.name]));
+  const regular=schedules.filter(r=>routeById.has(r.route_id)&&(!r.vessel_id||vesselById.has(r.vessel_id))).map(r=>({route:routeById.get(r.route_id),boat:vesselById.get(r.vessel_id)||r.vessel_name||'',time:String(r.departure_time||'').slice(0,5),days:r.days||[]}));
+  const today=localFerryDate(),rows=departuresForDate(regular,settings[0]?.metadata?.ferry_schedule_exceptions,today);
+  if(!rows.length)return '';
+  const title=({es:'Salidas programadas de hoy',en:'Today’s scheduled departures',de:'Heute geplante Abfahrten'})[lang];
+  const label=({es:'Hora local de Nicaragua · confirma con el operador.',en:'Nicaragua local time · confirm with the operator.',de:'Ortszeit Nicaragua · bitte beim Betreiber bestätigen.'})[lang];
+  return '<section class="seo-catalog"><h2>'+esc(title)+' · '+esc(today)+'</h2><p>'+esc(label)+'</p>'+[...new Set(rows.map(r=>r.route))].map(route=>'<h3>'+esc(route)+'</h3><ul>'+rows.filter(r=>r.route===route).map(r=>'<li><time>'+esc(r.time)+'</time> · '+esc(r.boat)+'</li>').join('')+'</ul>').join('')+'</section>';
+ }catch{return '';}
+}
 function documentHead({url,lang,title,description,image,alternate,structured,robots,ogTitle,ogDescription}) {
  const links=[...alternate.map(a=>'<link rel="alternate" hreflang="'+a.lang+'" href="'+esc(a.url)+'">'),...(alternate.length>1?['<link rel="alternate" hreflang="x-default" href="'+esc(alternate.find(a=>a.lang==='es')?.url||alternate[0].url)+'">']:[])];
  const schema={'@context':'https://schema.org','@graph':[
@@ -100,16 +118,17 @@ function documentHead({url,lang,title,description,image,alternate,structured,rob
  '<meta property="og:title" content="'+esc(ogTitle||title)+'">'+
  '<meta property="og:description" content="'+esc((ogDescription||description).slice(0,300))+'">'+
  '<meta property="og:url" content="'+esc(url)+'">'+
- '<meta property="og:image" content="'+esc(image||SITE+'/RO.png')+'">'+
+ '<meta property="og:image" content="'+esc(seoImage(image)||DEFAULT_SOCIAL_IMAGE)+'">'+
+ ((seoImage(image)||DEFAULT_SOCIAL_IMAGE)===DEFAULT_SOCIAL_IMAGE?'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">':'')+
  '<meta name="twitter:card" content="summary_large_image">'+
  '<meta name="twitter:title" content="'+esc(title)+'">'+
  '<meta name="twitter:description" content="'+esc(description.slice(0,300))+'">'+
- '<meta name="twitter:image" content="'+esc(image||SITE+'/RO.png')+'">'+
+ '<meta name="twitter:image" content="'+esc(seoImage(image)||DEFAULT_SOCIAL_IMAGE)+'">'+
  '<script type="application/ld+json" data-ro-schema="true">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>';
 }
-function renderShell(source,{lang,head,body}){
+function renderShell(source,{lang,head,body,preloadHero=false}){
  // Rewrite the base template SEO metadata, then insert indexable HTML for crawlers.
- const cleaned=source.replace(/<title>[\s\S]*?<\/title>/i,'')
+ const cleaned=(preloadHero?source:source.replace(/<link[^>]+rel="preload"[^>]+href="\/optimized\/ometepe-hero-1000\.webp"[^>]*>/i,'')).replace(/<title>[\s\S]*?<\/title>/i,'')
  .replace(/<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>/gi,'')
  .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi,'')
  .replace(/<script\b[^>]*data-ro-schema="true"[^>]*>[\s\S]*?<\/script>/gi,'');
@@ -122,7 +141,19 @@ async function htmlAsset(env,request){
  if(!result.ok)throw Error('Index unavailable');
  return result.text();
 }
-export async function onRequestGet({request,env,next}){
+export async function onRequestGet(context){
+ const response=await renderPublicRequest(context);
+ const headers=new Headers(response.headers);
+ headers.set('Strict-Transport-Security','max-age=31536000');
+ headers.set('X-Content-Type-Options','nosniff');
+ headers.set('Referrer-Policy','strict-origin-when-cross-origin');
+ headers.set('Permissions-Policy','camera=(), microphone=(), payment=(), geolocation=(self)');
+ if((headers.get('content-type')||'').includes('text/html')){
+  headers.set('Content-Security-Policy-Report-Only',"default-src 'self'; img-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.clarity.ms https://static.cloudflareinsights.com; connect-src 'self' https: wss:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+ }
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+}
+async function renderPublicRequest({request,env,next}){
  const raw=new URL(request.url);
  if(raw.hostname==='www.ometepetravel.com'){
   raw.protocol='https:';
@@ -172,18 +203,20 @@ export async function onRequestGet({request,env,next}){
    if(!info)return next();
    const url=SITE+localizedPath(lang,route);
    const custom=await seoForRoute(env,route,lang);
-   const meta=seoMetadata({title:info.title,description:info.description,image:SITE+'/RO.png'},custom.entry);
+   const meta=seoMetadata({title:info.title,description:info.description,image:DEFAULT_SOCIAL_IMAGE},custom.entry);
    const alternate=alternates(route,LANGS.filter(l=>!custom.excluded.includes(l)));
    const listing=await catalogListHtml({env,category:route,lang,load:catalogGet,isFuture:sameDayOrFuture});
+   const timetable=route==='horario-barcos'?await timetableHtml(env,lang):'';
    const structured=[{'@type':'WebPage','@id':url+'#webpage',url,name:meta.title,description:meta.description,inLanguage:lang,
      isPartOf:{'@id':SITE+'/#website'},publisher:{'@id':SITE+'/#organization'}}];
    if(listing.schema)structured.push(listing.schema);
    if(items.length)structured.push({'@type':'FAQPage','@id':url+'#faq',inLanguage:lang,mainEntity:items.map(x=>({'@type':'Question',name:x.question,acceptedAnswer:{'@type':'Answer',text:x.answer}}))});
    const faqHTML=items.length?'<section aria-labelledby="seo-faq" class="seo-faq"><h2 id="seo-faq">'+esc(faqTitle(lang))+'</h2>'+items.map(x=>'<article><h3>'+esc(x.question)+'</h3><p>'+esc(x.answer)+'</p></article>').join('')+'</section>':'';
-   const body='<main class="page white seo-static"><div class="head"><h1>'+esc(info.heading)+'</h1><p>'+esc(info.intro)+'</p></div>'+listing.markup+faqHTML+
+   const discovery=route===''?'<section class="seo-catalog"><h2>'+esc(({es:'Organiza tu visita',en:'Plan your visit',de:'Plane deinen Besuch'})[lang])+'</h2><ul>'+['hoteles','actividades','destinos','motos','horario-barcos','transporte-terrestre','guias'].map(key=>{const page=pageInfo(key,lang);return '<li><h3><a href="'+esc(SITE+localizedPath(lang,key))+'">'+esc(page.heading)+'</a></h3><p>'+esc(page.intro)+'</p></li>'}).join('')+'</ul></section>':'';
+   const body='<main class="page white seo-static"><div class="head"><h1>'+esc(info.heading)+'</h1><p>'+esc(info.intro)+'</p></div>'+discovery+listing.markup+timetable+faqHTML+
     '<nav aria-label="Ometepe Travel"><a href="'+esc(SITE+localizedPath(lang,'hoteles'))+'">'+esc(pageInfo('hoteles',lang).heading)+'</a> · <a href="'+esc(SITE+localizedPath(lang,'horario-barcos'))+'">'+esc(pageInfo('horario-barcos',lang).heading)+'</a></nav></main>';
    const head=documentHead({url,lang,...meta,alternate,structured});
-   return new Response(renderShell(source,{lang,head,body}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=300'}});
+   return new Response(renderShell(source,{lang,head,body,preloadHero:route===''}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=300'}});
   }
   let slug;try{slug=decodeURIComponent(parts[1]);}catch{return issue(404,'Contenido no disponible',lang);}
   if(!slug||slug.includes('/')||slug.length>400)return issue(404,'Contenido no disponible',lang);
@@ -227,3 +260,4 @@ export async function onRequestGet({request,env,next}){
   return issue(503,'Contenido temporalmente no disponible',lang);
  }
 }
+

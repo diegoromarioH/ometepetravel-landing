@@ -4,15 +4,15 @@ import {readFileSync,statSync} from 'node:fs';
 import {HERO_ORIGINAL,heroImageAssets} from '../src/services/heroImages.js';
 const load=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('responsive hero files are present and substantially smaller than original',()=>{
- for(const size of [960,1920]){
+ for(const size of [666,1000]){
   const path=new URL('../public/optimized/ometepe-hero-'+size+'.webp',import.meta.url);
   const sizeBytes=statSync(path).size;
   assert.ok(sizeBytes>10000,'Unexpected empty image');
   assert.ok(sizeBytes<200000,'Image exceeds 200 KB budget: '+sizeBytes);
  }
  const hero=heroImageAssets(HERO_ORIGINAL);
- assert.ok(hero.srcSet.includes('960w'));
- assert.ok(hero.srcSet.includes('1920w'));
+ assert.ok(hero.srcSet.includes('666w'));
+ assert.ok(hero.srcSet.includes('1000w'));
 });
 test('analytics and external GTM remain opt-in and off the critical render path',()=>{
  const html=load('index.html');
@@ -25,3 +25,4 @@ test('analytics and external GTM remain opt-in and off the critical render path'
  assert.ok(analytics.includes("!['accepted','all'].includes(getAnalyticsConsent())"));
  assert.ok(metrics.includes('if(!consent()||'));
 });
+

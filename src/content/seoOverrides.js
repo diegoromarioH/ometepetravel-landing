@@ -14,8 +14,10 @@ export function seoTarget(route,lang='es'){
  return null;
 }
 const text=(v,max)=>String(v??'').trim().slice(0,max);
+export const DEFAULT_SOCIAL_IMAGE=SITE+'/optimized/ometepe-share.jpg';
 export function seoImage(v){
- try{const u=new URL(String(v||''),SITE);return u.protocol==='https:'?u.href:null;}catch{return null;}
+ if(!String(v??'').trim())return null;
+ try{const u=new URL(String(v),SITE);return u.protocol==='https:'&&/\.(?:png|jpe?g|webp|avif|gif)(?:$)/i.test(u.pathname)?u.href:null;}catch{return null;}
 }
 export function seoRobots(v){
  return String(v??'').toLowerCase().includes('noindex')?'noindex,follow':'index,follow';
@@ -32,3 +34,4 @@ export function seoMetadata(defaults={},entry=null){
  };
 }
 // Canonicals stay tied to the actual language URL; an editor cannot accidentally redirect indexing elsewhere.
+

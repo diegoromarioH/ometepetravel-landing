@@ -1,7 +1,7 @@
 import {SITE,LANGS,STATIC_ROUTES,pageInfo,pageFaq,localizedPath,splitLanguage} from '../content/seoContent.js';
 import {supabase} from '../services/supabaseClient.js';
-import {seoTarget,seoMetadata} from '../content/seoOverrides.js';
-const DEFAULT_OG = SITE+'/RO.png';
+import {seoTarget,seoMetadata,seoImage,DEFAULT_SOCIAL_IMAGE} from '../content/seoOverrides.js';
+const DEFAULT_OG = DEFAULT_SOCIAL_IMAGE;
 const NON_INDEXABLE_ROUTES=new Set(['reservar','favoritos','privacidad','terminos','cookies','iniciar-sesion','mis-viajes']);
 
 export function applySeo(options={}) {
@@ -15,8 +15,7 @@ export function applySeo(options={}) {
  const metaData=seoMetadata(defaults,seoEntry);
  const finalTitle=metaData.title,finalDescription=metaData.description;
  const url=canonical||SITE+location.pathname;
- let imageUrl=DEFAULT_OG;
- try{const img=new URL(metaData.image||DEFAULT_OG,SITE);if(img.protocol==='https:')imageUrl=img.href;}catch{}
+ const imageUrl=seoImage(metaData.image)||DEFAULT_OG;
  document.documentElement.lang=lang;
  document.title=finalTitle;
  const ensure=(selector,create)=>{
@@ -35,6 +34,7 @@ export function applySeo(options={}) {
  meta('property','og:type','website');
  meta('property','og:url',url);
  meta('property','og:image',imageUrl);
+ if(imageUrl===DEFAULT_OG){meta('property','og:image:width','1200');meta('property','og:image:height','630')}else document.querySelectorAll('meta[property="og:image:width"],meta[property="og:image:height"]').forEach(x=>x.remove());
  meta('property','og:locale',({es:'es_NI',en:'en_US',de:'de_DE'})[lang]);
  meta('name','twitter:card','summary_large_image');
  meta('name','twitter:title',metaData.ogTitle||finalTitle);
