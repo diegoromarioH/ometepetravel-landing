@@ -20,7 +20,7 @@ Esta versión parte de **V21 Fix 3 Experiencias** y conserva el diseño, funcion
 
 ```env
 VITE_SUPABASE_URL=https://nnhhdxknriatpzzvuglq.supabase.co
-VITE_SUPABASE_ANON_KEY=sb_publishable_orjkfEYKk_5edRPWbVPrpQ_XV
+VITE_SUPABASE_ANON_KEY=sb_publishable_orjkfEYKk_5edRPWbVPrpQ_XVL0nRUk
 VITE_PUBLIC_SITE_URL=https://ometepetravel.com
 VITE_GA4_ID=G-VQ1DWJ789S
 VITE_META_PIXEL_ID=1340688658236763
@@ -95,3 +95,4 @@ Esta versión agrega el **Motor de Beneficios Exclusivos** sin cambiar el diseñ
 - El Centro de Operaciones podrá activar/desactivar beneficios desde la tabla `benefits`.
 - Compatible con beneficios tipo descuento, desayuno incluido, late check-out, experiencia incluida, cupón u otro valor agregado.
 - Los eventos `ViewBenefit` y `ViewBenefitDetail` quedan registrados para analítica y embudos.
+
