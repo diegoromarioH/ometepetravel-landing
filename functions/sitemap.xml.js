@@ -1,3 +1,4 @@
+import {publicCatalogConfig} from '../src/content/publicCatalogConfig.js';
 import {SITE,LANGS,STATIC_ROUTES,DETAIL_ROUTES,localizedPath} from '../src/content/seoContent.js';
 import {seoTarget} from '../src/content/seoOverrides.js';
 import {PAGE_SLUG_BY_ROUTE} from '../src/content/publicPageVisibility.js';
@@ -5,7 +6,7 @@ const CATALOG=Object.entries(DETAIL_ROUTES).map(([route,table])=>({route,table})
 const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Managua',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 async function getRows(env,table,select,filters={}) {
- const base=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_ANON_KEY;
+ const {url:base,key}=publicCatalogConfig(env);
  if(!base||!key)throw Error('No public Supabase connection');
  const all=[];
  for(let offset=0;offset<20000;offset+=500){
@@ -86,3 +87,4 @@ export async function onRequestGet({env}){
   return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Cache-Control':'no-store','Retry-After':'300'}});
  }
 }
+

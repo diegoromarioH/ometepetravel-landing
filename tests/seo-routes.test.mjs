@@ -140,6 +140,20 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
     assert.ok(html.includes('rel="canonical" href="'+SITE+path+'"'));
    }
   });
+  await t.test('all language homes have a real social image, useful crawl links and public security headers',async()=>{
+   for(const lang of LANGS){
+    const response=await invoke(localizedPath(lang,''));
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('strict-transport-security'),/max-age=31536000/);
+    assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+    assert.match(response.headers.get('content-security-policy-report-only'),/object-src 'none'/);
+    const html=await response.text();
+    assert.ok(html.includes(SITE+'/optimized/ometepe-share.jpg'));
+    assert.ok(html.includes('og:image:width" content="1200"'));
+    assert.ok(html.includes('href="'+SITE+localizedPath(lang,'destinos')+'"'));
+    assert.ok(html.includes('href="'+SITE+localizedPath(lang,'actividades')+'"'));
+   }
+  });
   await t.test('category HTML includes live catalog items and translated source links',async()=>{
    const en=await invoke('/en/hoteles');
    assert.equal(en.status,200);
@@ -240,3 +254,4 @@ test('editorial Markdown headings and lists render as escaped semantic HTML',()=
  assert.ok(html.includes('<h3>Más información</h3>'));
  assert.ok(!html.includes('<script>'));
 });
+
