@@ -806,14 +806,14 @@ function transportRouteStops(route){
   return [route?.origin,route?.destination].filter(Boolean);
 }
 function TransportMap({route}){
-  const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null);
+  const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null),[mapReady,setMapReady]=useState(false);
   useEffect(()=>{
     let active=true;
     loadLeaflet().then(L=>{
       if(!active||!node.current||mapRef.current)return;
       const map=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([11.53,-85.63],11);
       L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
-      L.control.zoom({position:'bottomright'}).addTo(map);mapRef.current=map;requestAnimationFrame(()=>map.invalidateSize());
+      L.control.zoom({position:'bottomright'}).addTo(map);mapRef.current=map;setMapReady(true);requestAnimationFrame(()=>map.invalidateSize());
     }).catch(()=>{});
     return()=>{active=false;if(mapRef.current){mapRef.current.remove();mapRef.current=null;layerRef.current=null}};
   },[]);
@@ -825,7 +825,7 @@ function TransportMap({route}){
     const group=L.layerGroup();L.polyline(stops.map(x=>x.coord),{color:'#c8f135',weight:4,dashArray:'8, 6',opacity:.95}).addTo(group);
     stops.forEach((stop,i)=>L.circleMarker(stop.coord,{radius:i===0||i===stops.length-1?9:6,color:'#c8f135',weight:3,fillColor:i===0||i===stops.length-1?'#c8f135':'#ffffff',fillOpacity:1}).bindPopup('<strong>'+stop.name+'</strong><br>Parada '+(i+1)+' de '+stops.length).addTo(group));
     group.addTo(map);layerRef.current=group;map.fitBounds(L.latLngBounds(stops.map(x=>x.coord)),{padding:[36,36]});requestAnimationFrame(()=>map.invalidateSize());
-  },[route]);
+  },[route,mapReady]);
   return <div className="ot-transport-map"><div className="ot-map-label"><MapPin size={15}/>{route?.route||tr("Selecciona una ruta")}</div><div ref={node} className="ot-leaflet-map" aria-label={tr("Mapa de rutas de buses")}/></div>;
 }
 function relativeDeparture(time){
