@@ -7,8 +7,18 @@
 .ot-busmap-side{display:flex;flex-direction:column;justify-content:center;gap:22px;background:#102c27;color:#fff;padding:clamp(18px,2.4vw,32px)}
 .ot-busmap-route{display:grid;gap:10px;position:relative;min-width:0}
 .ot-busmap-route>span{font-size:1.125rem;font-weight:750}
-.ot-busmap-route select{font:inherit;font-size:1rem;width:100%;min-width:0;appearance:none;padding:13px 36px 13px 13px;border-radius:12px;border:0;color:#102c27;background:#fff;text-overflow:ellipsis;cursor:pointer}
-.ot-busmap-route::after{content:'';position:absolute;right:16px;bottom:22px;transform:rotate(45deg);width:7px;height:7px;border:solid #102c27;border-width:0 2px 2px 0;pointer-events:none}
+.ot-busmap-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;padding:13px 16px;border:1px solid rgba(200,241,53,.72);border-radius:16px;background:#f8fbf6;color:#102c27;font:inherit;font-size:1rem;text-align:left;box-shadow:0 0 0 3px rgba(200,241,53,.12);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.ot-busmap-select-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ot-busmap-select-trigger:after{content:'';flex:none;width:9px;height:9px;border:solid #102c27;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);transition:transform .2s ease}
+.ot-busmap-select-trigger[aria-expanded=true]{border-color:#c8f135;background:#fff;box-shadow:0 0 0 4px rgba(200,241,53,.2)}
+.ot-busmap-select-trigger[aria-expanded=true]:after{transform:rotate(225deg) translate(-1px,-1px)}
+.ot-busmap-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.ot-busmap-select-menu{position:absolute;z-index:20;top:calc(100% + 8px);left:0;right:0;display:grid;gap:4px;max-height:280px;overflow:auto;padding:7px;border:1px solid #d9e5de;border-radius:16px;background:#fff;color:#102c27;box-shadow:0 18px 42px rgba(8,32,27,.24)}
+.ot-busmap-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:11px;background:transparent;color:#24443d;font:inherit;font-size:.94rem;text-align:left}
+.ot-busmap-select-option:hover,.ot-busmap-select-option:focus-visible{background:#eef9c9;border-color:#d5f36b;color:#102c27}
+.ot-busmap-select-option[aria-selected=true]{background:#c8f135;color:#102c27;font-weight:800}
+.ot-busmap-select-option b{font-size:1.05rem;line-height:1;color:#102c27}
+
 .ot-busmap button{cursor:pointer;font:inherit;font-weight:700;font-size:.9375rem;min-height:44px;line-height:1.2;border-radius:12px;padding:10px 12px;text-align:center}
 .ot-busmap .ot-busmap-mode{border:none;background:#c8f135;color:#102c27;align-self:stretch}
 .ot-busmap-mode:hover{filter:brightness(1.08)}
@@ -29,7 +39,7 @@
 .ot-busmap-canvas.all>svg{min-width:1050px}
 .ot-busmap-canvas.all{max-height:560px}
 .ot-busmap-canvas:not(.all) #carreteras{opacity:.64}
-.ot-busmap :is(button,select):focus-visible{outline:3px solid white;outline-offset:3px}
+.ot-busmap :is(button):focus-visible{outline:3px solid #c8f135;outline-offset:3px}
 .ot-busmap-canvas:focus-visible{outline:3px solid #156f67;outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){
   .ot-busmap-trace{stroke-dasharray:1 1;animation:ot-draw-bus .75s ease-out both}
