@@ -369,10 +369,10 @@ function StatusPage({title, back, retry}) {
   return <section className="page white ot-global-status"><Compass size={42}/><h1>{title}</h1><p>{tr("Consulta otras opciones para tu viaje.")}</p>{retry&&<button className="btn" onClick={()=>location.reload()}>{tr("Volver a intentar")}</button>} <a href={'/'+(back||'')}>{tr(back?'Volver al catálogo':'Volver al inicio')}</a></section>;
 }
 const navigation = [
-  ['Inicio','/'],['Alojamientos','/hoteles'],
+  ['Alojamientos','/hoteles'],
   ['Alquiler','/alquiler'],['Horarios',[['Barcos','/horario-barcos'],['Buses','/transporte-terrestre']]],
-  ['Experiencias',[['Guías de viaje','/guias'],['Destinos','/destinos'],['Actividades','/actividades'],['Blog','/blog']]],
-  ['Contacto','/contacto']
+  ['Experiencias',[['Guías de viaje','/guias'],['Destinos','/destinos'],['Actividades','/actividades']]],
+  ['Blog','/blog'],['Contacto','/contacto']
 ];
 const visibleNavigation=()=>navigation.map(([name,dest])=>[name,Array.isArray(dest)?dest.filter(([,url])=>publicRouteVisible(url.slice(1))):dest])
  .filter(([,dest])=>Array.isArray(dest)?dest.length:publicRouteVisible(dest==='/'?'':dest.slice(1)));
@@ -397,7 +397,7 @@ function Nav({session,lang,onLanguage,home=false}){
     return ()=>document.removeEventListener('pointerdown',close);
   },[open]);
   return <header className={'nav ot-premium-nav'+(home?' ot-home-nav':'')+(glass?' ot-home-nav-glass':'')}>
-    <a className="brand" href={localizedPath(lang,"/")}><span className="ot-brand-icon"><img src="/brand/logo-white.svg" width="150" height="52" alt="Ometepe Travel"/></span><span className="ot-premium-wordmark" aria-hidden="true">Ometepe<span>travel</span></span></a>
+    <a className="brand" href={localizedPath(lang,"/")} aria-label={"Ometepe Travel — "+tr("Volver al inicio")} aria-current={navActive("/")?"page":undefined}><span className="ot-brand-icon"><img src="/brand/logo-white.svg" width="150" height="52" alt="Ometepe Travel"/></span><span className="ot-premium-wordmark" aria-hidden="true">Ometepe<span>travel</span></span></a>
     <nav ref={nav} aria-label={tr("Principal")} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen('')}} onKeyDown={e=>{
       if(e.key==='Escape'){nav.current.querySelector('[aria-expanded="true"]')?.focus();setOpen('')}
     }}>{visibleNavigation().map(([name,destination])=>typeof destination==='string'
@@ -420,7 +420,7 @@ function MobileIsland({session,lang,onLanguage,routeKey}){
   },[open]);
   const links=visibleNavigation().flatMap(([name,dest])=>typeof dest==='string'?[[name,dest]]:dest);
   const names=({es:{home:'Inicio',explore:'Explorar',stays:'Estadías',boats:'Barcos',more:'Más',close:'Cerrar'},en:{home:'Home',explore:'Explore',stays:'Stays',boats:'Ferries',more:'More',close:'Close'},de:{home:'Start',explore:'Entdecken',stays:'Unterkünfte',boats:'Fähren',more:'Mehr',close:'Schließen'}})[lang]||{};
-  const primary=[[names.home,'/',House],[names.explore,'/actividades',Compass]].filter(([,url])=>links.some(([,visible])=>visible===url));
+  const primary=[[names.home,'/',House],[names.explore,'/actividades',Compass]].filter(([,url])=>url==='/'?publicRouteVisible(''):links.some(([,visible])=>visible===url));
   const schedules=visibleNavigation().find(([name])=>name==='Horarios');
   const savedLabel=({es:'Guardados',en:'Saved',de:'Gespeichert'})[lang];
   return <div className={'mobile-island ot-premium-mobile ot-app-dock'+(open?' open':'')}>
