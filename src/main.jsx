@@ -978,7 +978,7 @@ function Post({slug}){
   setSeo(p.seoTitle||p.title+' | Ometepe Travel',p.seoDescription||p.desc,null,p.img);
   const plain=p.body?new DOMParser().parseFromString(String(p.body),'text/html').body.textContent:'';
   const dateLabel=p.reviewed?new Intl.DateTimeFormat(currentLang==='en'?'en-US':currentLang==='de'?'de-DE':'es-NI',{month:'short',year:'numeric'}).format(new Date(p.reviewed)).toUpperCase():'';
-  const readLabel=p.readingMinutes?\`\${p.readingMinutes} min \${tr("lectura")}\`:'';
+  const readLabel=p.readingMinutes?`${p.readingMinutes} min ${tr("lectura")}`:"";
   const goBlog=()=>{location.href=localizedPath(currentLang,"blog")};
   return <section className="ot-post-shell">
     <header className="ot-post-topbar">
