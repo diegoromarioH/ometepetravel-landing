@@ -45,7 +45,8 @@ import{fetchLiveHotels,fetchLiveMotorcycles,fetchLiveExperiences,fetchLiveEvents
 import{hasSupabase}from'./services/supabaseClient';
 import{getGuestSession,onGuestAuthChange,sendGuestMagicLink,signOutGuest,fetchMyTrips}from'./services/guest.service';
 import{startCoreWebVitals}from'./services/webVitals.service';
-import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';\nimport{mergeLandTransportReference}from'./content/landTransportReference.js';
+import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';
+import{mergeLandTransportReference}from'./content/landTransportReference.js';
 import{heroImageAssets}from'./services/heroImages';
 import{LocationPinPicker,AccommodationMap,loadLeaflet}from'./components/OmetepeMap';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
