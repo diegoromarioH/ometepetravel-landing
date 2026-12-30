@@ -53,3 +53,17 @@ body:has(.ot-app-public) .nav.ot-premium-nav>.ot-nav-actions{order:2!important}
 
 /* The first hero frame must not fade out after the server-rendered loading view. */
 .reference-home .ref-hero-copy{animation:none!important}
+
+/* Reserve the final ferry-card footprint from the first React frame.
+   Otherwise the asynchronous departure body changes the height of the hero,
+   its photograph crop, and the bottom-aligned search controls. */
+.ot-route.ot-home .reference-home .ref-live .ot-ferry-next{min-height:240px;box-sizing:border-box}
+.reference-home .ref-live .ot-ferry-next-footer{margin-top:auto;order:2}
+.reference-home .ref-live .ot-ferry-next:not(:has(.ot-ferry-next-body,.ot-ferry-no-departure))::before{
+  content:"";display:block;order:1;flex:1;min-block-size:72px;border-radius:12px;
+  background:linear-gradient(#ffffff18,#ffffff18) left 9px top 13px/82% 8px no-repeat,
+    linear-gradient(#ffffff14,#ffffff14) left 9px center/52% 26px no-repeat,
+    linear-gradient(#ffffff12,#ffffff12) right 9px center/27% 26px no-repeat,
+    linear-gradient(#ffffff12,#ffffff12) left 9px bottom 10px/44% 8px no-repeat;
+}
+@media(max-width:1180px){.ot-route.ot-home .reference-home .ref-live .ot-ferry-next{min-height:230px}}
