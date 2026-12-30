@@ -45,7 +45,7 @@ import{fetchLiveHotels,fetchLiveMotorcycles,fetchLiveExperiences,fetchLiveEvents
 import{hasSupabase}from'./services/supabaseClient';
 import{getGuestSession,onGuestAuthChange,sendGuestMagicLink,signOutGuest,fetchMyTrips}from'./services/guest.service';
 import{startCoreWebVitals}from'./services/webVitals.service';
-import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';
+import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';\nimport{mergeLandTransportReference}from'./content/landTransportReference.js';
 import{heroImageAssets}from'./services/heroImages';
 import{LocationPinPicker,AccommodationMap,loadLeaflet}from'./components/OmetepeMap';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
@@ -245,7 +245,8 @@ function App(){React.useLayoutEffect(()=>{document.documentElement.classList.rem
    // Full hotel data must never be overwritten by a slower listing response.
    if(key==='hotels'&&catalogReady.has('hotelDetails'))return;
    const dataKey=key==='hotelDetails'?'hotels':key;
-   ORIGINAL_CATALOG[dataKey]=key==='experiences'?rows.map(e=>({...e,icon:EXPERIENCE_ICONS[e.iconName]||Compass})):rows;
+   const catalogRows=key==='transport'?mergeLandTransportReference(rows):rows;
+   ORIGINAL_CATALOG[dataKey]=key==='experiences'?catalogRows.map(e=>({...e,icon:EXPERIENCE_ICONS[e.iconName]||Compass})):catalogRows;
    DATA[dataKey]=(dataKey in TRANSLATION_TYPES)?ORIGINAL_CATALOG[dataKey].map(row=>translateCatalogRow(dataKey,row,currentLanguage)):ORIGINAL_CATALOG[dataKey];
    catalogErrors.delete(key);
    if(key==='hotelDetails')catalogErrors.delete('hotels');
