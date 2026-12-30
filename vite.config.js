@@ -8,7 +8,9 @@ function stripLegacyInlineStyles(){
   return {
     name:'strip-legacy-inline-styles',
     transformIndexHtml(html){
-      return html.replace(/<style>\s*:root\{--brand:[\s\S]*?<\/style>/,'');
+      return html
+        .replace(/<style>\s*:root\{--brand:[\s\S]*?<\/style>/,'')
+        .replace('imagesizes="100vw"','imagesizes="(max-width: 640px) 360px, 100vw"');
     }
   };
 }
