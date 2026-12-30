@@ -167,12 +167,27 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
     const html=await response.text();
     assert.ok(html.includes(SITE+'/optimized/ometepe-share.jpg'));
     assert.ok(html.includes('class="ot-startup-hero" aria-hidden="true"'));
-    assert.ok(html.includes('html.ot-home-starting #root>.seo-static{display:none}'));
+    assert.ok(html.includes('html.ot-home-starting #root>:is(.seo-static,.seo-detail){display:none}'));
     assert.ok(html.includes('class="page white seo-static"'));
     assert.ok(html.includes("classList.remove('ot-home-starting')"));
     assert.ok(html.includes('og:image:width" content="1200"'));
     assert.ok(html.includes('href="'+SITE+localizedPath(lang,'destinos')+'"'));
     assert.ok(html.includes('href="'+SITE+localizedPath(lang,'actividades')+'"'));
+   }
+  });
+  await t.test('all public shell types hide only the fallback during startup',async()=>{
+   for(const lang of LANGS){
+    for(const path of ['hoteles',...(lang==='de'?[]:['hotel/congos-lodge']),'reservar','privacidad']){
+     const response=await invoke(localizedPath(lang,path));
+     assert.equal(response.status,200,path);
+     const html=await response.text();
+     assert.ok(html.includes('class="ot-startup-page" aria-hidden="true"'),path);
+     assert.ok(html.includes('html.ot-home-starting #root>:is(.seo-static,.seo-detail){display:none}'),path);
+     assert.ok(html.includes("root.classList.remove('ot-home-starting')"),path);
+     assert.ok(html.includes("root.classList.add('ot-home-starting')"),path);
+     if(path==='hoteles')assert.ok(html.includes('class="page white seo-static"'),path);
+     if(path.startsWith('hotel/'))assert.ok(html.includes('class="page white seo-detail"'),path);
+    }
    }
   });
   await t.test('category HTML includes live catalog items and translated source links',async()=>{
