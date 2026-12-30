@@ -805,6 +805,13 @@ function transportRouteStops(route){
   if(raw.length>1)return raw;
   return [route?.origin,route?.destination].filter(Boolean);
 }
+function transportRoutingStops(stops){
+  if(stops.length===2&&((stops[0]==='Moyogalpa'&&stops[1]==='Altagracia')||(stops[0]==='Altagracia'&&stops[1]==='Moyogalpa'))){
+    const via='San José del Sur';
+    return [stops[0],via,stops[1]];
+  }
+  return stops;
+}
 const TRANSPORT_ROUTE_CACHE=new Map();
 function fetchRoadGeometry(stops){
   const key=stops.map(({coord})=>coord.join(',')).join(';');
@@ -825,6 +832,7 @@ function fetchRoadGeometry(stops){
 function TransportMap({route}){
   const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null),[mapReady,setMapReady]=useState(false),[roadPath,setRoadPath]=useState(null);
   const stops=useMemo(()=>transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[route]);
+  const routingStops=useMemo(()=>transportRoutingStops(stops).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[stops]);
   useEffect(()=>{
     let active=true;
     loadLeaflet().then(L=>{
@@ -837,21 +845,21 @@ function TransportMap({route}){
   },[]);
   useEffect(()=>{
     let active=true;
-    const fallback=stops.map(stop=>stop.coord);
+    const fallback=routingStops.map(stop=>stop.coord);
     setRoadPath(null);
-    if(stops.length<2){setRoadPath(fallback);return()=>{active=false};}
+    if(routingStops.length<2){setRoadPath(fallback);return()=>{active=false};}
     const fallbackTimer=setTimeout(()=>{if(active)setRoadPath(fallback)},4500);
-    fetchRoadGeometry(stops).then(path=>{
+    fetchRoadGeometry(routingStops).then(path=>{
       if(!active)return;
       clearTimeout(fallbackTimer);
       setRoadPath(path&&path.length>1?path:fallback);
     });
     return()=>{active=false;clearTimeout(fallbackTimer)};
-  },[stops]);
+  },[routingStops]);
   useEffect(()=>{
     const map=mapRef.current;if(!map||!window.L||!roadPath)return;
     if(layerRef.current){layerRef.current.remove();layerRef.current=null}
-    const L=window.L,group=L.layerGroup(),linePath=roadPath.length>1?roadPath:stops.map(x=>x.coord);
+    const L=window.L,group=L.layerGroup(),linePath=roadPath.length>1?roadPath:routingStops.map(x=>x.coord);
     if(!linePath.length)return;
     L.polyline(linePath,{color:'#111312',weight:8,opacity:.82,lineCap:'round',lineJoin:'round'}).addTo(group);
     L.polyline(linePath,{color:'#c8f135',weight:4,opacity:.98,lineCap:'round',lineJoin:'round'}).addTo(group);
@@ -859,7 +867,7 @@ function TransportMap({route}){
     group.addTo(map);layerRef.current=group;
     map.fitBounds(L.latLngBounds([...linePath,...stops.map(x=>x.coord)]),{padding:[36,36],maxZoom:13});
     requestAnimationFrame(()=>map.invalidateSize());
-  },[roadPath,stops,mapReady]);
+  },[roadPath,routingStops,stops,mapReady]);
   return <div className="ot-transport-map"><div className="ot-map-label"><MapPin size={15}/>{route?.route||tr("Selecciona una ruta")}</div><div ref={node} className="ot-leaflet-map" aria-label={tr("Mapa de rutas de buses")}/></div>;
 }
 function relativeDeparture(time){
