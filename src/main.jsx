@@ -904,11 +904,11 @@ function SouvenirSoon(){return <section className="souvenir"><div><p className="
 function Events({go}){useLiveReady();setSeo('Eventos y promociones en Ometepe | Ometepe Travel','Eventos culturales, promociones de hoteles, restaurantes, tours y experiencias locales en Isla de Ometepe.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Eventos y promociones")}</p><h1>{tr("Temporadas, ofertas y experiencias locales")}</h1><p>{tr("Encuentra actividades culturales, promociones de hospedaje y propuestas de negocios aliados en la isla.")}</p></div><div className="expgrid">{DATA.events.map(e=><article key={e.slug} className="ro-exp-card" onClick={()=>{trackEvent('ViewEvent',{slug:e.slug});go('/evento/'+e.slug)}} style={{cursor:'pointer'}}><div className="ro-exp-media"><ExperienceImg src={e.img} Icon={CalendarDays}/></div><div className="ro-exp-body"><span>{e.date}</span><b>{e.title}</b><p>{e.desc}</p>{e.location&&<small className="mini"><MapPin size={13}/> {e.location}</small>}</div></article>)}</div><SubscribePrompt section="eventos" title={tr("Recibe eventos y promociones")} text="Te avisamos sobre actividades culturales, temporadas y promociones de negocios locales."/></section>}
 function EventDetail({slug,go}){useLiveReady();const e=DATA.events.find(x=>x.slug===slug);setSeo(`${e.title} | Ometepe Travel`,e.desc);return <section className="page white"><div className="head"><p className="eyebrow">{e.type}</p><h1>{e.title}</h1><p>{e.desc}</p></div><article className="article">{e.img&&<img src={e.img} alt={e.title} style={{width:'100%',maxHeight:'420px',objectFit:'cover',borderRadius:'28px',marginBottom:'24px'}}/>}<div className="tags">{e.date&&<small><CalendarDays size={13}/> {e.date}{e.endsAt?` – ${e.endsAt}`:''}</small>}{e.location&&<small><MapPin size={13}/> {e.location}</small>}</div>{e.desc&&<p>{e.desc}</p>}<button onClick={()=>go('/contacto')} className="btn" style={{marginTop:'12px'}}>{tr("Más información")}</button></article></section>}
 function Blog({go}){
-  const liveReadyState=useLiveReady();
+  useLiveReady();
   const [q,setQ]=useState('');
   const [cat,setCat]=useState('');
   const currentLang=splitLanguage(location.pathname).lang;
-  const loading=!catalogReady.has('posts')&&!catalogErrors.has('posts')&&!liveReadyState;
+  const loading=!catalogReady.has('posts')&&!catalogErrors.has('posts');
   const failed=catalogErrors.has('posts')&&!DATA.posts?.length;
   const posts=(DATA.posts||[]).filter(p=>currentLang==='es'||p.translationAvailable);
   const cats=[...new Set(posts.map(p=>p.cat).filter(Boolean))];
