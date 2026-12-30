@@ -4,7 +4,10 @@ export const PAGE_SLUG_BY_ROUTE=Object.freeze({
   '':'inicio',hoteles:'alojamientos',actividades:'experiencias',
   'horario-barcos':'horarios',blog:'blog'
 });
-const DEFAULT_PUBLISHED=['inicio','alojamientos','experiencias','horarios'];
+// Keep the public blog reachable while the page-manager query is loading or
+// temporarily unavailable. The blog itself still renders its own empty state
+// when there are no published posts, so this does not expose unpublished data.
+const DEFAULT_PUBLISHED=['inicio','alojamientos','experiencias','horarios','blog'];
 export function defaultPublishedPages(){return new Set(DEFAULT_PUBLISHED);}
 export function isPublishedRoute(route,published=defaultPublishedPages()){
  const key=String(route||'').replace(/^\/+|\/+$/g,'');
