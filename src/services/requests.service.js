@@ -24,10 +24,14 @@ export async function createServiceRequest(formData) {
   const randomPart = (crypto?.randomUUID ? crypto.randomUUID() : Math.random().toString(36))
     .replace(/-/g, '').slice(0, 6).toUpperCase();
   const code = `RO-${new Date().getFullYear()}-${randomPart}`;
+  const requestType = normalizeRequestType(formData.service_type);
   const payload = {
     ...(id ? { id } : {}),
     code,
-    request_type: normalizeRequestType(formData.service_type),
+    request_type: requestType,
+    // target_type is the canonical service discriminator used by the
+    // operations panel and by host-scoped RLS policies.
+    target_type: requestType === 'general' ? null : requestType,
     service_name: formData.service_label || formData.service_type || null,
     target_slug: formData.service_slug || null,
     customer_name: formData.traveler_name,
