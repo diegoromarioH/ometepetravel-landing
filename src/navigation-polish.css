@@ -1,0 +1,80 @@
+/* Ometepe Travel navigation polish: lake green, warm sand and terracotta accents. */
+.nav.ot-premium-nav{
+  background:rgba(20,58,49,.92)!important;
+  border:1px solid rgba(245,239,226,.18)!important;
+  border-radius:18px!important;
+  box-shadow:0 14px 34px rgba(16,43,37,.22)!important;
+  backdrop-filter:blur(18px);
+}
+.nav.ot-premium-nav .ot-premium-wordmark,
+.nav.ot-premium-nav .ot-premium-wordmark span{color:#f5efe2!important}
+.nav.ot-premium-nav>nav>a,
+.nav.ot-premium-nav .nav-group>button{
+  color:#f5efe2!important;
+  border-radius:10px!important;
+  font-weight:650;
+  transition:background .2s ease,color .2s ease;
+}
+.nav.ot-premium-nav>nav>a:hover,
+.nav.ot-premium-nav .nav-group>button:hover,
+.nav.ot-premium-nav .nav-group>button[aria-expanded=true]{
+  color:#f6c27d!important;
+  background:rgba(255,255,255,.09)!important;
+}
+.nav.ot-premium-nav nav>a[aria-current=page],
+.nav.ot-premium-nav .ot-nav-active{
+  position:relative;
+  color:#f6c27d!important;
+  background:transparent!important;
+}
+.nav.ot-premium-nav nav>a[aria-current=page]::after,
+.nav.ot-premium-nav .ot-nav-active::after{
+  content:"";
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:4px;
+  height:2px;
+  border-radius:999px;
+  background:#d88958;
+}
+.nav.ot-premium-nav .nav-submenu{
+  min-width:226px!important;
+  padding:8px!important;
+  background:#f3eadc!important;
+  border:1px solid #dfd2bd!important;
+  border-radius:16px!important;
+  box-shadow:0 18px 42px rgba(28,48,42,.22)!important;
+}
+.nav.ot-premium-nav .nav-submenu a{
+  display:flex;
+  align-items:center;
+  min-height:42px;
+  padding:10px 14px!important;
+  border-radius:10px!important;
+  color:#23463d!important;
+  font-weight:600;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav.ot-premium-nav .nav-submenu a:hover{
+  color:#173c34!important;
+  background:#dce8d5!important;
+  transform:translateX(2px);
+}
+.nav.ot-premium-nav .ot-global-plan{
+  background:#c8754b!important;
+  color:#fff8ed!important;
+  border:1px solid rgba(255,248,237,.22)!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+}
+.nav.ot-premium-nav .ot-global-plan:hover{background:#ad5f3a!important}
+.nav.ot-premium-nav .ot-language{
+  background:rgba(255,255,255,.08)!important;
+  border-color:rgba(245,239,226,.2)!important;
+  color:#f5efe2!important;
+}
+.nav.ot-premium-nav .ot-language :is(svg,select){color:#f5efe2!important}
+@media (max-width:900px){
+  .nav.ot-premium-nav{border-radius:15px!important}
+}
