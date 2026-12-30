@@ -2,8 +2,6 @@ import React,{useMemo,useState,useEffect,useRef}from'react';
 import{createRoot}from'react-dom/client';
 import{Bus,Search,CalendarDays,Star,ArrowUpRight,ChevronDown,ChevronLeft,Menu,X,Globe2,Users,Heart,Mail,Send,Clock,SlidersHorizontal,Palmtree,Route,ShieldCheck,Bell,ShoppingBag,Check,CheckCircle2,Music,Sun,TreePine,Flame,Fish,Tent,AlertTriangle,Newspaper,MessageCircle,Play,Pause,House,BedDouble}from'lucide-react';
 import{Hotel,Bike,Ship,MapPin,Mountain,Utensils,Compass,Camera,Waves,Footprints,Landmark}from './origen-icons';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import'./styles.css';
 import './components.css';
 import './home-immersive.css';
@@ -49,7 +47,7 @@ import{getGuestSession,onGuestAuthChange,sendGuestMagicLink,signOutGuest,fetchMy
 import{startCoreWebVitals}from'./services/webVitals.service';
 import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';
 import{heroImageAssets}from'./services/heroImages';
-import{LocationPinPicker,AccommodationMap}from'./components/OmetepeMap';
+import{LocationPinPicker,AccommodationMap,loadLeaflet}from'./components/OmetepeMap';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
 import{defaultPublishedPages,isPublishedRoute,normalizePublicRoute}from'./content/publicPageVisibility.js';
 import{parseDayMonthYear,displayDate}from'./utils/dateLocale.js';
@@ -808,22 +806,23 @@ function transportRouteStops(route){
   return [route?.origin,route?.destination].filter(Boolean);
 }
 function TransportMap({route}){
-  const node=useRef(null), mapRef=useRef(null), layerRef=useRef(null);
+  const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null);
   useEffect(()=>{
-    if(!node.current||mapRef.current)return;
-    const map=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([11.53,-85.63],11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
-    L.control.zoom({position:'bottomright'}).addTo(map); mapRef.current=map;
-    requestAnimationFrame(()=>map.invalidateSize());
-    return()=>{map.remove();mapRef.current=null};
+    let active=true;
+    loadLeaflet().then(L=>{
+      if(!active||!node.current||mapRef.current)return;
+      const map=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([11.53,-85.63],11);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+      L.control.zoom({position:'bottomright'}).addTo(map);mapRef.current=map;requestAnimationFrame(()=>map.invalidateSize());
+    }).catch(()=>{});
+    return()=>{active=false;if(mapRef.current){mapRef.current.remove();mapRef.current=null;layerRef.current=null}};
   },[]);
   useEffect(()=>{
-    const map=mapRef.current;if(!map)return;
+    const map=mapRef.current;if(!map||!window.L)return;
     if(layerRef.current){layerRef.current.remove();layerRef.current=null}
-    const stops=transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord);
+    const L=window.L,stops=transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord);
     if(!stops.length)return;
-    const group=L.layerGroup();
-    L.polyline(stops.map(x=>x.coord),{color:'#c8f135',weight:4,dashArray:'8, 6',opacity:.95}).addTo(group);
+    const group=L.layerGroup();L.polyline(stops.map(x=>x.coord),{color:'#c8f135',weight:4,dashArray:'8, 6',opacity:.95}).addTo(group);
     stops.forEach((stop,i)=>L.circleMarker(stop.coord,{radius:i===0||i===stops.length-1?9:6,color:'#c8f135',weight:3,fillColor:i===0||i===stops.length-1?'#c8f135':'#ffffff',fillOpacity:1}).bindPopup('<strong>'+stop.name+'</strong><br>Parada '+(i+1)+' de '+stops.length).addTo(group));
     group.addTo(map);layerRef.current=group;map.fitBounds(L.latLngBounds(stops.map(x=>x.coord)),{padding:[36,36]});requestAnimationFrame(()=>map.invalidateSize());
   },[route]);
