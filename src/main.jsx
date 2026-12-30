@@ -23,6 +23,7 @@ import './blog-polish.css';
 import './destinations-polish.css';
 import './blog-prototype.css';
 import './moto-centering.css';
+import './moto-cards-layout.css';
 import {LazyMotion,domAnimation,useReducedMotion} from 'framer-motion';
 import * as motion from 'framer-motion/m';
 const publicMotionFeatures=domAnimation;
