@@ -34,8 +34,17 @@ export default function BusRouteMap({route,routes,onChange,language='es',trip=ro
   const options=useMemo(()=>itineraries(trip),[trip])
   const [variant,setVariant]=useState(0)
   const [detail,setDetail]=useState(false)
+  const [menuOpen,setMenuOpen]=useState(false)
+  const selectorRef=useRef(null)
   useEffect(()=>setVariant(0),[route])
   useEffect(()=>setDetail(false),[trip])
+  useEffect(()=>{
+    const close=e=>{if(selectorRef.current&&!selectorRef.current.contains(e.target))setMenuOpen(false)}
+    const escape=e=>{if(e.key==='Escape')setMenuOpen(false)}
+    document.addEventListener('pointerdown',close)
+    document.addEventListener('keydown',escape)
+    return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',escape)}
+  },[])
   const frame=useRef(null)
   const [compact,setCompact]=useState(false)
   useEffect(()=>{
@@ -56,13 +65,37 @@ export default function BusRouteMap({route,routes,onChange,language='es',trip=ro
   const stops=course ? [from,...(course.includes('altagracia')&&from!=='altagracia'&&to!=='altagracia'?['altagracia']:[]),to] : []
   return <section className="ot-busmap" aria-label={t[0]}>
     <div className="ot-busmap-side">
-      <label className="ot-busmap-route">
+      <div className="ot-busmap-route" ref={selectorRef}>
         <span>{t[0]}</span>
-        <select disabled={!routes.length} value={routes.indexOf(route)} onChange={e=>onChange(routes[Number(e.target.value)])}>
-          {!routes.length&&<option value="-1">{t[8]}</option>}
-          {routes.map((r,i)=><option key={i} value={i}>{r.route || [r.origin,r.destination].join(' → ')}</option>)}
-        </select>
-      </label>
+        <button
+          type="button"
+          className="ot-busmap-select-trigger"
+          disabled={!routes.length}
+          aria-haspopup="listbox"
+          aria-expanded={menuOpen}
+          aria-controls="ot-busmap-route-options"
+          onClick={()=>setMenuOpen(v=>!v)}
+          onKeyDown={e=>{if((e.key==='ArrowDown'||e.key==='Enter'||e.key===' ')&&!menuOpen){e.preventDefault();setMenuOpen(true)}}}
+        >
+          <span>{route?.route || (route?.origin&&route?.destination?[route.origin,route.destination].join(' → '):t[8])}</span>
+        </button>
+        {menuOpen&&<div id="ot-busmap-route-options" className="ot-busmap-select-menu" role="listbox" aria-label={t[0]}>
+          {routes.map((r,i)=>{
+            const routeName=r.route || [r.origin,r.destination].filter(Boolean).join(' → ')
+            const selected=r===route
+            return <button
+              type="button"
+              role="option"
+              aria-selected={selected}
+              className="ot-busmap-select-option"
+              key={i}
+              onClick={()=>{onChange(r);setMenuOpen(false)}}
+            >
+              <span>{routeName}</span>{selected&&<b aria-hidden="true">✓</b>}
+            </button>
+          })}
+        </div>}
+      </div>
       {children}
       {options.length>1&&<div className="ot-busmap-forks" role="group" aria-label={t[6]}>
         {options.map((c,i)=><button type="button" key={i} aria-pressed={course===c} onClick={()=>{setVariant(i);setDetail(false)}}>
