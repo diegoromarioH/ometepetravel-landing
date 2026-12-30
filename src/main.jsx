@@ -345,7 +345,7 @@ function Router({clean,L,go,session,authReady}){
   const query=new URLSearchParams(location.search);
   const requested=section==='reservar' && ['hotel','moto','experience','actividad'].find(k=>query.has(k));
   const collection=collections[requested || section] || (requested==='experience'?'experiences':null);
-  if(collection){
+  if(collection && section!=='guias'){
     const catalog=DATA[collection];
     const target=requested ? query.get(requested) : slug;
     const needsHotelDetails=collection==='hotels'&&(section==='hotel'||requested==='hotel');
@@ -371,8 +371,7 @@ function StatusPage({title, back, retry}) {
 const navigation = [
   ['Inicio','/'],['Alojamientos','/hoteles'],
   ['Alquiler','/alquiler'],['Horarios',[['Barcos','/horario-barcos'],['Buses','/transporte-terrestre']]],
-  ['Destinos','/destinos'],
-  ['Experiencias',[['Guías','/guias'],['Actividades','/actividades'],['Blog','/blog']]],
+  ['Experiencias',[['Guías de viaje','/guias'],['Destinos','/destinos'],['Actividades','/actividades'],['Blog','/blog']]],
   ['Contacto','/contacto']
 ];
 const visibleNavigation=()=>navigation.map(([name,dest])=>[name,Array.isArray(dest)?dest.filter(([,url])=>publicRouteVisible(url.slice(1))):dest])
@@ -804,18 +803,60 @@ function Transport(){
     })}</div>
   </section>
 }
-function TourGuideCard({guide}){
-  if(!guide)return <article className="ro-tg-card ro-tg-empty"><div className="ro-tg-photo ro-tg-photo-empty"><Users size={26}/></div><b>{tr("Cupo disponible")}</b><p>{tr("Aún no hay un guía asignado aquí. Muy pronto sumaremos más guías turísticos locales.")}</p></article>;
-  return <article className="ro-tg-card">
-    <div className="ro-tg-photo">{guide.photo?<img src={guide.photo} alt={guide.name}/>:<Users size={26}/>}</div>
-    <b>{guide.name}</b>
-    {guide.specialty&&<span className="ro-tg-specialty">{guide.specialty}</span>}
-    {guide.languages&&<small className="ro-tg-lang">Idiomas: {guide.languages}</small>}
-    {guide.bio&&<p>{guide.bio}</p>}
-    {guide.whatsapp&&<a className="btn small ghost" href={`https://wa.me/${guide.whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" rel="noopener noreferrer">{tr("Escribir por WhatsApp")}</a>}
+const guideDirectoryCopy={
+ es:{intro:"Encuentra personas locales que te acompañen a conocer la isla.",search:"Buscar por nombre o especialidad",specialty:"Especialidad",allSpecialties:"Todas las especialidades",languages:"Idiomas",allLanguages:"Todos los idiomas",years:"años de experiencia",year:"año de experiencia",contact:"Consultar disponibilidad",empty:"Pronto encontrarás aquí los perfiles de nuestros guías locales.",noMatches:"No encontramos guías con estos filtros.",clear:"Limpiar filtros",unavailable:"No pudimos cargar el directorio. Inténtalo más tarde.",loading:"Cargando guías…",travelEmpty:"Pronto publicaremos nuevas guías de viaje.",travelIntro:"Rutas, recomendaciones e ideas para organizar tu visita."},
+ en:{intro:"Find local people to help you discover the island.",search:"Search by name or specialty",specialty:"Specialty",allSpecialties:"All specialties",languages:"Languages",allLanguages:"All languages",years:"years of experience",year:"year of experience",contact:"Check availability",empty:"Local guide profiles will be available here soon.",noMatches:"No guides match these filters.",clear:"Clear filters",unavailable:"We couldn't load the directory. Please try again later.",loading:"Loading guides…",travelEmpty:"New travel guides will be published soon.",travelIntro:"Routes, recommendations and ideas to plan your visit."},
+ de:{intro:"Finde einheimische Reiseleiter, die dir die Insel zeigen.",search:"Nach Name oder Fachgebiet suchen",specialty:"Fachgebiet",allSpecialties:"Alle Fachgebiete",languages:"Sprachen",allLanguages:"Alle Sprachen",years:"Jahre Erfahrung",year:"Jahr Erfahrung",contact:"Verfügbarkeit anfragen",empty:"Hier findest du bald die Profile unserer lokalen Reiseleiter.",noMatches:"Keine Reiseleiter entsprechen diesen Filtern.",clear:"Filter zurücksetzen",unavailable:"Das Verzeichnis konnte nicht geladen werden. Bitte versuche es später erneut.",loading:"Reiseleiter werden geladen…",travelEmpty:"Neue Reiseführer erscheinen in Kürze.",travelIntro:"Routen, Empfehlungen und Ideen für deinen Besuch."}
+};
+function TourGuideCard({guide,go,copy}){
+  const [photoFailed,setPhotoFailed]=useState(false);
+  const phone=String(guide.whatsapp||'').replace(/[^0-9]/g,'');
+  const years=Number(guide.years);
+  return <article className="ot-guide-card">
+    <div className="ot-guide-portrait">{guide.photo&&!photoFailed?<img src={guide.photo} alt={guide.name} width="320" height="320" decoding="async" onError={()=>setPhotoFailed(true)}/>:<Users size={36} aria-hidden="true"/>}</div>
+    <div className="ot-guide-card-body">
+      {guide.specialty&&<span className="ot-guide-specialty">{guide.specialty}</span>}
+      <h3>{guide.name}</h3>
+      <div className="ot-guide-facts">
+        {guide.languages&&<span><Globe2 size={15} aria-hidden="true"/>{guide.languages}</span>}
+        {Number.isFinite(years)&&years>0&&<span><Compass size={15} aria-hidden="true"/>{years} {years===1?copy.year:copy.years}</span>}
+      </div>
+      {guide.bio&&<p>{guide.bio}</p>}
+      {/^\d{7,15}$/.test(phone)?<a className="ot-guide-contact" href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} aria-hidden="true"/>{tr("Escribir por WhatsApp")}<ArrowUpRight size={15} aria-hidden="true"/></a>:<a className="ot-guide-contact" href={localizedPath(currentLanguage,"contacto")}><MessageCircle size={17} aria-hidden="true"/>{copy.contact}<ArrowUpRight size={15} aria-hidden="true"/></a>}
+    </div>
   </article>;
 }
-function Guides({go}){useLiveReady();setSeo('Guías de viaje para Ometepe | Ometepe Travel','Guías para viajar a Ometepe según tu estilo: pareja, aventura, familia, fotografía, relax y cultura.');const slots=DATA.tourGuides.length;return <section className="page white"><div className="head"><p className="eyebrow">{tr("Guías de viaje")}</p><h1>{tr("Elige tu forma de vivir Ometepe")}</h1><p>{tr("Rutas e ideas para planificar mejor tu visita según el tipo de experiencia que buscas.")}</p></div><div className="guidegrid">{DATA.guides.map(g=><article key={g.slug}><span>{g.type}</span><h3>{g.title}</h3><p>{g.desc}</p><button className="btn small" onClick={()=>go('/guia/'+g.slug)}>{tr("Ver guía")}</button></article>)}</div><div className="hotel-section"><h2>{tr("Guías turísticos")}</h2><p className="mini" style={{marginBottom:'22px'}}>{tr("Guías locales certificados que pueden acompañarte en tus recorridos por la isla.")}</p>{slots>0&&<div className="ro-tg-grid">{DATA.tourGuides.map((guide,i)=><TourGuideCard key={i} guide={guide}/>)}</div>}</div></section>}
+function Guides({go}){
+  useLiveReady();
+  setSeo('Guías de viaje para Ometepe | Ometepe Travel','Guías para viajar a Ometepe según tu estilo: pareja, aventura, familia, fotografía, relax y cultura.');
+  const copy=guideDirectoryCopy[currentLanguage]||guideDirectoryCopy.es;
+  const [query,setQuery]=useState(''),[specialty,setSpecialty]=useState(''),[language,setLanguage]=useState('');
+  const guides=DATA.tourGuides;
+  const languageList=g=>g.languageList||String(g.languages||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const options=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,currentLanguage));
+  const specialties=options(guides.map(g=>g.specialty)), languages=options(guides.flatMap(languageList));
+  const normalize=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const filtered=guides.filter(g=>(!specialty||g.specialty===specialty)&&(!language||languageList(g).includes(language))&&normalize([g.name,g.specialty,g.bio,g.languages].join(' ')).includes(normalize(query.trim())));
+  return <section className="page white ot-guides-page">
+    <div className="head"><p className="eyebrow">{tr("Guías de viaje")}</p><h1>{tr("Elige tu forma de vivir Ometepe")}</h1><p>{tr("Rutas e ideas para planificar mejor tu visita según el tipo de experiencia que buscas.")}</p></div>
+    <div className="ot-guide-jumps"><a href="#guias-viaje"><Compass size={17}/>{tr("Guías de viaje")}</a><a href="#guias-turisticos"><Users size={17}/>{tr("Guías turísticos")}<ArrowUpRight size={15}/></a></div>
+    <section className="ot-guide-section" id="guias-viaje">
+      <h2>{tr("Guías de viaje")}</h2><p>{copy.travelIntro}</p>
+      {!catalogReady.has('guides')?<p role="status">{copy.loading}</p>:catalogErrors.has('guides')?<p role="status">{copy.unavailable}</p>:DATA.guides.length?<div className="guidegrid">{DATA.guides.map(g=><article key={g.slug}><span>{g.type}</span><h3>{g.title}</h3><p>{g.desc}</p><button className="btn small" onClick={()=>go('/guia/'+g.slug)}>{tr("Ver guía")}</button></article>)}</div>:<p className="ot-guide-empty">{copy.travelEmpty}</p>}
+    </section>
+    <section className="ot-guide-section ot-guide-directory" id="guias-turisticos">
+      <h2>{tr("Guías turísticos")}</h2><p>{copy.intro}</p>
+      {!catalogReady.has('tourGuides')?<p role="status" className="ot-guide-empty">{copy.loading}</p>:catalogErrors.has('tourGuides')?<p role="status" className="ot-guide-empty">{copy.unavailable}</p>:guides.length===0?<p className="ot-guide-empty">{copy.empty}</p>:<>
+        <div className="ot-guide-filters">
+          <label className="ot-guide-search"><Search size={18} aria-hidden="true"/><input type="search" aria-label={copy.search} placeholder={copy.search} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+          {specialties.length>0&&<select aria-label={copy.specialty} value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">{copy.allSpecialties}</option>{specialties.map(x=><option key={x}>{x}</option>)}</select>}
+          {languages.length>0&&<select aria-label={copy.languages} value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{copy.allLanguages}</option>{languages.map(x=><option key={x}>{x}</option>)}</select>}
+        </div>
+        {filtered.length>0?<div className="ot-guide-cards">{filtered.map(g=><TourGuideCard key={g.id||g.name} guide={g} go={go} copy={copy}/>)}</div>:<div className="ot-guide-empty" role="status">{copy.noMatches} <button type="button" onClick={()=>{setQuery('');setSpecialty('');setLanguage('')}}>{copy.clear}</button></div>}
+      </>}
+    </section>
+  </section>;
+}
 
 function DestinationCard({d,go}){const icons={Naturaleza:TreePine,Playa:Waves,Cultura:Landmark,Aventura:Mountain,Mirador:Camera,Atardecer:Sun};const Icon=icons[d.type]||Compass;return <article className="destination-card"><button type="button" onClick={()=>{trackEvent('ViewDestination',{slug:d.slug});go('/destino/'+d.slug)}}>{d.img?<img src={d.img} alt={d.name} loading="lazy" decoding="async" width="960" height="720" onError={e=>{e.currentTarget.hidden=true;e.currentTarget.nextElementSibling.hidden=false}}/>:null}<div className="destination-placeholder" hidden={!!d.img}><Icon/></div><div className="destination-copy"><h3>{d.name}</h3><div className="destination-type"><Icon aria-hidden="true"/><span>{d.type}</span></div><span className="destination-arrow" aria-hidden="true"><ArrowUpRight size={16}/></span></div></button><SaveButton label={({es:"Guardar",en:"Save",de:"Speichern"})[currentLanguage]} item={{name:d.name,img:d.img,href:localizedPath(currentLanguage,"destino/"+d.slug)}}/></article>}
 // The immersive explorer belongs to the destinations section, never the main hero.

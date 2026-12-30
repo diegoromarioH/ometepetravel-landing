@@ -67,3 +67,34 @@ body:has(.ot-app-public) .nav.ot-premium-nav>.ot-nav-actions{order:2!important}
     linear-gradient(#ffffff12,#ffffff12) left 9px bottom 10px/44% 8px no-repeat;
 }
 @media(max-width:1180px){.ot-route.ot-home .reference-home .ref-live .ot-ferry-next{min-height:250px}}
+
+/* Public travel guides and local guide directory. */
+.ot-guides-page .ot-guide-jumps{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 44px}
+.ot-guides-page .ot-guide-jumps a{display:inline-flex;gap:9px;align-items:center;padding:12px 18px;min-height:44px;border-radius:100px;border:1px solid #d9ddd3;color:#191d19;background:#fff;text-decoration:none;font-weight:650;font-size:.9rem}
+.ot-guides-page .ot-guide-jumps a:last-child{color:#171b13;background:#c8f135;border-color:#c8f135}
+.ot-guides-page .ot-guide-section{scroll-margin-top:110px;margin-bottom:56px}
+.ot-guides-page .ot-guide-section>h2{margin:0 0 8px;font-size:clamp(1.65rem,3vw,2.4rem);letter-spacing:-.045em;color:#161917}
+.ot-guides-page .ot-guide-section>p{color:#555b55;margin:0 0 24px;line-height:1.55}
+.ot-guides-page .ot-guide-directory{border-top:1px solid #dedfd9;padding-top:34px}
+.ot-guides-page .ot-guide-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:0 0 22px}
+.ot-guides-page .ot-guide-search,.ot-guides-page .ot-guide-filters select{display:flex;align-items:center;gap:10px;border:1px solid #d9ddd6;border-radius:15px;background:#fff;color:#242925;padding:12px;min-height:48px;min-width:0;font-size:.9rem}
+.ot-guides-page .ot-guide-search input{width:100%;min-width:0;outline:none;border:0;background:transparent;color:inherit;margin:0;padding:0;font:inherit}
+.ot-guides-page .ot-guide-search:focus-within{outline:2px solid #567620;outline-offset:2px}
+.ot-guides-page .ot-guide-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ot-guides-page .ot-guide-card{display:flex;flex-direction:column;min-width:0;border:1px solid #dedfd9;border-radius:24px;background:#fff;overflow:hidden;box-shadow:0 4px 18px #1e251109}
+.ot-guides-page .ot-guide-portrait{height:clamp(150px,16vw,220px);background:#e9ede2;display:grid;place-items:center;overflow:hidden;color:#546449}
+.ot-guides-page .ot-guide-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.ot-guides-page .ot-guide-card-body{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:20px;gap:11px}
+.ot-guides-page .ot-guide-card h3{font-size:1.25rem;line-height:1.25;margin:0;letter-spacing:-.025em;color:#161917}
+.ot-guides-page .ot-guide-specialty{display:inline-flex;background:#eef2e5;color:#3b5126;font-size:.75rem;font-weight:650;padding:5px 10px;border-radius:100px}
+.ot-guides-page .ot-guide-facts{display:flex;flex-wrap:wrap;gap:8px 14px;color:#4d5849;font-size:.8rem}
+.ot-guides-page .ot-guide-facts span{display:inline-flex;gap:5px;align-items:center}
+.ot-guides-page .ot-guide-card-body p{font-size:.9rem;line-height:1.55;color:#515851;margin:0;overflow-wrap:anywhere}
+.ot-guides-page .ot-guide-contact{display:flex;width:100%;gap:8px;align-items:center;justify-content:center;background:#181d18;color:#fff!important;border-radius:100px;min-height:44px;padding:10px 14px;text-decoration:none;font-size:.85rem;font-weight:650;margin-top:auto}
+.ot-guides-page .ot-guide-contact svg:last-child{margin-left:auto}
+.ot-guides-page .ot-guide-empty{border:1px dashed #d5dbd0;background:#f6f7f3;border-radius:18px;padding:20px;color:#4e5a4c;font-size:.92rem}
+.ot-guides-page .ot-guide-empty button{border:0;background:none;text-decoration:underline;color:#263d1f;font:inherit;cursor:pointer}
+@media(hover:hover){.ot-guides-page .ot-guide-card:hover img{transform:scale(1.04)}}
+@media(max-width:1000px){.ot-guides-page .ot-guide-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ot-guides-page .ot-guide-cards{grid-template-columns:1fr}.ot-guides-page .ot-guide-filters{grid-template-columns:1fr 1fr;gap:8px}.ot-guides-page .ot-guide-search{grid-column:1/-1}.ot-guides-page .ot-guide-filters select{width:100%;font-size:.78rem;padding:10px 6px}.ot-guides-page .ot-guide-jumps{gap:7px;margin:18px 0 30px}.ot-guides-page .ot-guide-jumps a{font-size:.8rem;padding:10px 12px;gap:5px}.ot-guides-page .ot-guide-card{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:start;padding:14px;gap:12px}.ot-guides-page .ot-guide-portrait{height:104px;border-radius:15px}.ot-guides-page .ot-guide-card-body{padding:0;gap:8px}.ot-guides-page .ot-guide-contact{font-size:.76rem;padding:8px 10px}.ot-guides-page .ot-guide-section{margin-bottom:32px}}
+@media(prefers-reduced-motion:reduce){.ot-guides-page .ot-guide-portrait img{transition:none!important;transform:none!important}}

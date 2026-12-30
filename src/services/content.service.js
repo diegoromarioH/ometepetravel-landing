@@ -331,18 +331,20 @@ export async function fetchLiveTourGuides() {
       .select('*')
       .eq('active', true)
       .order('sort_order', { ascending: true });
-    if (error || !data) return [];
+    if (error || !data) return null;
     return data.map((row) => ({
+      id: row.id,
       name: row.name,
       photo: row.photo_url || null,
       specialty: row.specialty || '',
-      languages: row.languages && row.languages.length ? row.languages.join(', ') : '',
+      languageList: Array.isArray(row.languages) ? row.languages.map(x=>String(x).trim()).filter(Boolean) : [],
+      languages: Array.isArray(row.languages) ? row.languages.join(', ') : '',
       bio: row.bio || '',
       whatsapp: row.whatsapp || '',
       years: row.years_experience || null,
     }));
   } catch {
-    return [];
+    return null;
   }
 }
 
