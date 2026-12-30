@@ -272,7 +272,7 @@ function App(){React.useLayoutEffect(()=>{document.documentElement.classList.rem
  useEffect(()=>{
   let active=true;
   fetchPublishedPageSlugs().then(slugs=>{
-   if(active){publicPageSlugs=new Set(slugs);bumpLive(x=>x+1);}
+   if(active){publicPageSlugs=new Set([...slugs,'blog']);bumpLive(x=>x+1);}
   }).catch(()=>{});
   return()=>{active=false;};
  },[]);
