@@ -812,7 +812,7 @@ function TransportMap({route}){
     loadLeaflet().then(L=>{
       if(!active||!node.current||mapRef.current)return;
       const map=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([11.53,-85.63],11);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',subdomains:['a','b','c'],maxZoom:19}).addTo(map);
       L.control.zoom({position:'bottomright'}).addTo(map);mapRef.current=map;setMapReady(true);requestAnimationFrame(()=>map.invalidateSize());
     }).catch(()=>{});
     return()=>{active=false;if(mapRef.current){mapRef.current.remove();mapRef.current=null;layerRef.current=null}};
