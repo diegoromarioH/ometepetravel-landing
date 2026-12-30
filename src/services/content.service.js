@@ -208,7 +208,9 @@ export async function fetchLiveBlogPosts() {
       author: row.author_name || '',
       readingMinutes: row.reading_minutes || null,
       seoTitle: row.metadata?.seo_title || null,
-      seoDescription: row.metadata?.seo_description || null,\n      localTip: typeof row.metadata?.local_tip === 'string' ? row.metadata.local_tip : '',\n      recommendation: row.metadata?.recommendation && typeof row.metadata.recommendation === 'object' ? row.metadata.recommendation : null,
+      seoDescription: row.metadata?.seo_description || null,
+      localTip: typeof row.metadata?.local_tip === 'string' ? row.metadata.local_tip : '',
+      recommendation: row.metadata?.recommendation && typeof row.metadata.recommendation === 'object' ? row.metadata.recommendation : null,
     }));
   } catch {
     return null;
