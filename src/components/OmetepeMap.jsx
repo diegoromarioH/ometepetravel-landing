@@ -3,7 +3,7 @@ import React,{useEffect,useRef,useState} from 'react';
 // Lazy-load pinned Leaflet only when a visitor opens a map.
 // Tiles are requested only for the currently viewed area, with OSM attribution.
 let leafletPromise;
-function loadLeaflet(){
+export function loadLeaflet(){
   if(typeof window==='undefined')return Promise.reject(Error('Mapa no disponible'));
   if(window.L)return Promise.resolve(window.L);
   if(leafletPromise)return leafletPromise;
