@@ -4,7 +4,7 @@ export const PAGE_SLUG_BY_ROUTE=Object.freeze({
   '':'inicio',hoteles:'alojamientos',actividades:'experiencias',
   'horario-barcos':'horarios',blog:'blog'
 });
-const DEFAULT_PUBLISHED=['inicio','alojamientos','experiencias','horarios','blog'];
+const DEFAULT_PUBLISHED=['inicio','alojamientos','experiencias','horarios'];
 export function defaultPublishedPages(){return new Set(DEFAULT_PUBLISHED);}
 export function isPublishedRoute(route,published=defaultPublishedPages()){
  const key=String(route||'').replace(/^\/+|\/+$/g,'');
