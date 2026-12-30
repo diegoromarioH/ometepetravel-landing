@@ -805,8 +805,26 @@ function transportRouteStops(route){
   if(raw.length>1)return raw;
   return [route?.origin,route?.destination].filter(Boolean);
 }
+const TRANSPORT_ROUTE_CACHE=new Map();
+function fetchRoadGeometry(stops){
+  const key=stops.map(({coord})=>coord.join(',')).join(';');
+  if(TRANSPORT_ROUTE_CACHE.has(key))return TRANSPORT_ROUTE_CACHE.get(key);
+  const coordinates=stops.map(({coord:[lat,lng]})=>`${lng},${lat}`).join(';');
+  const request=fetch(`https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson`)
+    .then(response=>{if(!response.ok)throw Error('No se pudo calcular la ruta');return response.json()})
+    .then(data=>{
+      const coordinates=data?.routes?.[0]?.geometry?.coordinates;
+      if(!Array.isArray(coordinates)||coordinates.length<2)return null;
+      return coordinates.map(([lng,lat])=>[Number(lat),Number(lng)])
+        .filter(([lat,lng])=>Number.isFinite(lat)&&Number.isFinite(lng));
+    })
+    .catch(()=>null);
+  TRANSPORT_ROUTE_CACHE.set(key,request);
+  return request;
+}
 function TransportMap({route}){
-  const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null),[mapReady,setMapReady]=useState(false);
+  const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null),[mapReady,setMapReady]=useState(false),[roadPath,setRoadPath]=useState(null);
+  const stops=useMemo(()=>transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[route]);
   useEffect(()=>{
     let active=true;
     loadLeaflet().then(L=>{
@@ -818,14 +836,30 @@ function TransportMap({route}){
     return()=>{active=false;if(mapRef.current){mapRef.current.remove();mapRef.current=null;layerRef.current=null}};
   },[]);
   useEffect(()=>{
-    const map=mapRef.current;if(!map||!window.L)return;
+    let active=true;
+    const fallback=stops.map(stop=>stop.coord);
+    setRoadPath(null);
+    if(stops.length<2){setRoadPath(fallback);return()=>{active=false};}
+    const fallbackTimer=setTimeout(()=>{if(active)setRoadPath(fallback)},4500);
+    fetchRoadGeometry(stops).then(path=>{
+      if(!active)return;
+      clearTimeout(fallbackTimer);
+      setRoadPath(path&&path.length>1?path:fallback);
+    });
+    return()=>{active=false;clearTimeout(fallbackTimer)};
+  },[stops]);
+  useEffect(()=>{
+    const map=mapRef.current;if(!map||!window.L||!roadPath)return;
     if(layerRef.current){layerRef.current.remove();layerRef.current=null}
-    const L=window.L,stops=transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord);
-    if(!stops.length)return;
-    const group=L.layerGroup();L.polyline(stops.map(x=>x.coord),{color:'#c8f135',weight:4,dashArray:'8, 6',opacity:.95}).addTo(group);
+    const L=window.L,group=L.layerGroup(),linePath=roadPath.length>1?roadPath:stops.map(x=>x.coord);
+    if(!linePath.length)return;
+    L.polyline(linePath,{color:'#111312',weight:8,opacity:.82,lineCap:'round',lineJoin:'round'}).addTo(group);
+    L.polyline(linePath,{color:'#c8f135',weight:4,opacity:.98,lineCap:'round',lineJoin:'round'}).addTo(group);
     stops.forEach((stop,i)=>L.circleMarker(stop.coord,{radius:i===0||i===stops.length-1?9:6,color:'#c8f135',weight:3,fillColor:i===0||i===stops.length-1?'#c8f135':'#ffffff',fillOpacity:1}).bindPopup('<strong>'+stop.name+'</strong><br>Parada '+(i+1)+' de '+stops.length).addTo(group));
-    group.addTo(map);layerRef.current=group;map.fitBounds(L.latLngBounds(stops.map(x=>x.coord)),{padding:[36,36]});requestAnimationFrame(()=>map.invalidateSize());
-  },[route,mapReady]);
+    group.addTo(map);layerRef.current=group;
+    map.fitBounds(L.latLngBounds([...linePath,...stops.map(x=>x.coord)]),{padding:[36,36],maxZoom:13});
+    requestAnimationFrame(()=>map.invalidateSize());
+  },[roadPath,stops,mapReady]);
   return <div className="ot-transport-map"><div className="ot-map-label"><MapPin size={15}/>{route?.route||tr("Selecciona una ruta")}</div><div ref={node} className="ot-leaflet-map" aria-label={tr("Mapa de rutas de buses")}/></div>;
 }
 function relativeDeparture(time){
