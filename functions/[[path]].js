@@ -153,7 +153,7 @@ html.ot-home-starting #root>.ot-startup-hero{display:block;position:relative;min
 .ot-startup-title em{font-family:"Instrument Serif",Georgia,serif;color:#c8f135;font-weight:400}
 .ot-startup-intro{font-size:clamp(.95rem,1.4vw,1.11rem);line-height:1.65;max-width:590px;color:#f0f1ed}
 @media(max-width:720px){html.ot-home-starting #root>.ot-startup-hero{min-height:100svh;padding:106px 17px 26px}.ot-startup-title{font-size:clamp(2.8rem,11vw,4.2rem);margin:17px 0 12px;max-width:440px}.ot-startup-brand{left:12px;right:12px;height:52px;font-size:17px;padding:0 15px}}
-</style><script>(function(){var root=document.documentElement;function reveal(){root.classList.remove('ot-home-starting')}root.classList.add('ot-home-starting');window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'&&e.target.type==='module')reveal()},true);window.setTimeout(reveal,45000)})();</script>`;
+</style><script>(function(){var root=document.documentElement;function reveal(){root.classList.remove('ot-home-starting')}root.classList.add('ot-home-starting');window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'&&e.target.type==='module'&&e.target.src&&new URL(e.target.src,location.href).origin===location.origin)reveal()},true);window.setTimeout(reveal,45000)})();</script>`;
 const HOME_STARTUP_TEXT={
  es:['Isla de Ometepe · Nicaragua','Descubre Ometepe','a tu ritmo','Encuentra dónde hospedarte, cómo llegar y qué hacer en la isla. Todo lo que necesitas para empezar a planificar tu viaje.'],
  en:['Ometepe Island · Nicaragua','Discover Ometepe','at your own pace','Find stays, ferry schedules, transport, motorbikes, activities and local travel guides for Ometepe Island.'],

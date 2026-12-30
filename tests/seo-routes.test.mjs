@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {SITE,STATIC_ROUTES,LANGS,pageInfo,pageFaq,localizedPath,splitLanguage} from '../src/content/seoContent.js';
 import {onRequestGet as routeHandler} from '../functions/[[path]].js';
 import {onRequestGet as sitemapHandler} from '../functions/sitemap.xml.js';
@@ -189,6 +190,18 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
      if(path.startsWith('hotel/'))assert.ok(html.includes('class="page white seo-detail"'),path);
     }
    }
+  });
+  await t.test('third-party module failures never reveal the SEO fallback',async()=>{
+   const html=await (await invoke('/hoteles')).text();
+   const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("root.classList.add('ot-home-starting')"));
+   assert.ok(script);
+   const classes=new Set(),handlers={};
+   vm.runInNewContext(script,{URL,location:{href:SITE+'/hoteles',origin:SITE},document:{documentElement:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}}},window:{addEventListener:(name,fn)=>handlers[name]=fn,setTimeout:()=>{}}});
+   assert.ok(classes.has('ot-home-starting'));
+   handlers.error({target:{tagName:'SCRIPT',type:'module',src:'https://static.cloudflareinsights.com/beacon.min.js'}});
+   assert.ok(classes.has('ot-home-starting'));
+   handlers.error({target:{tagName:'SCRIPT',type:'module',src:SITE+'/assets/index-example.js'}});
+   assert.ok(!classes.has('ot-home-starting'));
   });
   await t.test('category HTML includes live catalog items and translated source links',async()=>{
    const en=await invoke('/en/hoteles');
