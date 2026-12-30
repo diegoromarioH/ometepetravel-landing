@@ -424,7 +424,13 @@ export async function fetchContentTranslations(){
 
 
 export async function fetchPublishedPageSlugs(){
-  const {data,error}=await supabase.from('pages').select('slug').eq('status','published');
-  if(error)throw error;
-  return (data||[]).map(row=>String(row.slug||'').trim().toLowerCase());
+  const [{data:pages,error:pagesError},{data:posts,error:postsError}]=await Promise.all([
+    supabase.from('pages').select('slug').eq('status','published'),
+    supabase.from('blog_posts').select('id').eq('status','published').limit(1)
+  ]);
+  if(pagesError)throw pagesError;
+  if(postsError)throw postsError;
+  const slugs=(pages||[]).map(row=>String(row.slug||'').trim().toLowerCase());
+  if((posts||[]).length&&!slugs.includes('blog'))slugs.push('blog');
+  return slugs;
 }
