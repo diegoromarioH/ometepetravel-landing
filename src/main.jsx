@@ -798,7 +798,7 @@ function FerrySpecialNotice({exceptions}){
 function ScheduleSwitcher({active}){return <div className="ot-schedule-switcher" role="tablist" aria-label={tr("Horarios y transporte")}><a role="tab" aria-selected={active==='ferry'} className={active==='ferry'?'active':''} href={localizedPath(currentLanguage,'horario-barcos')}><Ship size={17}/>{tr("Barcos (Ferry)")}</a><a role="tab" aria-selected={active==='bus'} className={active==='bus'?'active':''} href={localizedPath(currentLanguage,'transporte-terrestre')}><Bus size={17}/>{tr("Buses internos")}</a></div>}
 const ISLAND_STOP_COORDS={
   'Moyogalpa':[11.5407,-85.6977], 'San Jorge':[11.4438,-85.8322], 'Altagracia':[11.5663,-85.5785],
-  'Balgüe':[11.5385,-85.5075], 'Mérida':[11.4752,-85.6275], 'San José del Sur':[11.4935,-85.6905]
+  'Balgüe':[11.4908,-85.5162], 'Mérida':[11.4752,-85.6275], 'San José del Sur':[11.4935,-85.6905]
 };
 function transportStopName(value){
   const label=String(value||'').trim();
