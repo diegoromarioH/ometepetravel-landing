@@ -800,10 +800,18 @@ const ISLAND_STOP_COORDS={
   'Moyogalpa':[11.5407,-85.6977], 'San Jorge':[11.4438,-85.8322], 'Altagracia':[11.5663,-85.5785],
   'Balgüe':[11.5385,-85.5075], 'Mérida':[11.4752,-85.6275], 'San José del Sur':[11.4935,-85.6905]
 };
+function transportStopName(value){
+  const label=String(value||'').trim();
+  if(ISLAND_STOP_COORDS[label])return label;
+  const slashParts=label.split('/').map(part=>part.trim()).filter(Boolean);
+  const knownPart=slashParts.find(part=>ISLAND_STOP_COORDS[part]);
+  if(knownPart)return knownPart;
+  return Object.keys(ISLAND_STOP_COORDS).find(name=>label.toLowerCase().includes(name.toLowerCase()))||label;
+}
 function transportRouteStops(route){
   const raw=String(route?.route||'').split(' → ').map(x=>x.trim()).filter(Boolean);
-  if(raw.length>1)return raw;
-  return [route?.origin,route?.destination].filter(Boolean);
+  if(raw.length>1)return raw.map(transportStopName);
+  return [route?.origin,route?.destination].filter(Boolean).map(transportStopName);
 }
 function transportRoutingStops(stops){
   if(stops.length===2&&((stops[0]==='Moyogalpa'&&stops[1]==='Altagracia')||(stops[0]==='Altagracia'&&stops[1]==='Moyogalpa'))){
