@@ -31,7 +31,9 @@ import {LazyMotion,domAnimation,useReducedMotion} from 'framer-motion';
 import * as motion from 'framer-motion/m';
 const publicMotionFeatures=domAnimation;
 import {SaveButton,SavedSheet,ActivePills,CatalogSearch,DateRangeCalendar,spring} from './components/PublicMotion';
-import {groupTransportDepartures,sameTransportRoute} from './utils/transportSchedule.js';
+import {groupTransportDepartures} from './utils/transportSchedule.js';
+import{transportRouteStops,itineraries}from'./utils/busGeometry.mjs';
+const BusRouteMap=React.lazy(()=>import('./components/BusRouteMap.jsx'));
 import ImmersiveGallery from './components/ImmersiveGallery';
 import{initExternalAnalytics,trackEvent as trackBusinessEvent,trackPageView,recordFunnelStep,getAnalyticsConsent,setAnalyticsConsent}from'./services/analytics.service';
 import{createServiceRequest}from'./services/requests.service';
@@ -48,7 +50,7 @@ import{startCoreWebVitals}from'./services/webVitals.service';
 import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalogRouting';
 import{mergeLandTransportReference}from'./content/landTransportReference.js';
 import{heroImageAssets}from'./services/heroImages';
-import{LocationPinPicker,AccommodationMap,loadLeaflet}from'./components/OmetepeMap';
+import{LocationPinPicker,AccommodationMap}from'./components/OmetepeMap';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
 import{defaultPublishedPages,isPublishedRoute,normalizePublicRoute}from'./content/publicPageVisibility.js';
 import{parseDayMonthYear,displayDate}from'./utils/dateLocale.js';
@@ -798,88 +800,7 @@ function FerrySpecialNotice({exceptions}){
 }
 
 function ScheduleSwitcher({active}){return <div className="ot-schedule-switcher" role="tablist" aria-label={tr("Horarios y transporte")}><a role="tab" aria-selected={active==='ferry'} className={active==='ferry'?'active':''} href={localizedPath(currentLanguage,'horario-barcos')}><Ship size={17}/>{tr("Barcos (Ferry)")}</a><a role="tab" aria-selected={active==='bus'} className={active==='bus'?'active':''} href={localizedPath(currentLanguage,'transporte-terrestre')}><Bus size={17}/>{tr("Buses internos")}</a></div>}
-const ISLAND_STOP_COORDS={
-  'Moyogalpa':[11.5407,-85.6977], 'San Jorge':[11.4438,-85.8322], 'Altagracia':[11.5663,-85.5785],
-  'Balgüe':[11.4908,-85.5162], 'Mérida':[11.4752,-85.6275], 'San José del Sur':[11.4935,-85.6905]
-};
-function transportStopName(value){
-  const label=String(value||'').trim();
-  if(ISLAND_STOP_COORDS[label])return label;
-  const slashParts=label.split('/').map(part=>part.trim()).filter(Boolean);
-  const knownPart=slashParts.find(part=>ISLAND_STOP_COORDS[part]);
-  if(knownPart)return knownPart;
-  return Object.keys(ISLAND_STOP_COORDS).find(name=>label.toLowerCase().includes(name.toLowerCase()))||label;
-}
-function transportRouteStops(route){
-  const raw=String(route?.route||'').split(' → ').map(x=>x.trim()).filter(Boolean);
-  if(raw.length>1)return raw.map(transportStopName);
-  return [route?.origin,route?.destination].filter(Boolean).map(transportStopName);
-}
-function transportRoutingStops(stops){
-  if(stops.length===2&&((stops[0]==='Moyogalpa'&&stops[1]==='Altagracia')||(stops[0]==='Altagracia'&&stops[1]==='Moyogalpa'))){
-    const via='San José del Sur';
-    return [stops[0],via,stops[1]];
-  }
-  return stops;
-}
-const TRANSPORT_ROUTE_CACHE=new Map();
-function fetchRoadGeometry(stops){
-  const key=stops.map(({coord})=>coord.join(',')).join(';');
-  if(TRANSPORT_ROUTE_CACHE.has(key))return TRANSPORT_ROUTE_CACHE.get(key);
-  const coordinates=stops.map(({coord:[lat,lng]})=>`${lng},${lat}`).join(';');
-  const request=fetch(`https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson`)
-    .then(response=>{if(!response.ok)throw Error('No se pudo calcular la ruta');return response.json()})
-    .then(data=>{
-      const coordinates=data?.routes?.[0]?.geometry?.coordinates;
-      if(!Array.isArray(coordinates)||coordinates.length<2)return null;
-      return coordinates.map(([lng,lat])=>[Number(lat),Number(lng)])
-        .filter(([lat,lng])=>Number.isFinite(lat)&&Number.isFinite(lng));
-    })
-    .catch(()=>null);
-  TRANSPORT_ROUTE_CACHE.set(key,request);
-  return request;
-}
-function TransportMap({route}){
-  const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null),[mapReady,setMapReady]=useState(false),[roadPath,setRoadPath]=useState(null);
-  const stops=useMemo(()=>transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[route]);
-  const routingStops=useMemo(()=>transportRoutingStops(stops.map(stop=>stop.name)).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[stops]);
-  useEffect(()=>{
-    let active=true;
-    loadLeaflet().then(L=>{
-      if(!active||!node.current||mapRef.current)return;
-      const map=L.map(node.current,{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([11.53,-85.63],11);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',subdomains:['a','b','c'],maxZoom:19}).addTo(map);
-      L.control.zoom({position:'bottomright'}).addTo(map);mapRef.current=map;setMapReady(true);requestAnimationFrame(()=>map.invalidateSize());
-    }).catch(()=>{});
-    return()=>{active=false;if(mapRef.current){mapRef.current.remove();mapRef.current=null;layerRef.current=null}};
-  },[]);
-  useEffect(()=>{
-    let active=true;
-    const fallback=routingStops.map(stop=>stop.coord);
-    setRoadPath(null);
-    if(routingStops.length<2){setRoadPath(fallback);return()=>{active=false};}
-    const fallbackTimer=setTimeout(()=>{if(active)setRoadPath(fallback)},4500);
-    fetchRoadGeometry(routingStops).then(path=>{
-      if(!active)return;
-      clearTimeout(fallbackTimer);
-      setRoadPath(path&&path.length>1?path:fallback);
-    });
-    return()=>{active=false;clearTimeout(fallbackTimer)};
-  },[routingStops]);
-  useEffect(()=>{
-    const map=mapRef.current;if(!map||!window.L||!roadPath)return;
-    if(layerRef.current){layerRef.current.remove();layerRef.current=null}
-    const L=window.L,group=L.layerGroup(),linePath=roadPath.length>1?roadPath:routingStops.map(x=>x.coord);
-    if(!linePath.length)return;
-    L.polyline(linePath,{color:'#111312',weight:8,opacity:.82,lineCap:'round',lineJoin:'round'}).addTo(group);
-    L.polyline(linePath,{color:'#c8f135',weight:4,opacity:.98,lineCap:'round',lineJoin:'round'}).addTo(group);
-    stops.forEach((stop,i)=>L.circleMarker(stop.coord,{radius:i===0||i===stops.length-1?9:6,color:'#c8f135',weight:3,fillColor:i===0||i===stops.length-1?'#c8f135':'#ffffff',fillOpacity:1}).bindPopup('<strong>'+stop.name+'</strong><br>Parada '+(i+1)+' de '+stops.length).addTo(group));
-    group.addTo(map);layerRef.current=group;
-    map.fitBounds(L.latLngBounds([...linePath,...stops.map(x=>x.coord)]),{padding:[36,36],maxZoom:13});
-    requestAnimationFrame(()=>map.invalidateSize());
-  },[roadPath,routingStops,stops,mapReady]);
-  return <div className="ot-transport-map"><div className="ot-map-label"><MapPin size={15}/>{route?.route||tr("Selecciona una ruta")}</div><div ref={node} className="ot-leaflet-map" aria-label={tr("Mapa de rutas de buses")}/></div>;
-}
+const transportKey = t => JSON.stringify([t?.origin, t?.destination, t?.route, t?.type]);
 function relativeDeparture(time){
   const [h,m]=String(time||'').split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return '';
   const now=new Date(), target=new Date(now);target.setHours(h,m,0,0);let mins=Math.round((target-now)/60000);if(mins<0)mins+=24*60;
@@ -889,16 +810,21 @@ Object.assign(uiTranslations,{"Horarios de":{"en":"Schedules for","de":"Fahrplä
 
 function Transport(){
   useMinuteClock();useLiveReady();setSeo('Horario de buses y transporte terrestre en Ometepe | Ometepe Travel','Consulta horarios de buses, tarifas de transporte, taxis y conexiones para moverte dentro de Isla de Ometepe.');
-  const routes=DATA.transport||[];const[originFilter,setOriginFilter]=useState('Todas las rutas');const[selected,setSelected]=useState(routes[0]||null);
+  const routes=DATA.transport||[];
+  const [originFilter,setOriginFilter]=useState('Todas las rutas');
+  const [selectedKey,setSelectedKey]=useState(null);
   const origins=['Todas las rutas',...new Set(routes.map(r=>r.origin).filter(Boolean))];
   const visible=originFilter==='Todas las rutas'?routes:routes.filter(r=>r.origin===originFilter);
-  useEffect(()=>{if(!selected||!visible.includes(selected))setSelected(visible[0]||null)},[originFilter,DATA.transport.length]);
+  const selected=visible.find(r=>transportKey(r)===selectedKey)||visible[0]||null;
+  const setSelected=t=>setSelectedKey(transportKey(t));
   return <section className="page white ot-schedule-page ot-land-transport">
     <div className="ot-schedule-header"><div className="ot-live-badge"><span/> {tr("Rutas actualizadas")}</div><h1>{tr("Horarios de")} <em>{tr("barcos y buses")}</em></h1><p>{tr("Consulta las rutas, próximas salidas y conexiones para moverte por Ometepe.")}</p></div>
     <ScheduleSwitcher active="bus"/>
-    <TransportMap route={selected}/>
-    <div className="ot-route-filters" role="group" aria-label={tr("Filtrar por origen")}>{origins.map(o=><button key={o} className={originFilter===o?'active':''} onClick={()=>setOriginFilter(o)}>{tr(o)}</button>)}</div>
-    <div className="ot-route-cards">{visible.map((t,i)=>{const stops=transportRouteStops(t);const groups=groupTransportDepartures(t.times);const next=groups.flatMap(g=>g.times).sort()[0];return <article key={t.route||i} className={'ot-route-card'+(selected===t?' selected':'')} onClick={()=>setSelected(t)} tabIndex="0" onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')setSelected(t)}}><div className="ot-route-card-head"><div><span className="ot-route-selection">{selected===t?'● '+tr('Mostrando en mapa'):tr(t.type||'Bus')}</span><h2>{t.route||stops.join(' → ')}</h2></div><div className="ot-route-badges"><span>~45 min</span><span>{t.fare||'C$ 35–45'}</span></div></div><div className="ot-route-timeline">{stops.map((s,j)=><React.Fragment key={s+j}><span className={j===0||j===stops.length-1?'endpoint':''}>{s}</span>{j<stops.length-1&&<i/>}</React.Fragment>)}</div><div className="ot-route-times">{groups.flatMap(g=>g.times).sort().map(time=><span key={time} className={time===next?'next':''}>{formatTime12(time)}{time===next&&<small>{relativeDeparture(time)}</small>}</span>)}</div>{t.note&&<p className="ot-route-note">{t.note}</p>}</article>})}</div>
+    <React.Suspense fallback={<p role="status">{tr("Mapa de rutas de buses")}</p>}>
+      <BusRouteMap route={selected} routes={visible} language={currentLanguage} onChange={setSelected}/>
+    </React.Suspense>
+    <div className="ot-route-filters" role="group" aria-label={tr("Filtrar por origen")}>{origins.map(o=><button key={o} className={originFilter===o?'active':''} onClick={()=>{setOriginFilter(o);setSelectedKey(null)}}>{tr(o)}</button>)}</div>
+    <div className="ot-route-cards">{visible.map((t,i)=>{const stops=transportRouteStops(t);const groups=groupTransportDepartures(t.times);const next=groups.flatMap(g=>g.times).sort()[0];return <article key={transportKey(t)+i} role="button" aria-pressed={selected===t} className={'ot-route-card'+(selected===t?' selected':'')} onClick={()=>setSelected(t)} tabIndex="0" onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(t)}}}><div className="ot-route-card-head"><div><span className="ot-route-selection">{selected===t&&itineraries(t).length?'● '+tr('Mostrando en mapa'):tr(t.type||'Bus')}</span><h2>{t.route||stops.join(' → ')}</h2></div><div className="ot-route-badges"><span>~45 min</span><span>{t.fare||'C$ 35–45'}</span></div></div><div className="ot-route-timeline">{stops.map((s,j)=><React.Fragment key={s+j}><span className={j===0||j===stops.length-1?'endpoint':''}>{s}</span>{j<stops.length-1&&<i/>}</React.Fragment>)}</div><div className="ot-route-times">{groups.flatMap(g=>g.times).sort().map(time=><span key={time} className={time===next?'next':''}>{formatTime12(time)}{time===next&&<small>{relativeDeparture(time)}</small>}</span>)}</div>{t.note&&<p className="ot-route-note">{t.note}</p>}</article>})}</div>
     <aside className="ot-local-tip"><strong>✧ {tr("Tip local")}</strong><p>{tr("Llega con tiempo, lleva efectivo en córdobas y confirma el horario antes de salir.")}</p></aside>
   </section>;
 }
