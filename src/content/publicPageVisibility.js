@@ -11,6 +11,12 @@ const DEFAULT_PUBLISHED=['inicio','alojamientos','experiencias','horarios','blog
 export function defaultPublishedPages(){return new Set(DEFAULT_PUBLISHED);}
 export function isPublishedRoute(route,published=defaultPublishedPages()){
  const key=String(route||'').replace(/^\/+|\/+$/g,'');
+ // Blog is a public content area, not a page-manager toggle. Keep direct
+ // /blog URLs reachable even while the visibility query is loading or when
+ // the page-manager table has not yet been seeded with a blog row. The Blog
+ // screen already renders its own empty state when there are no published
+ // articles, so this never exposes unpublished post content.
+ if(key==='blog'||key.startsWith('blog/'))return true;
  const page=PAGE_SLUG_BY_ROUTE[key]||(key.startsWith('blog/')?'blog':null);
  return page?published.has(page):true;
 }
