@@ -110,6 +110,7 @@ Object.assign(uiTranslations,{"Ampliar foto":{"en":"Enlarge photo","de":"Foto ve
 Object.assign(uiTranslations,{"Reproducir galería":{"en":"Play slideshow","de":"Diashow abspielen"},"Pausar galería":{"en":"Pause slideshow","de":"Diashow pausieren"},"Categoría":{"en":"Category","de":"Kategorie"},"Gastronomía":{"en":"Food and dining","de":"Gastronomie"},"Naturaleza":{"en":"Nature","de":"Natur"},"Todas":{"en":"All","de":"Alle"}});
 function initialLanguage(){return splitLanguage(location.pathname).lang}
 Object.assign(uiTranslations,{"Isla de Ometepe · Nicaragua":{"en":"Ometepe Island · Nicaragua","de":"Insel Ometepe · Nicaragua"},"viajero":{"en":"traveller","de":"Reisender"},"viajeros":{"en":"travellers","de":"Reisende"},"Servicio seleccionado":{"en":"Selected service","de":"Ausgewählte Leistung"},"Fecha de actividad":{"en":"Activity date","de":"Datum der Aktivität"},"Fecha de inicio":{"en":"Start date","de":"Startdatum"},"Fecha de devolución":{"en":"Return date","de":"Rückgabedatum"},"Fecha de llegada":{"en":"Arrival date","de":"Anreisedatum"},"Fecha de salida":{"en":"Departure date","de":"Abreisedatum"},"Fecha de salida (opcional)":{"en":"Departure date (optional)","de":"Abreisedatum (optional)"},"Fechas de renta":{"en":"Rental dates","de":"Mietdaten"},"Fechas y viajeros":{"en":"Dates and travellers","de":"Reisedaten und Reisende"},"Tus datos":{"en":"Your details","de":"Deine Angaben"},"Revisar y enviar":{"en":"Review and send","de":"Prüfen und senden"},"Cotización de experiencia":{"en":"Experience quote","de":"Erlebnisanfrage"},"Solicitud de disponibilidad":{"en":"Availability request","de":"Verfügbarkeitsanfrage"},"Cotiza una experiencia local en Ometepe":{"en":"Request a local experience in Ometepe","de":"Ein lokales Erlebnis auf Ometepe anfragen"},"Solicita una propuesta para tu viaje a Ometepe":{"en":"Request a proposal for your Ometepe trip","de":"Ein Angebot für deine Ometepe-Reise anfragen"},"Enviar solicitud de cotización":{"en":"Send quote request","de":"Angebot anfragen"},"Enviar solicitud":{"en":"Send request","de":"Anfrage senden"},"Horario habitual":{"en":"Regular schedule","de":"Regulärer Fahrplan"}});
+Object.assign(uiTranslations,{"imperdibles":{en:"unmissable",de:"unvergesslich"}});
 Object.assign(uiTranslations,{
   "Lectura destacada":{en:"Featured reading",de:"Empfohlene Lektüre"},
   "El blog no está disponible temporalmente":{en:"The blog is temporarily unavailable",de:"Der Blog ist vorübergehend nicht verfügbar"},
@@ -874,7 +875,8 @@ function DestinationExplorer({destinations,go,home=false}){
   const [category,setCategory]=useState('');
   const types=[...new Set(destinations.map(d=>d.type).filter(Boolean))];
   const scenes=destinations.filter(d=>!category||d.type===category);
-  const active=scenes.find(d=>d.slug===selected);
+  useEffect(()=>{if(!selected&&scenes[0]?.slug)setSelected(scenes[0].slug);},[selected,scenes]);
+  const active=scenes.find(d=>d.slug===selected)||scenes[0];
   const Title=home?'h2':'h1';
   const image=active?.img||'/optimized/ometepe-hero-1000.webp';
   const open=d=>{trackEvent('ViewDestination',{slug:d.slug});go('/destino/'+d.slug)};
@@ -882,16 +884,16 @@ function DestinationExplorer({destinations,go,home=false}){
     <img key={image} className="ref-dest-backdrop" src={image} alt="" decoding="async" onError={e=>{if(!e.currentTarget.src.endsWith('/optimized/ometepe-hero-1000.webp'))e.currentTarget.src='/optimized/ometepe-hero-1000.webp'}}/>
     <div className="ref-dest-copy" aria-live="polite">
       <span className="ref-dest-eyebrow"><MapPin size={16}/>{active?.type||tr('Destinos en Ometepe')}</span>
-      <Title>{active?.name||'Ometepe'}</Title>
+      <Title><span>{tr('Destinos')}</span> <em>{tr('imperdibles')}</em></Title>
       <p>{active?.desc||tr('Playas, reservas naturales, miradores, pueblos y puntos históricos para organizar tu recorrido.')}</p>
       <div className="ref-dest-actions">{active?<><button type="button" className="ref-dest-cta" onClick={()=>open(active)}>{tr('Ver detalles')}<ArrowUpRight size={18}/></button><SaveButton label={({es:'Guardar',en:'Save',de:'Speichern'})[currentLanguage]} item={{name:active.name,img:active.img,href:localizedPath(currentLanguage,'destino/'+active.slug)}}/></>:home?<a className="ref-dest-cta" href={localizedPath(currentLanguage,'destinos')}>{tr('Destinos')}<ArrowUpRight size={18}/></a>:<span className="ref-dest-country">Nicaragua</span>}</div>
     </div>
     <div className="ref-dest-bottom">
       {!home&&types.length>1&&<ActivePills options={[{value:'',label:tr('Todos')},...types.map(t=>({value:t,label:t}))]} ariaLabel={tr('Destinos')} value={category} onChange={v=>{setCategory(v);setSelected('')}} id="destination-cinema-pill"/>}
       <div className="ref-dest-rail" role="group" aria-label={tr('Destinos')}>
-        {scenes.map(d=><button type="button" key={d.slug} className="ref-dest-card" aria-pressed={active?.slug===d.slug} onClick={()=>setSelected(d.slug)}>
-          {d.img?<img src={d.img} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>:<Compass/>}<span>{d.type&&<small>{d.type}</small>}<strong>{d.name}</strong></span><ArrowUpRight size={19}/>
-        </button>)}
+        {scenes.map(d=>{const rating=d.rating||d.rating_avg||d.ratingAverage;return <button type="button" key={d.slug} className="ref-dest-card" aria-pressed={active?.slug===d.slug} aria-label={d.name} onClick={()=>setSelected(d.slug)}>
+          {d.img?<img src={d.img} alt={d.name} loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>:<Compass/>}{rating&&<span className="ref-dest-rating">★ {rating}</span>}<span><strong>{d.name}</strong>{d.type&&<small>{d.type}</small>}</span><ArrowUpRight size={19}/>
+        </button>})}
       </div>
     </div>
   </div>;
