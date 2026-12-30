@@ -78,3 +78,46 @@
 @media (max-width:900px){
   .nav.ot-premium-nav{border-radius:15px!important}
 }
+
+/* Refined Experiences dropdown: compact editorial panel instead of a generic white card. */
+.nav.ot-premium-nav .nav-submenu{
+  min-width:218px!important;
+  margin-top:8px!important;
+  padding:8px!important;
+  background:rgba(246,239,226,.97)!important;
+  border:1px solid rgba(151,116,78,.24)!important;
+  border-radius:13px!important;
+  box-shadow:0 18px 38px rgba(21,49,42,.24)!important;
+}
+.nav.ot-premium-nav .nav-submenu a{
+  position:relative;
+  min-height:38px;
+  padding:9px 12px 9px 28px!important;
+  border-radius:8px!important;
+  color:#23463d!important;
+  font-size:.92rem;
+  font-weight:650;
+  letter-spacing:-.01em;
+}
+.nav.ot-premium-nav .nav-submenu a::before{
+  content:"";
+  position:absolute;
+  left:12px;
+  top:50%;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#c8754b;
+  transform:translateY(-50%);
+  transition:transform .18s ease,background .18s ease;
+}
+.nav.ot-premium-nav .nav-submenu a+a{margin-top:2px}
+.nav.ot-premium-nav .nav-submenu a:hover{
+  color:#173c34!important;
+  background:#dce8d5!important;
+  transform:none;
+}
+.nav.ot-premium-nav .nav-submenu a:hover::before{
+  background:#173c34;
+  transform:translateY(-50%) scale(1.25);
+}
