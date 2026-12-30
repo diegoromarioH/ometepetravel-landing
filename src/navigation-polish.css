@@ -121,3 +121,63 @@
   background:#173c34;
   transform:translateY(-50%) scale(1.25);
 }
+
+/* Navigation cleanup: keep active state lime and remove the terracotta underline. */
+.nav.ot-premium-nav nav>a[aria-current=page]::after,
+.nav.ot-premium-nav .ot-nav-active::after{display:none!important}
+.nav.ot-premium-nav nav>a[aria-current=page],
+.nav.ot-premium-nav .ot-nav-active{color:#10251d!important;background:#c8f135!important}
+
+/* Compact custom language control instead of the browser's native select. */
+.nav.ot-premium-nav .ot-language{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:42px;
+  padding:0 11px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.08)!important;
+  border:1px solid rgba(245,239,226,.2)!important;
+  color:#f5efe2!important;
+}
+.nav.ot-premium-nav .ot-language-toggle{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  font-size:.88rem;
+  font-weight:800;
+}
+.nav.ot-premium-nav .ot-language-menu{
+  position:absolute;
+  z-index:70;
+  top:calc(100% + 8px);
+  right:0;
+  min-width:156px;
+  padding:6px;
+  border:1px solid rgba(245,239,226,.18);
+  border-radius:14px;
+  background:#172a24;
+  box-shadow:0 16px 32px rgba(0,0,0,.3);
+}
+.nav.ot-premium-nav .ot-language-menu button{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  padding:9px 10px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#f5efe2;
+  text-align:left;
+  font-size:.86rem;
+}
+.nav.ot-premium-nav .ot-language-menu button:hover,
+.nav.ot-premium-nav .ot-language-menu button.active{background:#c8f135;color:#10251d}
+.nav.ot-premium-nav .ot-language-menu small{font-size:.74rem;opacity:.7}
+.nav.ot-premium-nav .ot-language-menu button.active small{opacity:.8}
