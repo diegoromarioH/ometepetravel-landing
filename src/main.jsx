@@ -19,6 +19,7 @@ import './public-app.css';
 import './reference-scenes.css';
 import './public-consistency.css';
 import './navigation-polish.css';
+import './blog-polish.css';
 import {LazyMotion,domAnimation,useReducedMotion} from 'framer-motion';
 import * as motion from 'framer-motion/m';
 const publicMotionFeatures=domAnimation;
