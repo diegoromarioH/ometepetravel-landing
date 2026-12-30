@@ -1,0 +1,45 @@
+/* Shared editorial typography inspired by the Blog article view. */
+:root{
+  --font-editorial-sans:'Plus Jakarta Sans',Manrope,system-ui,sans-serif;
+  --font-editorial-display:'Instrument Serif',Georgia,'Times New Roman',serif;
+}
+body,
+button,input,select,textarea{
+  font-family:var(--font-editorial-sans)!important;
+}
+h1,h2,
+.hero h1,
+.head h1,.head h2,
+.green h2,.planner h2,.newsletter h2,
+.routegroup h2,.article h2,
+.ot-blog-hero h1,
+.ot-post .head h1,
+.ot-related h2{
+  font-family:var(--font-editorial-display)!important;
+  font-style:italic!important;
+  font-weight:400!important;
+  letter-spacing:-.035em!important;
+}
+h3,h4,h5,h6,
+nav a,nav button,
+.btn,.eyebrow,.filterbar,.routefilters,
+.ot-blog-filters,.ot-blog-card .ro-exp-body>span,
+.ot-post .article>a{
+  font-family:var(--font-editorial-sans)!important;
+}
+.ot-post .head h1{
+  font-size:clamp(3rem,6.5vw,6.4rem)!important;
+  line-height:.98!important;
+}
+.ot-post .head .eyebrow,
+.ot-blog-hero .eyebrow{
+  font-family:var(--font-editorial-sans)!important;
+  font-style:normal!important;
+  font-weight:700!important;
+  letter-spacing:.12em!important;
+}
+.ot-post .article h2,
+.ot-related h2{
+  font-size:clamp(2rem,3.5vw,3rem)!important;
+  line-height:1.05!important;
+}
