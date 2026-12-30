@@ -46,6 +46,7 @@ import{parseDayMonthYear,displayDate}from'./utils/dateLocale.js';
 // --- Estado de datos "live" (para mostrar skeletons mientras Supabase responde) ---
 let liveReady=false;
 let ferrySettingsReady=false;
+let ferrySettingsFailed=false;
 const catalogErrors = new Set();
 const catalogReady = new Set();
 const liveListeners=new Set();
@@ -206,7 +207,7 @@ function setSeo(title,desc,schema=null,image=null){useEffect(()=>{
   schema:info?{'@type':'WebPage',name:translatedTitle,description:translatedDescription,url:canonical}
    :schema||touristDestinationSchema({title:translatedTitle,description:translatedDescription,url:canonical,image:img})});
 },[title,desc,image,DATA.settings.og,currentLanguage])}
-function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lang;useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('ot-language',lang)}catch{}},[lang]);const[path,go]=usePath();useEffect(()=>{const newLang=splitLanguage(path.split(/[?#]/)[0]).lang;if(newLang!==lang)setLang(newLang)},[path]);const[menu,setMenu]=useState(false);const[guestSession,setGuestSession]=useState(null);const[authReady,setAuthReady]=useState(!hasSupabase);const[,bumpLive]=useState(0);useEffect(()=>{initTracking()},[]);useEffect(()=>startCoreWebVitals(),[]);useEffect(()=>{if(!GUEST_ACCESS_ENABLED){setAuthReady(true);return;}let active=true;getGuestSession().then(s=>{if(active)setGuestSession(s)}).catch(()=>{}).finally(()=>{if(active)setAuthReady(true)});const stop=onGuestAuthChange(s=>{setGuestSession(s);setAuthReady(true)});return()=>{active=false;stop()}},[]);const inFlight=useRef(new Map());
+function App(){React.useLayoutEffect(()=>{document.documentElement.classList.remove('ot-home-starting')},[]);const[lang,setLang]=useState(initialLanguage);currentLanguage=lang;useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('ot-language',lang)}catch{}},[lang]);const[path,go]=usePath();useEffect(()=>{const newLang=splitLanguage(path.split(/[?#]/)[0]).lang;if(newLang!==lang)setLang(newLang)},[path]);const[menu,setMenu]=useState(false);const[guestSession,setGuestSession]=useState(null);const[authReady,setAuthReady]=useState(!hasSupabase);const[,bumpLive]=useState(0);useEffect(()=>{initTracking()},[]);useEffect(()=>startCoreWebVitals(),[]);useEffect(()=>{if(!GUEST_ACCESS_ENABLED){setAuthReady(true);return;}let active=true;getGuestSession().then(s=>{if(active)setGuestSession(s)}).catch(()=>{}).finally(()=>{if(active)setAuthReady(true)});const stop=onGuestAuthChange(s=>{setGuestSession(s);setAuthReady(true)});return()=>{active=false;stop()}},[]);const inFlight=useRef(new Map());
  const translationsRequest=useRef(null);
  const mounted=useRef(true);
  useEffect(()=>()=>{mounted.current=false;},[]);
@@ -292,7 +293,7 @@ function App(){const[lang,setLang]=useState(initialLanguage);currentLanguage=lan
    }
    if(settings.heroVideoUrl)DATA.hero.video=settings.heroVideoUrl;
    bumpLive(x=>x+1);
-  }).catch(()=>{});
+  }).catch(()=>{if(active){ferrySettingsFailed=true;bumpLive(x=>x+1);}});
   return()=>{active=false;};
  },[]);
  useEffect(()=>{relocalizeCatalog(lang);bumpLive(x=>x+1)},[lang]);useEffect(()=>{trackPage(path)},[path]);useEffect(()=>{const c=splitLanguage(path.split('?')[0].split('#')[0]).route||'inicio';document.body.classList.toggle('ro-has-sticky-cta',['hotel/','experiencia/','actividad/','moto/'].some(x=>c.startsWith(x)))},[path]);const L=txt[lang];const clean=splitLanguage(path.split('?')[0].split('#')[0]).route||'inicio';useEffect(()=>{if(location.hash==='#galeria')requestAnimationFrame(()=>document.getElementById('galeria')?.scrollIntoView())},[path]);
@@ -509,6 +510,9 @@ function Home({L,go}){const[datesOpen,setDatesOpen]=useState(false);useMinuteClo
 const WEATHER_INFO={unknown:{label:'Estado sin confirmar',cls:'unknown'},normal:{label:'Servicio con normalidad',cls:'normal'},delay:{label:'Pueden haber retrasos por clima',cls:'delay'},cancelled:{label:'Cancelado por clima hasta nuevo aviso',cls:'cancelled'}};
 function NextCard({next,weather,L,routeView=false,route}){
   const msg=({es:{scheduled:'Próxima salida programada',remaining:'Sale en',unknown:'Estado del servicio sin actualización reciente',empty:'Sin salida programada',today:'Hoy',tomorrow:'Mañana',confirmed:'Reporte del servicio'},en:{scheduled:'Next scheduled departure',remaining:'Departs in',unknown:'No recent service status update',empty:'No scheduled departure',today:'Today',tomorrow:'Tomorrow',confirmed:'Service report'},de:{scheduled:'Nächste geplante Abfahrt',remaining:'Abfahrt in',unknown:'Keine aktuelle Meldung zum Betrieb',empty:'Keine geplante Abfahrt',today:'Heute',tomorrow:'Morgen',confirmed:'Betriebsmeldung'}})[currentLanguage];
+  const pending=!ferrySettingsFailed&&(!ferrySettingsReady||!catalogReady.has('ferry'));
+  const unavailable=ferrySettingsFailed||catalogErrors.has('ferry');
+  const emptyLabel=pending?({es:'Consultando horarios…',en:'Checking schedules…',de:'Fahrpläne werden geladen…'})[currentLanguage]:unavailable?({es:'Horarios no disponibles',en:'Schedules unavailable',de:'Fahrpläne nicht verfügbar'})[currentLanguage]:msg.empty;
   const report=next?routeWeatherSummary(next.route):weather;
   const w=WEATHER_INFO[report?.status]||WEATHER_INFO.unknown;
   const date=next?.departureDate||next?.specialDate;
@@ -517,14 +521,14 @@ function NextCard({next,weather,L,routeView=false,route}){
   const day=date===today?msg.today:date===tomorrow.toISOString().slice(0,10)?msg.tomorrow:date?ferryDateLabel(date):'';
   if(routeView){
     const [origin,destination]=route.split(' → ');
-    return <aside className="ref-ferry-route-card"><div className="ref-ferry-route-top"><span>{next?formatTime12(next.time):'—'}</span><span className="ref-ferry-route-state"><i/>{next?msg.scheduled:msg.empty}</span><span>{day}</span></div><div className="ref-ferry-route-track"><div><strong>{origin==='San Jorge'?'SJG':origin==='Moyogalpa'?'MYG':'SJS'}</strong><small>{origin}</small></div><div className="ref-ferry-route-line"><span><Ship size={22}/></span></div><div><strong>{destination==='San Jorge'?'SJG':destination==='Moyogalpa'?'MYG':'SJS'}</strong><small>{destination}</small></div></div><div className="ref-ferry-route-footer"><div><b>{next?.boat||msg.empty}</b><small>{w.cls==='unknown'?msg.unknown:tr(w.label)}</small>{report?.note&&w.cls!=='unknown'&&<small>{report.note}</small>}</div>{next&&<span>{msg.remaining} <strong>{next.h}h {String(next.m).padStart(2,'0')}m</strong></span>}</div></aside>
+    return <aside className="ref-ferry-route-card"><div className="ref-ferry-route-top"><span>{next?formatTime12(next.time):'—'}</span><span className="ref-ferry-route-state"><i/>{next?msg.scheduled:emptyLabel}</span><span>{day}</span></div><div className="ref-ferry-route-track"><div><strong>{origin==='San Jorge'?'SJG':origin==='Moyogalpa'?'MYG':'SJS'}</strong><small>{origin}</small></div><div className="ref-ferry-route-line"><span><Ship size={22}/></span></div><div><strong>{destination==='San Jorge'?'SJG':destination==='Moyogalpa'?'MYG':'SJS'}</strong><small>{destination}</small></div></div><div className="ref-ferry-route-footer"><div><b>{next?.boat||emptyLabel}</b><small>{w.cls==='unknown'?msg.unknown:tr(w.label)}</small>{report?.note&&w.cls!=='unknown'&&<small>{report.note}</small>}</div>{next&&<span>{msg.remaining} <strong>{next.h}h {String(next.m).padStart(2,'0')}m</strong></span>}</div></aside>
   }
   return <aside className={'ro-next-card ot-ferry-next '+w.cls}>
-    <div className="ot-ferry-next-head"><span className="ot-ferry-ship"><Ship size={22}/></span><div><small>{msg.scheduled}</small><b>{next?.route||msg.empty}</b></div>{day&&<span className="ot-ferry-next-day">{day}</span>}</div>
+    <div className="ot-ferry-next-head"><span className="ot-ferry-ship"><Ship size={22}/></span><div><small>{msg.scheduled}</small><b>{next?.route||emptyLabel}</b></div>{day&&<span className="ot-ferry-next-day">{day}</span>}</div>
     {next?<div className="ot-ferry-next-body"><div className="ot-ferry-port-line"><b>{next.route.split(" → ")[0]}</b><span><Ship size={20}/></span><b>{next.route.split(" → ")[1]}</b></div>
       <div className="ot-ferry-next-time"><b>{formatTime12(next.time)}</b><span>{next.boat}</span></div>
       <div className="ot-ferry-next-wait"><Clock size={15}/><div><small>{msg.remaining}</small><b>{next.h}h {String(next.m).padStart(2,'0')}m</b></div></div>
-    </div>:<p className="ot-ferry-no-departure">{tr("Consulta el horario directamente con el operador.")}</p>}
+    </div>:!pending&&<p className="ot-ferry-no-departure">{tr("Consulta el horario directamente con el operador.")}</p>}
     <div className="ot-ferry-next-footer"><span className={'ot-ferry-status '+w.cls}><i aria-hidden="true"/>{w.cls==='unknown'?msg.unknown:tr(w.label)}</span>
       {w.cls!=='unknown'&&report?.updated&&<small>{msg.confirmed}: {new Date(report.updated).toLocaleString(({es:"es-NI",en:"en-US",de:"de-DE"})[currentLanguage],{timeZone:"America/Managua"})}</small>}
     </div>

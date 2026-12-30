@@ -166,6 +166,10 @@ test('locales, static HTML, FAQ, page schemas and published translated catalog',
     assert.match(response.headers.get('content-security-policy-report-only'),/object-src 'none'/);
     const html=await response.text();
     assert.ok(html.includes(SITE+'/optimized/ometepe-share.jpg'));
+    assert.ok(html.includes('class="ot-startup-hero" aria-hidden="true"'));
+    assert.ok(html.includes('html.ot-home-starting #root>.seo-static{display:none}'));
+    assert.ok(html.includes('class="page white seo-static"'));
+    assert.ok(html.includes("classList.remove('ot-home-starting')"));
     assert.ok(html.includes('og:image:width" content="1200"'));
     assert.ok(html.includes('href="'+SITE+localizedPath(lang,'destinos')+'"'));
     assert.ok(html.includes('href="'+SITE+localizedPath(lang,'actividades')+'"'));

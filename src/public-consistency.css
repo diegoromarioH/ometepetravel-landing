@@ -50,3 +50,6 @@ body:has(.ot-app-public) .ro-cookie.ot-cookie-inline p{color:#505950!important}
 body:has(.ot-app-public) .nav.ot-premium-nav>.brand{order:0!important}
 body:has(.ot-app-public) .nav.ot-premium-nav>nav{order:1!important}
 body:has(.ot-app-public) .nav.ot-premium-nav>.ot-nav-actions{order:2!important}
+
+/* The first hero frame must not fade out after the server-rendered loading view. */
+.reference-home .ref-hero-copy{animation:none!important}

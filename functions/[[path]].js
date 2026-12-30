@@ -127,6 +127,32 @@ function documentHead({url,lang,title,description,image,alternate,structured,rob
  '<meta name="twitter:image" content="'+esc(seoImage(image)||DEFAULT_SOCIAL_IMAGE)+'">'+
  '<script type="application/ld+json" data-ro-schema="true">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>';
 }
+// Keep the first painted home screen consistent with the React hero.
+const HOME_STARTUP_HEAD = `<style>
+.ot-startup-hero{display:none}
+html.ot-home-starting #root>.seo-static{display:none}
+html.ot-home-starting #root>.ot-startup-hero{display:block;position:relative;min-height:92svh;box-sizing:border-box;isolation:isolate;overflow:hidden;background:#101210;color:#fff;padding:clamp(120px,15vh,174px) max(5vw,calc((100% - 1240px)/2)) 48px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.ot-startup-image,.ot-startup-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.ot-startup-image{object-fit:cover;object-position:center}
+.ot-startup-shade{background:linear-gradient(90deg,#0d0f0e9e,transparent 85%),linear-gradient(180deg,#0d0f0e80,transparent 35%,#0d0f0edc)}
+.ot-startup-brand{position:absolute;top:12px;left:5%;right:5%;height:64px;display:flex;align-items:center;gap:10px;padding:0 22px;background:#101210a8;border:1px solid #ffffff26;border-radius:999px;box-sizing:border-box;backdrop-filter:blur(12px);font-size:20px;font-weight:750}
+.ot-startup-brand img{width:46px;height:42px;object-fit:contain}
+.ot-startup-copy{max-width:760px}
+.ot-startup-location{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff3b;background:#ffffff16;padding:8px 14px;border-radius:999px;font-size:12px;color:white}
+.ot-startup-title{font-size:clamp(3.25rem,6vw,5.5rem);line-height:1.01;font-weight:800;letter-spacing:-.055em;margin:22px 0 16px;text-wrap:balance;color:white}
+.ot-startup-title em{font-family:"Instrument Serif",Georgia,serif;color:#c8f135;font-weight:400}
+.ot-startup-intro{font-size:clamp(.95rem,1.4vw,1.11rem);line-height:1.65;max-width:590px;color:#f0f1ed}
+@media(max-width:720px){html.ot-home-starting #root>.ot-startup-hero{min-height:100svh;padding:106px 17px 26px}.ot-startup-title{font-size:clamp(2.8rem,11vw,4.2rem);margin:17px 0 12px;max-width:440px}.ot-startup-brand{left:12px;right:12px;height:52px;font-size:17px;padding:0 15px}}
+</style><script>document.documentElement.classList.add('ot-home-starting');window.setTimeout(function(){document.documentElement.classList.remove('ot-home-starting')},12000);</script>`;
+const HOME_STARTUP_TEXT={
+ es:['Isla de Ometepe · Nicaragua','Descubre Ometepe','a tu ritmo','Encuentra dónde hospedarte, cómo llegar y qué hacer en la isla. Todo lo que necesitas para empezar a planificar tu viaje.'],
+ en:['Ometepe Island · Nicaragua','Discover Ometepe','at your own pace','Find stays, ferry schedules, transport, motorbikes, activities and local travel guides for Ometepe Island.'],
+ de:['Insel Ometepe · Nicaragua','Entdecke Ometepe','in deinem Tempo','Finde Unterkünfte, Fährfahrpläne, Verkehrsmittel, Motorräder, Aktivitäten und lokale Reiseführer für die Insel Ometepe.']
+};
+function startupHome(lang){
+ const [location,title,accent,intro]=HOME_STARTUP_TEXT[lang]||HOME_STARTUP_TEXT.es;
+ return '<div class="ot-startup-hero" aria-hidden="true"><img class="ot-startup-image" src="/optimized/ometepe-hero-1000.webp" srcset="/optimized/ometepe-hero-666.webp 666w, /optimized/ometepe-hero-1000.webp 1000w" sizes="100vw" width="1000" height="667" fetchpriority="high" alt=""><div class="ot-startup-shade"></div><div class="ot-startup-brand"><img src="/brand/logo-white.svg" alt="">Ometepe Travel</div><div class="ot-startup-copy"><span class="ot-startup-location">'+esc(location)+'</span><p class="ot-startup-title">'+esc(title)+' <em>'+esc(accent)+'</em></p><p class="ot-startup-intro">'+esc(intro)+'</p></div></div>';
+}
 function renderShell(source,{lang,head,body,preloadHero=false}){
  // Rewrite the base template SEO metadata, then insert indexable HTML for crawlers.
  const cleaned=(preloadHero?source:source.replace(/<link[^>]+rel="preload"[^>]+href="\/optimized\/ometepe-hero-1000\.webp"[^>]*>/i,'')).replace(/<title>[\s\S]*?<\/title>/i,'')
@@ -134,8 +160,8 @@ function renderShell(source,{lang,head,body,preloadHero=false}){
  .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi,'')
  .replace(/<script\b[^>]*data-ro-schema="true"[^>]*>[\s\S]*?<\/script>/gi,'');
  return cleaned.replace(/<html\s+lang="[^"]*"/i,'<html lang="'+lang+'"')
- .replace('</head>',head+'</head>')
- .replace('<div id="root"></div>','<div id="root">'+body+'</div>');
+ .replace('</head>',head+(preloadHero?HOME_STARTUP_HEAD:'')+'</head>')
+ .replace('<div id="root"></div>','<div id="root">'+(preloadHero?startupHome(lang):'')+body+'</div>');
 }
 async function htmlAsset(env,request){
  const result=await env.ASSETS.fetch(new Request(new URL('/index.html',request.url)));
