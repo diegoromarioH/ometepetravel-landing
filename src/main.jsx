@@ -832,7 +832,7 @@ function fetchRoadGeometry(stops){
 function TransportMap({route}){
   const node=useRef(null),mapRef=useRef(null),layerRef=useRef(null),[mapReady,setMapReady]=useState(false),[roadPath,setRoadPath]=useState(null);
   const stops=useMemo(()=>transportRouteStops(route).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[route]);
-  const routingStops=useMemo(()=>transportRoutingStops(stops).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[stops]);
+  const routingStops=useMemo(()=>transportRoutingStops(stops.map(stop=>stop.name)).map(name=>({name,coord:ISLAND_STOP_COORDS[name]})).filter(x=>x.coord),[stops]);
   useEffect(()=>{
     let active=true;
     loadLeaflet().then(L=>{
