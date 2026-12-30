@@ -229,7 +229,13 @@ async function renderPublicRequest({request,env,next}){
   :parts[0]==='blog'?'blog':null;
  if(managedSlug){
   try{
-   const visible=await catalogGet(env,'pages',{select:'slug',slug:'eq.'+managedSlug,status:'eq.published',limit:'1'});
+   let visible=await catalogGet(env,'pages',{select:'slug',slug:'eq.'+managedSlug,status:'eq.published',limit:'1'});
+   // The Blog is populated from blog_posts, while the page manager may not
+   // have a separate `pages` row for it. A published post is enough to make
+   // the public listing valid, including on direct URL loads.
+   if(!visible.length&&managedSlug==='blog'){
+    visible=await catalogGet(env,'blog_posts',{select:'id',status:'eq.published',limit:'1'});
+   }
    if(!visible.length)return issue(404,({es:'Página no publicada',en:'Page not published',de:'Seite nicht veröffentlicht'})[lang],lang);
   }catch{return issue(503,'Contenido temporalmente no disponible',lang);}
  }
