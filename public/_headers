@@ -1,0 +1,13 @@
+/*
+  Static assets are fingerprinted by Vite or immutable optimized media.
+  Keeping them cached avoids downloading the same CSS, JS and images on
+  every visit while allowing HTML and API-backed content to stay fresh.
+*/
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/optimized/*
+  Cache-Control: public, max-age=31536000, immutable
+/brand/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
