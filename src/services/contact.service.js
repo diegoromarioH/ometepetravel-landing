@@ -29,3 +29,32 @@ export async function sendContactMessage({ type, name, email, phone, businessTyp
   }
   return { demo: false };
 }
+// The first step of the host journey intentionally reuses the existing,
+// protected alliance intake. This keeps one notification and review queue
+// while the admin portal completes the onboarding.
+export async function registerAccommodation(form) {
+  const details = [
+    'Solicitud de registro de alojamiento',
+    `Persona de contacto: ${form.contactName}`,
+    `Municipio: ${form.municipality || 'No indicado'}`,
+    `Comunidad o zona: ${form.zone || 'No indicada'}`,
+    `Dirección o referencia: ${form.address || 'No indicada'}`,
+    `Habitaciones aproximadas: ${form.roomCount || 'No indicado'}`,
+    `Precio desde: ${form.priceFrom || 'No indicado'}`,
+    `Sitio web: ${form.website || 'No indicado'}`,
+    `Red social: ${form.socialUrl || 'No indicada'}`,
+    '',
+    'Descripción:',
+    form.description,
+  ].join('\\n');
+  return sendContactMessage({
+    type: 'alianza',
+    name: form.businessName,
+    email: form.email,
+    phone: form.phone,
+    businessType: 'Alojamiento',
+    message: details,
+    latitude: form.latitude,
+    longitude: form.longitude,
+  });
+}
