@@ -680,3 +680,5 @@ body,button,input,select,textarea{font-family:var(--origen-body)}h1,h2,h3,.ro-ne
 .ot-map-popup button{background:#0B480D;color:#fff;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
 .ot-map-empty{padding:40px 24px;text-align:center;color:#52665A;background:#F8F7F2;border-radius:18px}
 @media(max-width:600px){.ot-accommodation-map{padding:7px;border-radius:18px}.ot-accommodation-map .ot-map-canvas{height:360px;border-radius:13px}.ot-pin-coordinates{grid-template-columns:1fr}}
+
+.field-optional{color:var(--muted);font-weight:600;font-size:.8em}
