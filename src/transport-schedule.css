@@ -57,3 +57,28 @@
   .ot-land-transport .ot-transport-group{padding:9px}
   .ot-land-transport .ot-transport-times{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Schedule confidence and day groups. Never imply a reference timetable is official. */
+.ot-land-transport .ot-route-confidence{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 8px;
+  font-size:.78rem;color:#59625a;
+}
+.ot-land-transport .ot-route-confidence>span{
+  display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;
+  font-weight:800;letter-spacing:.01em;
+}
+.ot-land-transport .ot-route-confidence .reference{
+  color:#795b18;background:#fff3c4;border:1px solid #ead58a;
+}
+.ot-land-transport .ot-route-confidence .reviewed{
+  color:#215f45;background:#e5f4e9;border:1px solid #b7dfc2;
+}
+.ot-land-transport .ot-route-confidence small{font-size:.75rem;color:#707970}
+.ot-land-transport .ot-route-time-group{display:grid;gap:6px;margin-top:8px}
+.ot-land-transport .ot-route-time-group:first-child{margin-top:0}
+.ot-land-transport .ot-route-days{
+  color:#59625a;font-size:.76rem;font-weight:700;line-height:1.35;
+}
+.ot-land-transport .ot-route-time-group>div{
+  display:flex;flex-wrap:wrap;gap:7px;
+}
