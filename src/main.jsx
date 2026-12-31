@@ -27,6 +27,7 @@ import './moto-cards-layout.css';
 import './editorial-typography.css';
 import './blog-article-editorial.css';
 import './schedules-editorial.css';
+import './host-registration.css';
 import {LazyMotion,domAnimation,useReducedMotion} from 'framer-motion';
 import * as motion from 'framer-motion/m';
 const publicMotionFeatures=domAnimation;
@@ -51,6 +52,7 @@ import{catalogKeysForRoute,shouldFetchCatalogTranslations}from'./services/catalo
 import{mergeLandTransportReference}from'./content/landTransportReference.js';
 import{heroImageAssets}from'./services/heroImages';
 import{LocationPinPicker,AccommodationMap}from'./components/OmetepeMap';
+import HostRegistrationPage from './components/HostRegistrationPage';
 import{detailSeoMeta}from'./content/detailSeoMeta.js';
 import{defaultPublishedPages,isPublishedRoute,normalizePublicRoute}from'./content/publicPageVisibility.js';
 import{parseDayMonthYear,displayDate}from'./utils/dateLocale.js';
@@ -377,6 +379,7 @@ function Router({clean,L,go,session,authReady}){
     if(target && !catalog.some(row=>String(row.slug).toLowerCase()===String(target).toLowerCase())) return <StatusPage title="Esta ficha ya no está disponible" back={listings[collection]}/>;
     if(!catalog.length && !['ferry','guides'].includes(collection)) return <StatusPage title="Todavía no hay publicaciones en esta sección"/>;
   }
+  if(clean==='registrar-alojamiento')return <HostRegistrationPage lang={currentLanguage} go={go}/>;
   if(clean==='privacidad')return <LegalPage type="privacy"/>;if(clean==='terminos')return <LegalPage type="terms"/>;if(clean==='cookies')return <LegalPage type="cookies"/>;if(clean==='iniciar-sesion'||clean==='mis-viajes'){if(!GUEST_ACCESS_ENABLED)return <Home L={L} go={go}/>;return clean==='iniciar-sesion'?<GuestLogin session={session} go={go}/>:<MyTrips session={session} authReady={authReady} go={go}/>;}if(clean==='hoteles'||clean==='favoritos')return <Hotels L={L} go={go}/>;if(clean.startsWith('hotel/'))return <HotelDetail slug={clean.split('/')[1]} L={L} go={go}/>;if(clean==='alquiler')return <Motos L={L} go={go}/>;if(clean.startsWith('moto/'))return <MotoDetail slug={clean.split('/')[1]} L={L} go={go}/>;if(clean==='horario-barcos')return <SchedulePage L={L}/>;if(clean==='transporte-terrestre')return <Transport L={L}/>;if(clean==='guias')return <Guides L={L} go={go}/>;if(clean.startsWith('guia/'))return <GuideDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='destinos')return <Destinations go={go}/>;if(clean.startsWith('destino/'))return <GenericDetail kind="Destino" item={DATA.destinations.find(x=>String(x.slug).toLowerCase()===String(clean.split('/')[1]).toLowerCase())}/>;if(clean==='actividades'||clean==='experiencias')return <Activities L={L} go={go}/>;if(clean.startsWith('actividad/')||clean.startsWith('experiencia/'))return <ExperienceDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='eventos'||clean==='eventos-y-promociones')return <Events go={go}/>;if(clean.startsWith('evento/'))return <EventDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='blog')return <Blog go={go}/>;if(clean.startsWith('blog/'))return <Post slug={clean.split('/')[1]} L={L}/>;if(clean==='contacto')return <Contact L={L}/>;if(clean==='reservar')return <ReservePage L={L} session={session} go={go}/>;return clean==='inicio'?<Home L={L} go={go}/>:<StatusPage title="Página no encontrada"/>}
 function EditorialFaq({route,lang}){
  const items=STATIC_ROUTES.includes(route)?pageFaq(route,lang):[];
@@ -393,7 +396,7 @@ const navigation = [
   ['Alojamientos','/hoteles'],
   ['Alquiler','/alquiler'],['Horarios',[['Barcos','/horario-barcos'],['Buses','/transporte-terrestre']]],
   ['Experiencias',[['Guías de viaje','/guias'],['Destinos','/destinos'],['Actividades','/actividades']]],
-  ['Blog','/blog'],['Contacto','/contacto']
+  ['Blog','/blog'],['Contacto','/contacto'],['Alianzas','/registrar-alojamiento']
 ];
 const visibleNavigation=()=>navigation.map(([name,dest])=>[name,Array.isArray(dest)?dest.filter(([,url])=>publicRouteVisible(url.slice(1))):dest])
  .filter(([,dest])=>Array.isArray(dest)?dest.length:publicRouteVisible(dest==='/'?'':dest.slice(1)));
