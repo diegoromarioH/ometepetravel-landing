@@ -43,7 +43,9 @@ export async function createServiceRequest(formData) {
     adults: Number(formData.adults || formData.people || 1),
     children: Number(formData.children || 0),
     notes: formData.notes || null,
-    status: 'received',
+    // The request must not reach operations or an accommodation host until
+    // the traveler confirms the email with the short code/link.
+    status: 'pending_email_confirmation',
     metadata: {
       source_page: window.location.pathname,
       original_service_type: formData.service_type || null,
@@ -70,14 +72,40 @@ export async function createServiceRequest(formData) {
   trackEvent(payload.request_type === 'experience' ? 'quote_request' : 'reservation_request', metrics);
   recordFunnelStep('request_submitted', metrics);
 
-  // Dispara el correo de confirmación (cliente) + aviso interno (equipo) en
-  // segundo plano. Si falla, no debe romper la experiencia del visitante —
-  // su solicitud ya se guardó correctamente de todas formas.
+  // Generate and send the verification code/link. The notification to the
+  // team is intentionally deferred until the verification function changes
+  // the row to `received`.
   if (id) {
-    supabase.functions.invoke('notify-request', { body: { request_id: id } }).catch((e) => {
-      console.warn('[Ometepe Travel] notify-request falló (la solicitud sí se guardó):', e?.message || e);
+    const { error: verificationError } = await supabase.functions.invoke('request-email-verification', {
+      body: { action: 'start', request_id: id },
     });
+    if (verificationError) {
+      console.error('[Ometepe Travel] No se pudo iniciar la verificación del correo:', verificationError.message || verificationError);
+      throw verificationError;
+    }
   }
 
   return { data: { id, code }, error: null, demo: false };
+}
+
+export async function verifyRequestEmail({ requestId, code, token }) {
+  if (!hasSupabase) return { data: { verified: true }, error: null, demo: true };
+  const { data, error } = await supabase.functions.invoke('request-email-verification', {
+    body: token
+      ? { action: 'verify_token', request_id: requestId, token }
+      : { action: 'verify_code', request_id: requestId, code },
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return { data, error: null };
+}
+
+export async function resendRequestVerification(requestId) {
+  if (!hasSupabase) return { data: { sent: true }, error: null, demo: true };
+  const { data, error } = await supabase.functions.invoke('request-email-verification', {
+    body: { action: 'resend', request_id: requestId },
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return { data, error: null };
 }
