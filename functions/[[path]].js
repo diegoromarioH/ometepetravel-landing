@@ -11,7 +11,7 @@ import {localFerryDate,departuresForDate} from '../src/utils/ferryExceptions.js'
 // All other unknown paths must return an actual 404, not the SPA shell with a 200.
 const PASS_THROUGH = /^\/(?:api|assets|brand|optimized|cdn-cgi|\.well-known)(?:\/|$)/;
 const FILE_ASSET = /^\/(?:indexnow-key\.txt|llms\.txt|robots\.txt|sitemap\.xml|favicon\.ico|manifest\.(?:webmanifest|json)|sw\.js|RO\.png)$/;
-const UTILITY_ROUTES = new Set(['reservar','favoritos','privacidad','terminos','cookies','iniciar-sesion','mis-viajes']);
+// Client-side routes that must receive the SPA shell on direct navigation.\n// Email verification links land directly on /confirmar-solicitud, so this\n// route cannot be treated as an unknown path by the Pages function.\nconst UTILITY_ROUTES = new Set(['reservar','favoritos','privacidad','terminos','cookies','iniciar-sesion','mis-viajes','confirmar-solicitud']);
 const ROUTE_ALIASES = {'inicio':'','experiencias':'actividades','eventos':'eventos-y-promociones'};
 const PRIVATE_TITLES = {
  es:'Ometepe Travel | Área de servicio',en:'Ometepe Travel | Service area',de:'Ometepe Travel | Servicebereich'
