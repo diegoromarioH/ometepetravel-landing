@@ -77,7 +77,7 @@ async function startVerification(db: ReturnType<typeof createClient>, requestId:
     email_verification_sent_at: iso(new Date(now)),
     email_verification_resend_count: Number(request.email_verification_resend_count || 0) + 1,
   }).eq("id", requestId).eq("status", "pending_email_confirmation");
-  if (error) throw error;
+  if (error) throw new Error(JSON.stringify(error));
   const link = `${SITE}/confirmar-solicitud?request_id=${encodeURIComponent(requestId)}&token=${encodeURIComponent(token)}`;
   await sendEmail(request.customer_email, `Confirma tu solicitud ${esc(request.code)} | Ometepe Travel`, `<h2>¡Hola, ${esc(request.customer_name)}!</h2><p>Para enviar tu solicitud a Ometepe Travel, confirma tu correo.</p><p style="font-size:14px;color:#52665a">Tu código de 6 dígitos:</p><p style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#0b480d">${code}</p><p><a href="${link}" style="display:inline-block;background:#b8f500;color:#062c20;text-decoration:none;border-radius:999px;padding:14px 22px;font-weight:bold">Confirmar mi correo</a></p><p>El código y el enlace son válidos durante 15 minutos. La solicitud todavía no ha sido enviada al alojamiento.</p>`, `request-verification/${requestId}/${now}`);
   return json({ sent: true, expires_at: iso(expires) });
@@ -132,7 +132,9 @@ Deno.serve(async (req: Request) => {
     if (body.action === "verify_token") return await verify(db, requestId, String(body.token || ""), "token");
     return json({ error: "Acción no válida." }, 400);
   } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "No pudimos procesar la verificación." }, 400);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("request-email-verification error", message);
+    return json({ error: "No pudimos procesar la verificación." }, 500);
   }
 });
 
