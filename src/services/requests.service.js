@@ -46,6 +46,9 @@ export async function createServiceRequest(formData) {
     adults: Number(formData.adults || formData.people || 1),
     children: Number(formData.children || 0),
     notes: formData.notes || null,
+    // Keep the initial proposal empty so the public INSERT policy can
+    // distinguish a new request from an operations-managed proposal.
+    proposal: {},
     // The request must not reach operations or an accommodation host until
     // the traveler confirms the email with the short code/link.
     status: 'pending_email_confirmation',
