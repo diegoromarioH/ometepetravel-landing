@@ -267,15 +267,25 @@ export async function fetchLiveLandTransport() {
     const schedulesByRoute = new Map();
     (schedules || []).forEach((s) => {
       if (!schedulesByRoute.has(s.route_id)) schedulesByRoute.set(s.route_id, []);
-      schedulesByRoute.get(s.route_id).push({time:timeToHHMM(s.departure_time), days:s.days || []});
+      schedulesByRoute.get(s.route_id).push({
+        time: timeToHHMM(s.departure_time),
+        days: s.days || [],
+        note: s.notes || '',
+      });
     });
 
     return routes.map((r) => {
       const times = schedulesByRoute.get(r.id) || [];
+      const notes = [r.notes || '', ...times.map((item) => item.note || '')].join(' ').toLowerCase();
+      const referenceOnly = !r.reviewed_on || /pendiente|referencia|aproximad|confirmar|pueden variar|sujeto a cambios/.test(notes);
       return {
         type: r.transport_type || 'Transporte',
         route: r.name,
-        fare: r.fare_text || 'Consultar tarifa', origin:r.origin, destination:r.destination, reviewed:r.reviewed_on,
+        fare: r.fare_text || 'Consultar tarifa',
+        origin: r.origin,
+        destination: r.destination,
+        reviewed: r.reviewed_on,
+        verification: referenceOnly ? 'reference' : 'reviewed',
         times,
         note: r.notes || '',
       };
