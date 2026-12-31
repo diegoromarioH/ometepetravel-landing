@@ -372,6 +372,7 @@ function App(){React.useLayoutEffect(()=>{document.documentElement.classList.rem
  },[lang,clean]);
  return <><Nav home={clean==='inicio'||clean==='destinos'} lang={lang} onLanguage={switchLanguage} L={L} go={nav} menu={menu} setMenu={setMenu} session={guestSession}/><MobileIsland routeKey={path} lang={lang} onLanguage={switchLanguage} L={L} go={nav} session={guestSession}/><main className={'ot-route ot-app-public ot-app-'+clean.split('/')[0]+(clean==='inicio'?' ot-home':'')}><CookieConsent/><div className="ot-route-content" key={path.split("#")[0]}><Router clean={clean} L={L} go={nav} session={guestSession} authReady={authReady}/><EditorialFaq route={clean==='inicio'?'':clean} lang={lang}/>{clean==='inicio'&&<DonateBanner/>}</div></main><Footer L={L} go={nav} session={guestSession}/></>}
 function Router({clean,L,go,session,authReady}){
+  if(clean==='confirmar-solicitud')return <RequestEmailVerification go={go}/>;
   if(!publicRouteVisible(clean==='inicio'?'':clean))return <StatusPage title="Página no publicada"/>;
   const [section,slug] = clean.split('/');
   const collections = {hoteles:'hotels',favoritos:'hotels',hotel:'hotels',alquiler:'motos',moto:'motos',
