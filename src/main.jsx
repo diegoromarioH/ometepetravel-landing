@@ -36,7 +36,7 @@ import{transportRouteStops,itineraries}from'./utils/busGeometry.mjs';
 const BusRouteMap=React.lazy(()=>import('./components/BusRouteMap.jsx'));
 import ImmersiveGallery from './components/ImmersiveGallery';
 import{initExternalAnalytics,trackEvent as trackBusinessEvent,trackPageView,recordFunnelStep,getAnalyticsConsent,setAnalyticsConsent}from'./services/analytics.service';
-import{createServiceRequest}from'./services/requests.service';
+import{createServiceRequest,verifyRequestEmail,resendRequestVerification}from'./services/requests.service';
 import{subscribeNewsletter}from'./services/subscribe.service';
 import{sendContactMessage}from'./services/contact.service';
 import{getActiveBenefits}from'./services/benefits.service';
@@ -393,7 +393,7 @@ function Router({clean,L,go,session,authReady}){
     if(target && !catalog.some(row=>String(row.slug).toLowerCase()===String(target).toLowerCase())) return <StatusPage title="Esta ficha ya no está disponible" back={listings[collection]}/>;
     if(!catalog.length && !['ferry','guides'].includes(collection)) return <StatusPage title="Todavía no hay publicaciones en esta sección"/>;
   }
-  if(clean==='privacidad')return <LegalPage type="privacy"/>;if(clean==='terminos')return <LegalPage type="terms"/>;if(clean==='cookies')return <LegalPage type="cookies"/>;if(clean==='iniciar-sesion'||clean==='mis-viajes'){if(!GUEST_ACCESS_ENABLED)return <Home L={L} go={go}/>;return clean==='iniciar-sesion'?<GuestLogin session={session} go={go}/>:<MyTrips session={session} authReady={authReady} go={go}/>;}if(clean==='hoteles'||clean==='favoritos')return <Hotels L={L} go={go}/>;if(clean.startsWith('hotel/'))return <HotelDetail slug={clean.split('/')[1]} L={L} go={go}/>;if(clean==='alquiler')return <Motos L={L} go={go}/>;if(clean.startsWith('moto/'))return <MotoDetail slug={clean.split('/')[1]} L={L} go={go}/>;if(clean==='horario-barcos')return <SchedulePage L={L}/>;if(clean==='transporte-terrestre')return <Transport L={L}/>;if(clean==='guias')return <Guides L={L} go={go}/>;if(clean.startsWith('guia/'))return <GuideDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='destinos')return <Destinations go={go}/>;if(clean.startsWith('destino/'))return <GenericDetail kind="Destino" item={DATA.destinations.find(x=>String(x.slug).toLowerCase()===String(clean.split('/')[1]).toLowerCase())}/>;if(clean==='actividades'||clean==='experiencias')return <Activities L={L} go={go}/>;if(clean.startsWith('actividad/')||clean.startsWith('experiencia/'))return <ExperienceDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='eventos'||clean==='eventos-y-promociones')return <Events go={go}/>;if(clean.startsWith('evento/'))return <EventDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='blog')return <Blog go={go}/>;if(clean.startsWith('blog/'))return <Post slug={clean.split('/')[1]} L={L}/>;if(clean==='contacto')return <Contact L={L}/>;if(clean==='reservar')return <ReservePage L={L} session={session} go={go}/>;return clean==='inicio'?<Home L={L} go={go}/>:<StatusPage title="Página no encontrada"/>}
+  if(clean==='confirmar-solicitud')return <RequestEmailVerification go={go}/>;if(clean==='privacidad')return <LegalPage type="privacy"/>;if(clean==='terminos')return <LegalPage type="terms"/>;if(clean==='cookies')return <LegalPage type="cookies"/>;if(clean==='iniciar-sesion'||clean==='mis-viajes'){if(!GUEST_ACCESS_ENABLED)return <Home L={L} go={go}/>;return clean==='iniciar-sesion'?<GuestLogin session={session} go={go}/>:<MyTrips session={session} authReady={authReady} go={go}/>;}if(clean==='hoteles'||clean==='favoritos')return <Hotels L={L} go={go}/>;if(clean.startsWith('hotel/'))return <HotelDetail slug={clean.split('/')[1]} L={L} go={go}/>;if(clean==='alquiler')return <Motos L={L} go={go}/>;if(clean.startsWith('moto/'))return <MotoDetail slug={clean.split('/')[1]} L={L} go={go}/>;if(clean==='horario-barcos')return <SchedulePage L={L}/>;if(clean==='transporte-terrestre')return <Transport L={L}/>;if(clean==='guias')return <Guides L={L} go={go}/>;if(clean.startsWith('guia/'))return <GuideDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='destinos')return <Destinations go={go}/>;if(clean.startsWith('destino/'))return <GenericDetail kind="Destino" item={DATA.destinations.find(x=>String(x.slug).toLowerCase()===String(clean.split('/')[1]).toLowerCase())}/>;if(clean==='actividades'||clean==='experiencias')return <Activities L={L} go={go}/>;if(clean.startsWith('actividad/')||clean.startsWith('experiencia/'))return <ExperienceDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='eventos'||clean==='eventos-y-promociones')return <Events go={go}/>;if(clean.startsWith('evento/'))return <EventDetail slug={clean.split('/')[1]} go={go}/>;if(clean==='blog')return <Blog go={go}/>;if(clean.startsWith('blog/'))return <Post slug={clean.split('/')[1]} L={L}/>;if(clean==='contacto')return <Contact L={L}/>;if(clean==='reservar')return <ReservePage L={L} session={session} go={go}/>;return clean==='inicio'?<Home L={L} go={go}/>:<StatusPage title="Página no encontrada"/>}
 function EditorialFaq({route,lang}){
  const items=STATIC_ROUTES.includes(route)?pageFaq(route,lang):[];
  if(!items.length)return null;
@@ -1041,6 +1041,34 @@ function Contact(){setSeo('Contacto Ometepe Travel | Alianzas y soporte','Contac
 const GUEST_ACCESS_ENABLED = true;
 const TRIP_STATUS={received:'Recibida',reviewing:'En revisión',available:'Disponible',proposal_sent:'Propuesta enviada',accepted:'Propuesta aceptada',payment_pending:'Pago pendiente',payment_submitted:'Comprobante enviado',payment_confirmed:'Pago confirmado',confirmed:'Confirmada',completed:'Completada',cancelled:'Cancelada',not_available:'Sin disponibilidad'};
 const TRIP_TYPE={accommodation:'Alojamiento',experience:'Experiencia',motorcycle:'Moto',transport:'Transporte',event:'Evento',general:'Solicitud'};
+Object.assign(uiTranslations,{
+  'Confirma tu correo para enviar la solicitud':{en:'Confirm your email to send the request',de:'Bestätige deine E-Mail, um die Anfrage zu senden'},
+  'Revisa tu correo':{en:'Check your email',de:'Prüfe deine E-Mail'},
+  'Escribe el código de 6 dígitos que te enviamos.':{en:'Enter the 6-digit code we sent you.',de:'Gib den 6-stelligen Code ein, den wir dir gesendet haben.'},
+  'Confirmar correo':{en:'Confirm email',de:'E-Mail bestätigen'},
+  'Reenviar código':{en:'Resend code',de:'Code erneut senden'},
+  'Cambiar correo':{en:'Change email',de:'E-Mail ändern'},
+  'Código enviado':{en:'Code sent',de:'Code gesendet'},
+  'Tu solicitud ya fue confirmada':{en:'Your request has been confirmed',de:'Deine Anfrage wurde bestätigt'},
+  'Ahora revisaremos disponibilidad y te contactaremos por correo.':{en:'We will now check availability and contact you by email.',de:'Wir prüfen jetzt die Verfügbarkeit und kontaktieren dich per E-Mail.'},
+  'El código expiró o ya no es válido. Solicita uno nuevo.':{en:'The code expired or is no longer valid. Request a new one.',de:'Der Code ist abgelaufen oder nicht mehr gültig. Fordere einen neuen an.'},
+  'Solicitud pendiente de confirmación':{en:'Request pending email confirmation',de:'Anfrage wartet auf E-Mail-Bestätigung'}
+});
+function RequestVerificationCard({requestId,email,onVerified}){
+  const[code,setCode]=useState('');const[busy,setBusy]=useState(false);const[err,setErr]=useState('');const[seconds,setSeconds]=useState(0);
+  useEffect(()=>{if(seconds<=0)return;const id=setInterval(()=>setSeconds(v=>Math.max(0,v-1)),1000);return()=>clearInterval(id)},[seconds]);
+  async function confirm(e){e?.preventDefault();if(!/^\d{6}$/.test(code)||busy)return;setBusy(true);setErr('');try{await verifyRequestEmail({requestId,code});onVerified()}catch(error){setErr(error?.message||tr('El código expiró o ya no es válido. Solicita uno nuevo.'))}finally{setBusy(false)}}
+  async function resend(){if(seconds>0||busy)return;setBusy(true);setErr('');try{await resendRequestVerification(requestId);setSeconds(60)}catch(error){setErr(error?.message||'No pudimos reenviar el código.')}finally{setBusy(false)}}
+  return <div className="guest-auth-card request-verification-card"><div className="guest-auth-icon"><Mail/></div><p className="eyebrow">Ometepe Travel</p><h1>{tr('Confirma tu correo para enviar la solicitud')}</h1><p>{tr('Revisa tu correo')} <b>{email}</b></p><p>{tr('Escribe el código de 6 dígitos que te enviamos.')}</p><form onSubmit={confirm}><input className="request-code-input" inputMode="numeric" autoComplete="one-time-code" maxLength="6" pattern="[0-9]{6}" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="000000" aria-label="Código de verificación"/>{err&&<p className="guest-error">{err}</p>}<button className="btn" disabled={busy||code.length!==6}>{busy?'Verificando…':tr('Confirmar correo')}</button></form><div className="request-verification-actions"><button type="button" className="btn ghost small" disabled={busy||seconds>0} onClick={resend}>{seconds>0?`${tr('Código enviado')} (${seconds}s)`:tr('Reenviar código')}</button><button type="button" className="btn ghost small" disabled={busy} onClick={()=>window.location.assign('/reservar')}>{tr('Cambiar correo')}</button></div><small>El código es válido durante 15 minutos.</small></div>
+}
+function RequestEmailVerification({go}){
+  const params=new URLSearchParams(location.search);const requestId=params.get('request_id');const token=params.get('token');const[status,setStatus]=useState(token?'checking':'idle');const[err,setErr]=useState('');
+  useEffect(()=>{if(!token||!requestId)return;let active=true;verifyRequestEmail({requestId,token}).then(()=>{if(active)setStatus('verified')}).catch(error=>{if(active){setErr(error?.message||tr('El código expiró o ya no es válido. Solicita uno nuevo.'));setStatus('error')}});return()=>{active=false}},[requestId,token]);
+  setSeo('Confirmar correo | Ometepe Travel','Confirma tu correo para activar tu solicitud en Ometepe Travel.');
+  if(status==='checking')return <section className="page white guest-page"><div className="guest-empty"><Mail size={38}/><h1>{tr('Revisa tu correo')}</h1><p>Estamos confirmando tu solicitud…</p></div></section>;
+  if(status==='verified')return <section className="page white guest-page"><div className="guest-empty"><CheckCircle2 size={48}/><h1>{tr('Tu solicitud ya fue confirmada')}</h1><p>{tr('Ahora revisaremos disponibilidad y te contactaremos por correo.')}</p><button className="btn" onClick={()=>go('/mis-viajes')}>{tr('Mis viajes')}</button></div></section>;
+  return <section className="page white guest-page"><div className="guest-empty"><ShieldCheck size={38}/><h1>{tr('No pudimos confirmar el correo')}</h1><p>{err||'El enlace no es válido o ya expiró.'}</p><button className="btn" onClick={()=>go('/')}>{tr('Volver al inicio')}</button></div></section>;
+}
 function GuestLogin({session,go}){
   const[email,setEmail]=useState('');const[sending,setSending]=useState(false);const[sent,setSent]=useState(false);const[err,setErr]=useState('');
   setSeo('Iniciar sesión | Ometepe Travel','Accede a tus solicitudes y reservas mediante un enlace seguro enviado a tu correo.');
@@ -1094,6 +1122,8 @@ function ReservePage({session,go}){
   const isGastronomy=defaults.slug==='cocina-nicaraguense';
   const [sent,setSent]=useState(false);
   const [sentCode,setSentCode]=useState('');
+  const [verificationRequest,setVerificationRequest]=useState(null);
+  const [verified,setVerified]=useState(false);
   const [accessSent,setAccessSent]=useState(false);
   const [sending,setSending]=useState(false);
   const [f,setF]=useState({type:defaults.type,start_date:defaults.checkin||'',end_date:defaults.type==='Experiencia'?'':defaults.checkout||'',adults:defaults.adults||'1',children:'0',traveler_name:'',traveler_email:'',traveler_whatsapp:'',country:'',notes:'',room_preference:new URLSearchParams(location.search).get('room')||'',time_preference:'',has_license:false});
@@ -1119,14 +1149,13 @@ function ReservePage({session,go}){
       const result=await createServiceRequest(payload);
       
       setSentCode(result?.data?.code||'');
-      if(GUEST_ACCESS_ENABLED&&!session){
-        try{await sendGuestMagicLink(f.traveler_email);setAccessSent(true);trackEvent('guest_access_sent_after_request')}catch(error){console.warn('[Ometepe Travel] No se pudo enviar acceso a Mis viajes:',error?.message||error)}
-      }
+      setVerificationRequest({id:result?.data?.id,email:f.traveler_email});
       setSent(true);
     }catch(err){
       alert('No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo.');
     }finally{setSending(false)}
   }
+  if(sent&&!verified)return <section className="page white"><RequestVerificationCard requestId={verificationRequest?.id} email={verificationRequest?.email||f.traveler_email} onVerified={async()=>{setVerified(true);if(GUEST_ACCESS_ENABLED&&!session){try{await sendGuestMagicLink(f.traveler_email);setAccessSent(true);trackEvent('guest_access_sent_after_request')}catch(error){console.warn('[Ometepe Travel] No se pudo enviar acceso a Mis viajes:',error?.message||error)}}}}/></section>;
   if(sent)return <section className="page white"><div className="ro-wizard-done"><CheckCircle2 size={48}/><h1>{tr("Solicitud enviada")}</h1>{sentCode&&<b className="request-code">{sentCode}</b>}<p>{tr("¡Gracias por tu solicitud! Consultaremos la disponibilidad y te contactaremos por correo y WhatsApp con una propuesta.")}</p>{GUEST_ACCESS_ENABLED&&!session&&accessSent&&<p className="access-note"><Mail size={17}/>{tr("También enviamos a")}<b>{f.traveler_email}</b>{tr("un enlace seguro para consultar el estado en Mis viajes.")}</p>}{GUEST_ACCESS_ENABLED&&!session&&!accessSent&&<button className="btn ghost" onClick={()=>go('/iniciar-sesion')}>{tr("Acceder a Mis viajes")}</button>}<button className="btn" onClick={()=>go(GUEST_ACCESS_ENABLED&&session?'/mis-viajes':'/')}>{GUEST_ACCESS_ENABLED&&session?'Ver mis viajes':'Volver al inicio'}</button></div></section>;
   return <section className="page white ro-wizard-page">
     <div className="head"><p className="eyebrow">{tr(isExp?'Cotización de experiencia':'Solicitud de disponibilidad')}</p><h1>{tr(isExp?'Cotiza una experiencia local en Ometepe':'Solicita una propuesta para tu viaje a Ometepe')}</h1></div>
