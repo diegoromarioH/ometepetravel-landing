@@ -146,6 +146,11 @@ Object.assign(uiTranslations,{
 });
 let currentLanguage=initialLanguage();
 Object.assign(uiTranslations,{'Horario de referencia':{en:'Reference schedule',de:'Referenzfahrplan'},'Horario revisado':{en:'Reviewed schedule',de:'Geprüfter Fahrplan'},'Última revisión':{en:'Last review',de:'Letzte Prüfung'},'Todos los días':{en:'Every day',de:'Täglich'},'Horarios':{en:'Schedules',de:'Fahrpläne'},'Alquiler':{en:'Rentals',de:'Verleih'},'Buses':{en:'Buses',de:'Busse'},'en Ometepe':{en:'on Ometepe',de:'auf Ometepe'},'Transporte':{en:'Transport',de:'Verkehr'},'Alquiler de vehículos':{en:'Vehicle rentals',de:'Fahrzeugverleih'},'Alquiler de vehículos en Ometepe':{en:'Vehicle rentals on Ometepe',de:'Fahrzeugverleih auf Ometepe'},'Explora Ometepe a tu ritmo. Encuentra motos, scooters y cuatrimotos disponibles en el catálogo y consulta por tus fechas.':{en:'Explore Ometepe at your own pace. Browse motorcycles, scooters and ATVs and enquire about your dates.',de:'Erkunde Ometepe in deinem Tempo. Entdecke Motorräder, Roller und Quads und frage für deine Reisedaten an.'}});
+Object.assign(uiTranslations,{
+  "opcional":{en:"optional",de:"optional"},
+  "Acepto que Ometepe Travel me contacte por WhatsApp sobre esta solicitud.":{en:"I agree that Ometepe Travel may contact me on WhatsApp about this request.",de:"Ich stimme zu, dass Ometepe Travel mich zu dieser Anfrage per WhatsApp kontaktieren darf."},
+  "consentimiento aceptado":{en:"consent given",de:"Einwilligung erteilt"}
+});
 function tr(value){return uiTranslations[value]?.[currentLanguage]||value}
 function LanguagePicker({lang,onLanguage}){const[open,setOpen]=useState(false);const ref=useRef(null);useEffect(()=>{const close=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false)};document.addEventListener('mousedown',close);return()=>document.removeEventListener('mousedown',close)},[]);const options=[['es','ES','Español'],['en','EN','English'],['de','DE','Deutsch']];return <div ref={ref} className="ot-language"><Globe2 size={17}/><button type="button" className="ot-language-toggle" aria-label="Language / Idioma / Sprache" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span>{lang.toUpperCase()}</span><ChevronDown size={15}/></button>{open&&<div className="ot-language-menu" role="menu">{options.map(([value,short,label])=><button type="button" role="menuitem" className={value===lang?'active':''} key={value} onClick={()=>{onLanguage(value);setOpen(false)}}><span>{short}</span><small>{label}</small></button>)}</div>}</div>}
 function usePath(){const current=()=>location.pathname+location.search+location.hash;const[p,setP]=useState(current());useEffect(()=>{history.scrollRestoration='manual';const f=()=>setP(current());addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);React.useLayoutEffect(()=>{if(!location.hash)window.scrollTo({top:0,behavior:'instant'});else requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'}));},[p]);return[p,(path)=>{if(path===current())return;history.pushState({},'',path);setP(path)}]}
@@ -1111,7 +1116,8 @@ function todayNI(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Man
 function reserveStepValid(step,f){
   if(step===0)return !!f.type;
   if(step===1){if(f.start_date<todayNI() || (f.end_date && f.end_date<=f.start_date))return false;if(f.type==='Moto'||f.type==='Alojamiento')return !!f.start_date&&!!f.end_date&&Number(f.adults)>=1;return !!f.start_date&&Number(f.adults)>=1&&Number(f.adults)<=100&&Number(f.children)>=0&&Number(f.children)<=100}
-  if(step===2)return Boolean(f.traveler_name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.traveler_email.trim()) && f.traveler_whatsapp.trim());
+  // WhatsApp is optional; email remains the required contact channel.
+  if(step===2)return Boolean(f.traveler_name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.traveler_email.trim()));
   return true;
 }
 function ReservePage({session,go}){
@@ -1129,7 +1135,7 @@ function ReservePage({session,go}){
   const [verified,setVerified]=useState(false);
   const [accessSent,setAccessSent]=useState(false);
   const [sending,setSending]=useState(false);
-  const [f,setF]=useState({type:defaults.type,start_date:defaults.checkin||'',end_date:defaults.type==='Experiencia'?'':defaults.checkout||'',adults:defaults.adults||'1',children:'0',traveler_name:'',traveler_email:'',traveler_whatsapp:'',country:'',notes:'',room_preference:new URLSearchParams(location.search).get('room')||'',time_preference:'',has_license:false});
+  const [f,setF]=useState({type:defaults.type,start_date:defaults.checkin||'',end_date:defaults.type==='Experiencia'?'':defaults.checkout||'',adults:defaults.adults||'1',children:'0',traveler_name:'',traveler_email:'',traveler_whatsapp:'',whatsapp_opt_in:false,country:'',notes:'',room_preference:new URLSearchParams(location.search).get('room')||'',time_preference:'',has_license:false});
   const isExp=f.type==='Experiencia';
   const isMoto=f.type==='Moto';
   const isHotel=f.type==='Alojamiento';
@@ -1147,7 +1153,7 @@ function ReservePage({session,go}){
       isGastronomy&&dish?`Plato elegido: ${dish}`:null,
     ].filter(Boolean);
     const finalNotes=[f.notes,...extraLines].filter(Boolean).join(' | ');
-    const payload={service_type:f.type,service_label:locked?defaults.label:(RESERVE_TYPES.find(t=>t.v===f.type)?.l||f.type),service_slug:defaults.slug||'',traveler_name:f.traveler_name,traveler_email:f.traveler_email,traveler_whatsapp:f.traveler_whatsapp,country:f.country,start_date:f.start_date,end_date:isExp?'':f.end_date,adults:f.adults,children:f.children,notes:finalNotes};
+    const payload={service_type:f.type,service_label:locked?defaults.label:(RESERVE_TYPES.find(t=>t.v===f.type)?.l||f.type),service_slug:defaults.slug||'',traveler_name:f.traveler_name,traveler_email:f.traveler_email,traveler_whatsapp:f.traveler_whatsapp,whatsapp_opt_in:Boolean(f.traveler_whatsapp.trim()&&f.whatsapp_opt_in),whatsapp_opt_in_version:'v1',country:f.country,start_date:f.start_date,end_date:isExp?'':f.end_date,adults:f.adults,children:f.children,notes:finalNotes};
     try{
       const result=await createServiceRequest(payload);
       
@@ -1191,7 +1197,8 @@ function ReservePage({session,go}){
           <h3>{tr("Tus datos de contacto")}</h3>
           <label>{tr("Nombre completo")}<input required placeholder={tr("Nombre completo")} value={f.traveler_name} onChange={e=>up('traveler_name',e.target.value)}/></label>
           <label>{tr("Correo electrónico")}<input required type="email" placeholder={tr("Correo electrónico")} value={f.traveler_email} onChange={e=>up('traveler_email',e.target.value)}/></label>
-          <label>{tr("WhatsApp con código de país")}<input required placeholder={tr("WhatsApp con código de país")} value={f.traveler_whatsapp} onChange={e=>up('traveler_whatsapp',e.target.value)}/></label>
+          <label>{tr("WhatsApp con código de país")} <small className="field-optional">({tr("opcional")})</small><input placeholder={tr("WhatsApp con código de país")} value={f.traveler_whatsapp} onChange={e=>up('traveler_whatsapp',e.target.value)}/></label>
+          <label className="ro-wizard-check"><input type="checkbox" checked={Boolean(f.whatsapp_opt_in)} disabled={!f.traveler_whatsapp.trim()} onChange={e=>up('whatsapp_opt_in',e.target.checked)}/>{tr("Acepto que Ometepe Travel me contacte por WhatsApp sobre esta solicitud.")}</label>
           <label>{tr("País de origen")}<input placeholder={tr("País de origen")} value={f.country} onChange={e=>up('country',e.target.value)}/></label>
           <label>{tr("Comentarios (opcional)")}<textarea placeholder={isExp?'Cuéntanos intereses, transporte o cualquier detalle para cotizar mejor':isMoto?'¿Necesitas casco extra, entrega en un punto específico u otra necesidad?':'Cuéntanos presupuesto o necesidad especial que tengas'} value={f.notes} onChange={e=>up('notes',e.target.value)}></textarea></label>
         </div>}
@@ -1207,7 +1214,7 @@ function ReservePage({session,go}){
             {isGastronomy&&<div><span>{tr("Plato elegido")}</span><b>{dish}</b></div>}
             <div><span>{tr("Nombre")}</span><b>{f.traveler_name}</b></div>
             <div><span>{tr("Correo")}</span><b>{f.traveler_email}</b></div>
-            <div><span>WhatsApp</span><b>{f.traveler_whatsapp}</b></div>
+            {f.traveler_whatsapp&&<div><span>WhatsApp</span><b>{f.traveler_whatsapp}{f.whatsapp_opt_in&&<small> · {tr("consentimiento aceptado")}</small>}</b></div>}
             {f.country&&<div><span>{tr("País")}</span><b>{f.country}</b></div>}
             {f.notes&&<div><span>{tr("Notas")}</span><b>{f.notes}</b></div>}
           </div>
