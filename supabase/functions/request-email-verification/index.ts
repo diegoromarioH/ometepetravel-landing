@@ -82,6 +82,15 @@ async function startVerification(db: ReturnType<typeof createClient>, requestId:
   return json({ sent: true, expires_at: iso(expires) });
 }
 
+async function changeEmail(db: ReturnType<typeof createClient>, requestId: string, email: string) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Escribe un correo válido." }, 400);
+  const request = await loadRequest(db, requestId);
+  checkPending(request);
+  const { error } = await db.from("requests").update({ customer_email: email.trim().toLowerCase(), email_verification_code_hash: null, email_verification_token_hash: null, email_verification_expires_at: null, email_verification_attempts: 0, email_verification_sent_at: null, email_verification_resend_count: 0 }).eq("id", requestId).eq("status", "pending_email_confirmation");
+  if (error) throw error;
+  return await startVerification(db, requestId);
+}
+
 async function notifyVerified(request: any) {
   const label = esc(REQUEST_LABELS[request.request_type] || request.request_type);
   const customer = `<h2>¡Hola, ${esc(request.customer_name)}! 🌴</h2><p>Confirmamos tu correo y recibimos tu solicitud de <b>${label}</b>${request.service_name ? `: ${esc(request.service_name)}` : ""}.</p><p>Tu código de referencia es <b>${esc(request.code)}</b>.</p><p>Ahora revisaremos disponibilidad y te contactaremos por correo. Tu reserva todavía no está confirmada.</p><p><strong>Equipo Ometepe Travel</strong></p>`;
@@ -117,6 +126,7 @@ Deno.serve(async (req: Request) => {
     if (!requestId) return json({ error: "Falta request_id." }, 400);
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     if (body.action === "start" || body.action === "resend") return await startVerification(db, requestId);
+    if (body.action === "change_email") return await changeEmail(db, requestId, String(body.email || ""));
     if (body.action === "verify_code") return await verify(db, requestId, String(body.code || ""), "code");
     if (body.action === "verify_token") return await verify(db, requestId, String(body.token || ""), "token");
     return json({ error: "Acción no válida." }, 400);

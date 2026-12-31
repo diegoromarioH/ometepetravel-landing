@@ -109,3 +109,13 @@ export async function resendRequestVerification(requestId) {
   if (data?.error) throw new Error(data.error);
   return { data, error: null };
 }
+
+export async function changeRequestEmail({ requestId, email }) {
+  if (!hasSupabase) return { data: { sent: true }, error: null, demo: true };
+  const { data, error } = await supabase.functions.invoke('request-email-verification', {
+    body: { action: 'change_email', request_id: requestId, email: email.trim().toLowerCase() },
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return { data, error: null };
+}
