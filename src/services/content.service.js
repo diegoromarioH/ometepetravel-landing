@@ -6,11 +6,18 @@ import { supabase } from './supabaseClient';
 // respaldo como hasta ahora. Así nunca se rompe la página por falta de
 // contenido en la base de datos.
 
-function buildDepositText(row) {
-  if (!row) return 'Anticipo configurable según el alojamiento.';
-  if (!row.deposit_required) return 'No requiere anticipo obligatorio.';
-  const pct = row.deposit_percentage;
-  return pct ? `Requiere anticipo de aproximadamente ${pct}%.` : 'Requiere anticipo. Monto sujeto a confirmación.';
+function buildDepositText(row, fallback = {}) {
+  if (!row && !fallback) return 'Anticipo configurable según el alojamiento.';
+  const required = row?.deposit_required ?? fallback.deposit_required;
+  if (!required) return 'No requiere anticipo obligatorio.';
+  const type = row?.deposit_type || fallback.deposit_type;
+  const amount = row?.deposit_amount ?? fallback.deposit_amount;
+  const pct = row?.deposit_percentage ?? fallback.deposit_percent;
+  if (type === 'first_night') return 'Requiere el pago de la primera noche para confirmar.';
+  if (type === 'full') return 'Requiere pago completo para confirmar.';
+  if (type === 'fixed' && amount) return `Requiere un depósito de ${amount}.`;
+  if (type === 'percentage' && (pct || amount)) return `Requiere un depósito de ${pct || amount}%.`;
+  return 'Requiere anticipo. El monto se confirma en la propuesta.';
 }
 
 function mapAccommodation(row, roomsByAcc, policyByAcc, primaryHostByAcc) {
@@ -49,7 +56,11 @@ function mapAccommodation(row, roomsByAcc, policyByAcc, primaryHostByAcc) {
     })),
     policies: {
       reservation: policy?.reservation_policy || row.reservation_policy || 'Solicitud sujeta a confirmación del alojamiento.',
-      deposit: buildDepositText(policy),
+      deposit: buildDepositText(policy, row),
+      payment: policy?.payment_policy || row.payment_policy || 'El pago se coordina directamente con el alojamiento según la propuesta.',
+      paymentMethods: policy?.payment_methods || row.payment_methods || [],
+      paymentDueHours: policy?.payment_due_hours ?? row.payment_due_hours ?? 24,
+      paymentInstructions: policy?.payment_instructions || row.payment_instructions || '',
       cancellation: policy?.cancellation_policy || row.cancellation_policy || 'Consultar condiciones en la propuesta.',
       refund: policy?.refund_policy || row.refund_policy || 'Sujeto a la política confirmada en la propuesta.',
       checkin: policy?.check_in_time || row.check_in_time || 'Por confirmar',
