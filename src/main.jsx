@@ -128,6 +128,22 @@ Object.assign(uiTranslations,{
   "Prueba con otra búsqueda o categoría.":{en:"Try another search or category.",de:"Versuche eine andere Suche oder Kategorie."},
   "Muy pronto agregaremos nuevas historias de Ometepe.":{en:"New Ometepe stories are coming soon.",de:"Bald erscheinen neue Geschichten aus Ometepe."}
 });
+Object.assign(uiTranslations,{
+  "Propuesta":{en:"Offer",de:"Angebot"},
+  "Precio total":{en:"Total price",de:"Gesamtpreis"},
+  "Depósito solicitado":{en:"Deposit requested",de:"Anzahlung erforderlich"},
+  "No se solicita depósito":{en:"No deposit requested",de:"Keine Anzahlung erforderlich"},
+  "Métodos de pago":{en:"Payment methods",de:"Zahlungsmethoden"},
+  "Plazo de pago":{en:"Payment deadline",de:"Zahlungsfrist"},
+  "Propuesta válida hasta":{en:"Offer valid until",de:"Angebot gültig bis"},
+  "Instrucciones de pago":{en:"Payment instructions",de:"Zahlungshinweise"},
+  "Política de cancelación":{en:"Cancellation policy",de:"Stornierungsbedingungen"},
+  "Política de devolución":{en:"Refund policy",de:"Erstattungsbedingungen"},
+  "Mensaje del alojamiento":{en:"Message from the accommodation",de:"Nachricht der Unterkunft"},
+  "Aún no hay una propuesta":{en:"There is no offer yet",de:"Noch kein Angebot vorhanden"},
+  "horas para pagar":{en:"hours to pay",de:"Stunden zur Zahlung"},
+  "Pago coordinado directamente con el alojamiento":{en:"Payment is arranged directly with the accommodation",de:"Die Zahlung wird direkt mit der Unterkunft vereinbart"}
+});
 let currentLanguage=initialLanguage();
 Object.assign(uiTranslations,{'Horario de referencia':{en:'Reference schedule',de:'Referenzfahrplan'},'Horario revisado':{en:'Reviewed schedule',de:'Geprüfter Fahrplan'},'Última revisión':{en:'Last review',de:'Letzte Prüfung'},'Todos los días':{en:'Every day',de:'Täglich'},'Horarios':{en:'Schedules',de:'Fahrpläne'},'Alquiler':{en:'Rentals',de:'Verleih'},'Buses':{en:'Buses',de:'Busse'},'en Ometepe':{en:'on Ometepe',de:'auf Ometepe'},'Transporte':{en:'Transport',de:'Verkehr'},'Alquiler de vehículos':{en:'Vehicle rentals',de:'Fahrzeugverleih'},'Alquiler de vehículos en Ometepe':{en:'Vehicle rentals on Ometepe',de:'Fahrzeugverleih auf Ometepe'},'Explora Ometepe a tu ritmo. Encuentra motos, scooters y cuatrimotos disponibles en el catálogo y consulta por tus fechas.':{en:'Explore Ometepe at your own pace. Browse motorcycles, scooters and ATVs and enquire about your dates.',de:'Erkunde Ometepe in deinem Tempo. Entdecke Motorräder, Roller und Quads und frage für deine Reisedaten an.'}});
 function tr(value){return uiTranslations[value]?.[currentLanguage]||value}
@@ -1020,7 +1036,9 @@ function ContactFormCard({kind,Icon,title,desc}){
 }
 function Contact(){setSeo('Contacto Ometepe Travel | Alianzas y soporte','Contacta a Ometepe Travel para alianzas con hoteles, restaurantes, tours y soporte a viajeros.');return <section className="page white"><div className="head"><p className="eyebrow">{tr("Contacto")}</p><h1>{tr("Alianzas, soporte y comunicación")}</h1><p>{tr("Te ayudamos a descubrir Ometepe, organizar tu viaje y conectar con alojamientos, transporte y experiencias locales.")}</p></div><div className="ro-contact-grid"><ContactFormCard kind="alianza" Icon={Mail} title={tr("Alianzas")} desc="¿Tienes un hotel, restaurante, tour o servicio de transporte en Ometepe? Cuéntanos y evaluamos publicarte en la plataforma."/><ContactFormCard kind="soporte" Icon={ShieldCheck} title={tr("Soporte")} desc="¿Tienes una consulta o un caso relacionado con una reserva o solicitud? Escríbenos y te ayudamos."/></div></section>}
 
-const GUEST_ACCESS_ENABLED = false;
+// The passwordless traveler area is now ready: requests are linked to the
+// guest's Supabase Auth account by email and proposals appear in Mis viajes.
+const GUEST_ACCESS_ENABLED = true;
 const TRIP_STATUS={received:'Recibida',reviewing:'En revisión',available:'Disponible',proposal_sent:'Propuesta enviada',accepted:'Propuesta aceptada',payment_pending:'Pago pendiente',payment_submitted:'Comprobante enviado',payment_confirmed:'Pago confirmado',confirmed:'Confirmada',completed:'Completada',cancelled:'Cancelada',not_available:'Sin disponibilidad'};
 const TRIP_TYPE={accommodation:'Alojamiento',experience:'Experiencia',motorcycle:'Moto',transport:'Transporte',event:'Evento',general:'Solicitud'};
 function GuestLogin({session,go}){
@@ -1030,6 +1048,22 @@ function GuestLogin({session,go}){
   async function submit(e){e.preventDefault();setSending(true);setErr('');try{await sendGuestMagicLink(email);setSent(true);trackEvent('guest_magic_link_requested')}catch(error){setErr(error?.message||'No pudimos enviar el enlace. Intenta nuevamente.')}finally{setSending(false)}}
   return <section className="page white guest-page"><div className="guest-auth-card"><div className="guest-auth-icon"><Mail/></div><p className="eyebrow">{tr("Acceso para viajeros")}</p><h1>{tr("Consulta tus viajes sin contraseña")}</h1><p>{tr("Escribe el mismo correo que utilizaste al solicitar. Te enviaremos un enlace seguro para entrar a tus solicitudes y reservas.")}</p>{sent?<div className="guest-success"><CheckCircle2/><div><b>{tr("Revisa tu correo")}</b><span>Enviamos un enlace de acceso a {email}. También revisa la carpeta de spam.</span></div></div>:<form onSubmit={submit}><label>{tr("Correo electrónico")}<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tu@correo.com"/></label>{err&&<p className="guest-error">{err}</p>}<button className="btn" disabled={sending}>{sending?'Enviando…':'Enviarme enlace de acceso'}</button></form>}<small>{tr("No necesitas crear ni recordar una contraseña.")}</small></div></section>
 }
+function formatProposalMoney(amount,currency='USD'){
+  if(amount===null||amount===undefined||amount==='')return null;
+  const value=Number(amount);if(!Number.isFinite(value))return null;
+  return new Intl.NumberFormat(currentLanguage==='de'?'de-DE':'es-NI',{style:'currency',currency,maximumFractionDigits:2}).format(value);
+}
+function formatProposalDate(value){
+  if(!value)return null;const date=new Date(value);if(Number.isNaN(date.getTime()))return null;
+  return date.toLocaleString(currentLanguage==='de'?'de-DE':currentLanguage==='en'?'en-US':'es-NI',{dateStyle:'medium',timeStyle:'short'});
+}
+function TripProposal({proposal}){
+  if(!proposal||typeof proposal!=='object'||!Object.keys(proposal).length)return null;
+  const total=formatProposalMoney(proposal.total_amount,proposal.currency||'USD');
+  const deposit=formatProposalMoney(proposal.deposit_amount,proposal.currency||'USD');
+  const expires=formatProposalDate(proposal.expires_at);
+  return <div className="trip-proposal"><div className="trip-proposal-title"><CheckCircle2 size={18}/><b>{tr("Propuesta")}</b></div>{total&&<div className="trip-proposal-total"><span>{tr("Precio total")}</span><strong>{total}</strong></div>}<div className="trip-proposal-grid">{proposal.deposit_required?<div><small>{tr("Depósito solicitado")}</small><b>{proposal.deposit_type==='percentage'&&proposal.deposit_amount!==''?`${proposal.deposit_amount}%`:deposit||tr("Según indicaciones")}</b></div>:<div><small>{tr("Depósito solicitado")}</small><b>{tr("No se solicita depósito")}</b></div>}{proposal.payment_methods?.length>0&&<div><small>{tr("Métodos de pago")}</small><b>{proposal.payment_methods.join(' · ')}</b></div>}{proposal.payment_due_hours&&<div><small>{tr("Plazo de pago")}</small><b>{proposal.payment_due_hours} {tr("horas para pagar")}</b></div>}{expires&&<div><small>{tr("Propuesta válida hasta")}</small><b>{expires}</b></div>}</div>{proposal.payment_instructions&&<div className="trip-proposal-copy"><small>{tr("Instrucciones de pago")}</small><p>{proposal.payment_instructions}</p></div>}{(proposal.check_in_time||proposal.check_out_time)&&<div className="trip-proposal-copy"><small>{tr("Horarios")}</small><p>{proposal.check_in_time&&`${tr("Llegada")}: ${proposal.check_in_time}`}{proposal.check_in_time&&proposal.check_out_time?' · ':''}{proposal.check_out_time&&`${tr("Salida")}: ${proposal.check_out_time}`}</p></div>}{proposal.cancellation_policy&&<div className="trip-proposal-copy"><small>{tr("Política de cancelación")}</small><p>{proposal.cancellation_policy}</p></div>}{proposal.refund_policy&&<div className="trip-proposal-copy"><small>{tr("Política de devolución")}</small><p>{proposal.refund_policy}</p></div>}{proposal.message&&<div className="trip-proposal-message"><small>{tr("Mensaje del alojamiento")}</small><p>{proposal.message}</p></div>}<small className="trip-proposal-footnote">{tr("Pago coordinado directamente con el alojamiento")}</small></div>
+}
 function MyTrips({session,authReady,go}){
   const[trips,setTrips]=useState([]);const[loading,setLoading]=useState(true);const[err,setErr]=useState('');
   setSeo('Mis viajes | Ometepe Travel','Consulta el estado de tus solicitudes y reservas en Ometepe Travel.');
@@ -1037,7 +1071,7 @@ function MyTrips({session,authReady,go}){
   if(!authReady||loading)return <section className="page white guest-page"><div className="guest-empty"><span className="skeleton-line"></span><span className="skeleton-line short"></span></div></section>;
   if(!session)return <section className="page white guest-page"><div className="guest-empty"><ShieldCheck size={38}/><h1>{tr("Accede para ver tus viajes")}</h1><p>{tr("Usa el correo con el que enviaste tu solicitud. No necesitas contraseña.")}</p><button className="btn" onClick={()=>go('/iniciar-sesion')}>{tr("Recibir enlace de acceso")}</button></div></section>;
   async function logout(){await signOutGuest();go('/')}
-  return <section className="page white guest-page"><div className="guest-header"><div><p className="eyebrow">{tr("Área del viajero")}</p><h1>{tr("Mis viajes")}</h1><p>{session.user.email}</p></div><button className="btn ghost" onClick={logout}>{tr("Cerrar sesión")}</button></div>{err&&<div className="guest-error-box">{err}</div>}{!err&&!trips.length?<div className="guest-empty"><CalendarDays size={38}/><h2>{tr("Aún no tienes solicitudes")}</h2><p>{tr("Cuando solicites un alojamiento, moto o experiencia, aparecerá aquí.")}</p><button className="btn" onClick={()=>go('/hoteles')}>{tr("Explorar alojamientos")}</button></div>:<div className="trip-list">{trips.map(t=><article className="trip-card" key={t.id}><div className="trip-card-top"><span className={'trip-status status-'+t.status}>{TRIP_STATUS[t.status]||t.status}</span><small>{new Date(t.created_at).toLocaleDateString('es-NI',{day:'numeric',month:'short',year:'numeric'})}</small></div><h2>{t.service_name||TRIP_TYPE[t.request_type]||'Solicitud'}</h2><b className="trip-code">{t.code}</b><div className="trip-details"><span><CalendarDays size={16}/>{t.arrival_date||t.requested_date||'Fecha por confirmar'}{t.departure_date?` → ${t.departure_date}`:''}</span><span><Users size={16}/>{Number(t.adults||1)+Number(t.children||0)} viajero(s)</span></div>{t.proposal&&Object.keys(t.proposal).length>0&&<div className="trip-notice"><CheckCircle2 size={17}/>{tr("Tienes información nueva en tu propuesta.")}</div>}<button className="trip-link" disabled>{tr("Chat y detalles · próximamente")}</button></article>)}</div>}</section>
+  return <section className="page white guest-page"><div className="guest-header"><div><p className="eyebrow">{tr("Área del viajero")}</p><h1>{tr("Mis viajes")}</h1><p>{session.user.email}</p></div><button className="btn ghost" onClick={logout}>{tr("Cerrar sesión")}</button></div>{err&&<div className="guest-error-box">{err}</div>}{!err&&!trips.length?<div className="guest-empty"><CalendarDays size={38}/><h2>{tr("Aún no tienes solicitudes")}</h2><p>{tr("Cuando solicites un alojamiento, moto o experiencia, aparecerá aquí.")}</p><button className="btn" onClick={()=>go('/hoteles')}>{tr("Explorar alojamientos")}</button></div>:<div className="trip-list">{trips.map(t=><article className="trip-card" key={t.id}><div className="trip-card-top"><span className={'trip-status status-'+t.status}>{TRIP_STATUS[t.status]||t.status}</span><small>{new Date(t.created_at).toLocaleDateString('es-NI',{day:'numeric',month:'short',year:'numeric'})}</small></div><h2>{t.service_name||TRIP_TYPE[t.request_type]||'Solicitud'}</h2><b className="trip-code">{t.code}</b><div className="trip-details"><span><CalendarDays size={16}/>{t.arrival_date||t.requested_date||'Fecha por confirmar'}{t.departure_date?` → ${t.departure_date}`:''}</span><span><Users size={16}/>{Number(t.adults||1)+Number(t.children||0)} viajero(s)</span></div>{t.proposal&&Object.keys(t.proposal).length>0?<TripProposal proposal={t.proposal}/>:<div className="trip-notice"><CheckCircle2 size={17}/>{tr("Aún no hay una propuesta")}</div>}<button className="trip-link" disabled>{tr("Chat y detalles · próximamente")}</button></article>)}</div>}</section>
 }
 
 const RESERVE_STEP_LABELS=['Servicio','Fechas y viajeros','Tus datos','Revisar y enviar'];
