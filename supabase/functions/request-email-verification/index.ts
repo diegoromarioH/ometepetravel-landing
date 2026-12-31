@@ -4,6 +4,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const SITE = "https://ometepetravel.com";
 const REQUEST_LABELS: Record<string, string> = {
@@ -134,3 +135,4 @@ Deno.serve(async (req: Request) => {
     return json({ error: error instanceof Error ? error.message : "No pudimos procesar la verificación." }, 400);
   }
 });
+
