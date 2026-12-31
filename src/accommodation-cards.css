@@ -88,3 +88,7 @@
   .ot-route .ro-hcard-grid .ro-hcard-media{aspect-ratio:16/10}
   .ot-route .ro-hcard-grid .ro-hcard-actions{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
 }
+
+/* The whole accommodation card opens its detail page; inner links and buttons keep their own action. */
+.ro-hcard[role="link"]{cursor:pointer}
+.ro-hcard[role="link"]:focus-visible{outline:3px solid #b7e63a;outline-offset:3px}
